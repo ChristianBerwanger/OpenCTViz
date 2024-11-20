@@ -247,7 +247,7 @@ public:
         sizePolicy4.setHeightForWidth(windowCenterSlider->sizePolicy().hasHeightForWidth());
         windowCenterSlider->setSizePolicy(sizePolicy4);
         windowCenterSlider->setMinimum(-1024);
-        windowCenterSlider->setMaximum(3095);
+        windowCenterSlider->setMaximum(3071);
         windowCenterSlider->setValue(0);
         windowCenterSlider->setSliderPosition(0);
         windowCenterSlider->setOrientation(Qt::Orientation::Horizontal);
@@ -316,7 +316,7 @@ public:
         sizePolicy4.setHeightForWidth(segmentationThresholdSlider->sizePolicy().hasHeightForWidth());
         segmentationThresholdSlider->setSizePolicy(sizePolicy4);
         segmentationThresholdSlider->setMinimum(-1024);
-        segmentationThresholdSlider->setMaximum(3095);
+        segmentationThresholdSlider->setMaximum(3071);
         segmentationThresholdSlider->setValue(0);
         segmentationThresholdSlider->setSliderPosition(0);
         segmentationThresholdSlider->setOrientation(Qt::Orientation::Horizontal);

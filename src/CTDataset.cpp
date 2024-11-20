@@ -287,6 +287,7 @@ QImage CTDataset::shadedBufferToQImage() const {
             int y = static_cast<int>(landmark.y());
             int w = static_cast<int>(landmark.w());
             uchar* bits = image.bits();
+            int index = 0;
             // Go to x and y value of the Landmark and draw a circle around it
             // Color defined by the w value of the Landmark
             // If the landmark is visible: Draw it with the base color, else draw it with the hidden color
