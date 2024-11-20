@@ -26,13 +26,9 @@ MainWindow::MainWindow(QWidget *parent)
         ui->windowWidthSlider->setValue(ui->windowingWidthValue->text().toInt());
     });
     connect(ui->layerSlider, &QSlider::valueChanged, [this](const int value) {
-        QElapsedTimer timer;
-        timer.start();
         currentImage.setLayer(value-1);
         ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
         ui->layerValue->setText(QString::number(value));
-        timerLayering += timer.nsecsElapsed();
-        qDebug() << timer.nsecsElapsed() << "ns";
     });
     connect(ui->layerValue, &QLineEdit::editingFinished, [this]() {
         currentImage.setLayer(ui->layerValue->text().toInt()-1);
@@ -58,12 +54,12 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->renderingThresholdSlider, &QSlider::valueChanged, [this](const int value) {
         ui->renderingThresholdValue->setText(QString::number(value));
         currentImage.setRenderingThreshold(value);
-    //ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
+        render3D();
 });
     connect(ui->renderingThresholdValue, &QLineEdit::editingFinished, [this]() {
         ui->renderingThresholdSlider->setValue(ui->renderingThresholdValue->text().toInt());
         currentImage.setRenderingThreshold(ui->renderingThresholdValue->text().toInt());
-        //ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
+        render3D();
     });
 }
 
@@ -73,9 +69,8 @@ MainWindow::~MainWindow() {
 void MainWindow::loadImage() {
     const QString fileName = QFileDialog::getOpenFileName(this, "Open Image", QCoreApplication::applicationDirPath(), "Image Files (*.raw)");
     CTDataset ctImage;
-    if(int res = ctImage.readImage(fileName, 512, 512, 130); res != 0) {
-        ErrorHandler errorHandler;
-        errorHandler.handleError(static_cast<ErrorCode>(res));
+    if(ctImage.readImage(fileName, 512, 512, 130) != ReturnCode::OK) {
+        //Message Error
         return;
     }
     currentImage = ctImage;

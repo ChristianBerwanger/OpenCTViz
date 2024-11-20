@@ -6,14 +6,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -march=native")
-# 1. Specify the include directory
-include_directories(${PROJECT_SOURCE_DIR}/lib/libtorch/include)
 
-# 2. Specify the library directory
-link_directories(${PROJECT_SOURCE_DIR}/lib/libtorch/lib)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")
-
-find_package(Torch REQUIRED)
 find_package(OpenMP REQUIRED)
 if (OPENMP_FOUND)
     set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
@@ -39,6 +32,4 @@ add_executable(OpenCTViz main.cpp
 target_link_libraries(OpenCTViz
         Qt::Core
         Qt::Gui
-        Qt::Widgets
-        "${TORCH_LIBRARIES}"
-)
+        Qt::Widgets)

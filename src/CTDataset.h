@@ -14,11 +14,20 @@
 #include <algorithm>
 #include <cmath>
 
+enum class ReturnCode {
+  OK,
+  HU_OUT_OF_RANGE,
+  CENTER_OUT_OF_RANGE,
+  WIDTH_OUT_OF_RANGE,
+  COULD_NOT_OPEN_FILE,
+  COULD_NOT_FULLY_READ_FILE,
+  NON_THREE_DIM_IMAGE,
+};
 
 /**
  * @author Christian Berwanger
  * @file CTDataset.h
- * @brief Class to store and visualize CT Image Data
+ * Class to store and visualize CT Image Data
  */
 #pragma once
 class CTDataset {
@@ -38,76 +47,89 @@ public:
     /**
      * Header only function to set the Windowing Parameters
      * Might think about moving to cpp for readability (Writing in Header files might speed up the process)
-     * @param windowCenter sets the Center of the Windowing
-     * @param windowWidth sets the Width of the Windowing
+     * @param [in] windowCenter sets the Center of the Windowing. Should be between -1024 and 3071
+     * @param [in] windowWidth sets the Width of the Windowing. Should be between 1 and 4095
      */
     void setWindowingParameters(const int windowCenter, const int windowWidth) {currentWindowingCenter_ = windowCenter; currentWindowingWidth_ = windowWidth;}
 
     /**
      * Header only function to set the currentLayer value used for calculations
      * Must always be called, when the Layer in the UI changes
-     * @param layer sets the depth value for visualization
+     * @param [in] layer sets the depth value for visualization. Must be between 0 and depth-1
      */
     void setLayer(const int layer){currentLayer_ = layer;}
 
     /**
-     *
-     * @param threshold
+     * Header only function to set the Segmentation Threshold variable - Must be set when changing the Segmentation Threshold.
+     * @param [in] threshold Sets the Threshold for the Segmentation. Should be between -1024 and 3071
      */
     void setSegmentationThreshold(const int threshold) {
      segmentationThreshold_ = threshold;
     }
 
+    /**
+     * Header only function to set the Segmentation Active variable.
+     * @param [in] active 1 if Segmentation is active, 0 if not
+     */
     void setSegmentationActive(const int active) {
      segmentationActive_ = active;
     }
 
+    /**
+     * Header only function to set the Rendering Threshold variable - Must be set when changing the Rendering Threshold.
+     * @param [in] threshold Sets the Threshold for the 3D Rendering. Should be between -1024 and 3071
+     */
     void setRenderingThreshold(const int threshold) {
      renderingThreshold_ = threshold;
     }
 
+    /**
+     * Header only function to set the Rendering Active variable.
+     * @param [in] active sets the Rendering Active variable. 1 is active, 0 is inactive
+     */
     void setRenderingActive(const int active) {
      renderingActive_ = active;
     }
+
     /**
-     *
+     * Handy struct to return the Height, Width and Depth of the CT Image
      * @return Returns the Height, Width and Depth of the CT Image
      */
     [[nodiscard]] CTImageDims getImageDims() const {return {height_, width_, depth_};}
 
     /**
-     *
-     * @return Returns the currently visualized layer/depth value
+     * Get Method for currentLayer_ Variable. Used to get the current Layer/Depth value
+     * @return Returns the current layer/depth value
      */
     [[nodiscard]] int getLayer() const {return currentLayer_;}
 
     /**
-     * Variables are set in readImage, to be able to adapt the size of the image to the loaded data
-     * Function to read CT Data from a file and store it in the data_ variable
-     * Dimensions of the data is needed as it is not given by the file
-     * @param filepath The Filepath of the Image File as QString
-     * @param height The height of the image
-     * @param width The width of the image
-     * @param depth The depth of the image. For 2D Images choose depth=1
-     * @return Returns an Error Code for Error handling
+     * @brief Function to add a Landmark to the Image
+     * @param [in] landmark The Landmark to be added. QVector4D is used to store the x, y, z value. w is used to store the index of the Landmark
+     * @return ReturnCode for Error handling. Use ReturnCode for Error handling
      */
-    int readImage(const QString &filepath, size_t height=0, size_t width=0, size_t depth=0);
-
-    int calculateDepthMap();
-    int renderDepthBuffer();
-
-    int getDepthMapValue(const int x, const int y) const {return depthMap_[x + y*height_];}
-
-    int addLandmark(const QVector4D &landmark) {
-        landmarks.append(landmark);
-        return 0;
+    ReturnCode addLandmark(const QVector4D &landmark) {
+      landmarks.append(landmark);
+      return ReturnCode::OK;
     }
 
-    [[nodiscard]] QVector4D getLandmark(const int index) const {return landmarks.at(index);}
-
+    /**
+     * @brief Returns the number of Landmarks in the List. Handy to get the Index of the next Landmark
+     * @return Returns the number of Landmarks in the Image
+     */
     [[nodiscard]] int getLandmarkCount() const {return landmarks.size();}
 
-    [[nodiscard]] QImage shadedBufferToQImage() const;
+    /**
+     * @brief
+     * Function to read CT Data from a file and store it in the data_ variable
+     * Dimensions of the data is needed as it is not given by the file
+     * @param [in] filepath The Reference to the filepath of the Image File as QString.
+     * @param [in] height The height of the image
+     * @param [in] width The width of the image
+     * @param [in] depth The depth of the image. For 2D Images choose depth=1
+     * @return Returns an Error Code for Error handling. Use ReturnCode for Error handling
+     */
+    ReturnCode readImage(const QString &filepath, size_t height=0, size_t width=0, size_t depth=0);
 
     /**
      * Function to create a 2D QImage from the 3D CT Data.
@@ -116,17 +138,46 @@ public:
      */
     [[nodiscard]] QImage toQImage() const;
 
-    //  Functions: To be removed
-    [[deprecated]] [[nodiscard]] QImage toQImage_unoptimized(int center, int width) const;
-protected:
+    /**
+     * @brief
+     * Function to calculate the Depth Map of the Image. The Depth Map is used internally for 3D Rendering
+     * The Depth Map is stored in the depthMap_ variable
+     * Image Dimension and renderingThreshold_ variables are used for the calculations
+     * @return ReturnCode for Error handling. Use ReturnCode for Error handling
+     */
+    ReturnCode calculateDepthMap();
 
-    static bool compareLandmarks(const QVector4D &v1, const QVector4D &v2) {
-      if (v1.z() != v2.z()) {
-        return v1.x() < v2.x();  // Sort by x primarily
-      } else {
-        return v1.y() < v2.y();  // If x values are equal, sort by y
-      }
-    }
+    /**
+     * @brief Function to render illuminated Image from the Depth Map
+     * The Depth Map must be calculated before calling this function
+     * @return ReturnCode for Error handling. Use ReturnCode for Error handling
+     */
+    ReturnCode renderDepthBuffer();
+
+    /**
+     * @brief Function to get the Depth Value of a specific Pixel in the Depth Map
+     * Used to Check whether a Landmark is on a specific Depth
+     * @param [in] x x-Coordinate of the Pixel
+     * @param [in] y y-Coordinate of the Pixel
+     * @return DepthMap Value of the Pixel
+     */
+    int getDepthMapValue(const int x, const int y) const {return depthMap_[x + y*height_];}
+
+
+    /**
+     * @brief Function to create a QImage from the rendered Depth Map.
+     * @return Returns a QImage from the shadedBuffer_ variable
+     */
+    [[nodiscard]] QImage shadedBufferToQImage() const;
+
+
+    /**
+     * Deprecated Function to create a QImage from the 3D CT Data. Not optimized and slow. Do not use!
+     * @param [in] center Windowing Center
+     * @param [in] width Windowing Width
+     * @return Returns a QImage from the 3D Image Data
+     */
+    [[deprecated]] [[nodiscard]] QImage toQImage_unoptimized(int center, int width) const;
 
 private:
     size_t height_;
@@ -149,28 +200,16 @@ private:
     short *depthMap_;
     short *shadedBuffer_;
 
-
-    static bool isInCircle(int radius, int x, int y, int centerX, int centerY) {
-     return (x - centerX) * (x - centerX) + (y - centerY) * (y - centerY) <= radius * radius;
-    }
     /**
      * Internal function to apply the windowing on the Image
-     * @param hu the HU value of the original image
-     * @param windowCenter the Window Center of the Windowing
-     * @param windowWidth the Window Width for the Windowing
-     * @param greyValue reference to the Grayscale Value to visualize the data (0-255)
-     * @return the Grayscale Value to visualize the data (0-255)
+     * @param [in] hu the HU value of the original image
+     * @param [in] windowCenter the Window Center of the Windowing
+     * @param [in] windowWidth the Window Width for the Windowing
+     * @param [out] greyValue reference to the Grayscale Value to visualize the data (0-255)
+     * @return ReturnCode for Error handling. Use ReturnCode for Error handling
      */
-    static int applyWindow(int hu, int windowCenter, int windowWidth, uchar& greyValue);
+    static ReturnCode applyWindow(int hu, int windowCenter, int windowWidth, uchar& greyValue);
 
-    /**
-     * Internal function to apply the windowing on the Image
-     * @param hu the HU value of the original image
-     * @param min the minimum Value HU value to be in the Windowing
-     * @param max the minimum Value HU value to be in the Windowing
-     * @return the Grayscale Value to visualize the data (0-255)
-     */
-    static int applyWindow_minmax(int hu, int min, int max);
 };
 
 #endif //CTDATASET_H

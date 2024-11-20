@@ -24,14 +24,13 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e9d2ade6-f88d-473c-ae39-192515130fa9" name="Changes" comment="Zwischenstand - non Parallel">
+    <list default="true" id="e9d2ade6-f88d-473c-ae39-192515130fa9" name="Changes" comment="Updated UI">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/main.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/CTDataset.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/src/CTDataset.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/CTDataset.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/CTDataset.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.ui" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.ui" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/ui_mainwindow.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/ui_mainwindow.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -1711,7 +1710,7 @@
       <workItem from="1730880455664" duration="315000" />
       <workItem from="1730882312550" duration="425000" />
       <workItem from="1731333791258" duration="376000" />
-      <workItem from="1731334175263" duration="57142000" />
+      <workItem from="1731334175263" duration="70484000" />
     </task>
     <task id="LOCAL-00001" summary="Init Commit - Load a 12 Bit CT image and change the Windowing">
       <option name="closed" value="true" />
@@ -1809,7 +1808,15 @@
       <option name="project" value="LOCAL" />
       <updated>1732103188356</updated>
     </task>
-    <option name="localTasksCounter" value="13" />
+    <task id="LOCAL-00013" summary="Updated UI">
+      <option name="closed" value="true" />
+      <created>1732104707386</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1732104707386</updated>
+    </task>
+    <option name="localTasksCounter" value="14" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -1844,7 +1851,8 @@
     <MESSAGE value="Documentation updated" />
     <MESSAGE value="Initial Commit" />
     <MESSAGE value="Zwischenstand - non Parallel" />
-    <option name="LAST_COMMIT_MESSAGE" value="Zwischenstand - non Parallel" />
+    <MESSAGE value="Updated UI" />
+    <option name="LAST_COMMIT_MESSAGE" value="Updated UI" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

@@ -6,12 +6,21 @@
 
 #include <QElapsedTimer>
 
+
 CTDataset::~CTDataset() {
    // delete[] this->data_;
 }
-
-int CTDataset::readImage(const QString &filepath, const size_t height, const size_t width, const size_t depth) {
-    // Update Image variables
+/**
+ * @brief Function to read a 3D CT Image from a file
+ * The Image is stored in the data_ variable
+ * @param filepath Reference of Path to the Image File
+ * @param height Height of the Image
+ * @param width Width of the Image
+ * @param depth Depth of the Image
+ * @return ReturnCode for Error handling. Use ReturnCode for Error handling
+ */
+ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, const size_t width, const size_t depth) {
+    // Update Image variables and reserve memory
     height_=height;
     width_=width;
     depth_=depth;
@@ -26,65 +35,95 @@ int CTDataset::readImage(const QString &filepath, const size_t height, const siz
     if (!dataFile.open(QIODevice::ReadOnly))
     {
         // Could not open Image
-        return 1;
+        return ReturnCode::COULD_NOT_OPEN_FILE;
     }
     // Read the file and check if the filesize matches the expected filesize
     if (dataFile.size() != dataFile.read(reinterpret_cast<char *>(data_), size_*sizeof(short)))
     {
         // Could not read the whole file
-        return 2;
+        return ReturnCode::COULD_NOT_FULLY_READ_FILE;
     }
     dataFile.close(); // Close the datastream
 
-    return 0; // Image was read successfully
+    return ReturnCode::OK; // Image was read successfully
 
 }
+
+/**
+ * @details
+ * Function uses internally stored Image Dimensions and Windowing Parameters to create a 2D QImage
+ * applyWindow function is used to apply the Windowing function to the Image Data
+ * If Segmentation is active - The segmentationMask is drawn in the Image segmentationThreshold_ is used as Threshold
+ * If Landmarks are present, they are drawn in the Image
+ * QImage is written by setting the pixel values directly in the image data
+ * Used Assumption: You can only move in z-Direction
+ * @return 2D QImage from 3D Image Data
+ */
 QImage CTDataset::toQImage() const {
     // Directly set the pixel values in the image data instead of using setPixel (Run time ~ 1/4 of naive approach)
     // For naive approach: Check toQImage_unoptimized
-    // Annahme: Bilddaten sind nur 2D: z=1
-
-    // Landmarks handling: Naive approach
     constexpr QImage::Format format = QImage::Format_RGB32;
-    // Create a 2D QImage and fill it black
+    // Create a QImage to store the Image Data. This is later used as return value
     QImage image(this->width_, this->height_, format);
-    uchar* bits = image.bits(); // Get a pointer to the raw image data
-    // Iterate over each pixel in the image
-    uchar greyvalue;
-    constexpr uchar mask[] = {255, 0, 255, 255}; // Magenta with full alpha
-
-    // Do expensive List checks outside of loop
+    // Set the Color for the Segmentation Mask
+    constexpr uchar mask[] = {255, 0, 255, 255}; // Magenta with full alpha (No Transparency)
+    // Do expensive List check outside of loop
     bool isLandmarksEmpty = landmarks.isEmpty();
-    int index = 0; // Init before Loop
 
-    //#pragma omp parallel for private(index, bits, greyvalue) collapse(2)
-    for (int i = 0; i < this->height_; i++) {
-        for (int j = 0; j < this->width_; j++) {
-            index = i * this->height_ + j + height_*width_*currentLayer_; // Define voxel location in the dataArray
-            if (segmentationActive_ && data_[index] > segmentationThreshold_) {
+    //#pragma omp parallel for Was used before std::thread was part of the task
+
+    //const auto numThreads = std::thread::hardware_concurrency();
+    // Do not use all Threads. Task is not heavy enough
+    // More Threads lead to no performance improvement. 16 Threads are even slower
+    // Guess: Too much overhead for Thread creation and Message Passing for this small task.
+    const int numThreads = 4;
+    auto lambdaFun = [&](int threadIndex, int numThreads){
+        for(int i = threadIndex*height_/numThreads; i < (threadIndex+1)*height_/numThreads; i++) {
+            uchar greyvalue; // Must be defined inside the loop for Thread Safety
+            for (int j = 0; j < this->width_; j++) {
+                // Must be defined inside the loop for Thread Safety
+                int index = i * this->height_ + j; // Define Position (Add height_*width_*currentLayer_ for Depth)
+                uchar* bits = image.bits() + 4 * index; // Set the pointer to the correct position in the QImage
+                // If Segmentation Criteria is met: Set the pixel to the Segmentation Mask - else: Set the pixel to its greyscale value
+                if (segmentationActive_ && data_[index+height_*width_*currentLayer_] > segmentationThreshold_) {
                 // Set the RGB Mask values
-                *bits++ = mask[0]; // Blue
-                *bits++ = mask[1]; // Green
-                *bits++ = mask[2]; // Red
-                *bits++ = mask[3]; // Alpha (transparency)
-            } else {
-                applyWindow(data_[index], currentWindowingCenter_, currentWindowingWidth_, greyvalue); // Apply windowing function
-                // Set the pixel value to greyscale
-                *bits++ = greyvalue; // Blue
-                *bits++ = greyvalue; // Green
-                *bits++ = greyvalue; // Green
-                *bits++ = static_cast<uchar>(255); // Alpha (transparency)
+                    *bits++ = mask[0]; // Blue
+                    *bits++ = mask[1]; // Green
+                    *bits++ = mask[2]; // Red
+                    *bits++ = mask[3]; // Alpha (transparency)
+                } else {
+                    applyWindow(data_[index+height_*width_*currentLayer_], currentWindowingCenter_, currentWindowingWidth_, greyvalue); // Apply windowing function
+                    // Set the pixel value to greyscale
+                    *bits++ = greyvalue; // Blue
+                    *bits++ = greyvalue; // Green
+                    *bits++ = greyvalue; // Green
+                    *bits++ = static_cast<uchar>(255); // Alpha (transparency)
+                }
             }
         }
-    }
+    };
+    // Create Threads
+    std::vector<std::thread> threads;
+    for (int i = 0; i < numThreads; i++) {
+        threads.emplace_back(lambdaFun, i, numThreads);}
+    // Wait for Threads to finish
+    for (auto& th : threads)
+        th.join();
     // Check is very expensive
     // Create small loops to minimize the amount of checks
     // Code is ~10x slower if checks are inside the main loop
+    // Do not parallelize the landmark drawing. For loops are very efficient. Thread Creation is probably slower
     if(!isLandmarksEmpty) {
+        // Define vars before Loop
+        int index = 0;
+        uchar* bits = image.bits();
         for (QVector4D landmark : landmarks) {
             int x = static_cast<int>(landmark.x());
             int y = static_cast<int>(landmark.y());
             int w = static_cast<int>(landmark.w());
+            // Go to x and y value of the Landmark and draw a circle around it
+            // Color defined by the w value of the Landmark
+            // If the landmark is visible: Draw it with the base color, else draw it with the hidden color
             if (x >= 0 && x < this->width_ && y >= 0 && y < this->height_) {
                 for (int i = -circleRadius_; i <= circleRadius_; i++) {
                     for (int j = -circleRadius_; j <= circleRadius_; j++) {
@@ -129,61 +168,82 @@ QImage CTDataset::toQImage_unoptimized(const int center, const int width) const 
     return image;
 }
 
-int CTDataset::applyWindow(const int hu, const int windowCenter, const int windowWidth, uchar& greyValue) {
-    if (hu <= windowCenter - windowWidth/2) {
-        greyValue = static_cast<uchar>(0);
-    } else if (hu >= windowCenter + windowWidth/2) {
-        greyValue = static_cast<uchar>(255);
-    } else {
-        greyValue = static_cast<uchar>(255 * (hu - windowCenter + windowWidth/2) / windowWidth);
-    }
-    //success
-    return 0;
-}
-
-int CTDataset::calculateDepthMap() {
+/**
+ * @details
+ * Function to calculate the Depth Map from the 3D Image Data by going through the Image Data in z-Direction for each x,y Value
+ * Depth Map is then the z Position until the renderingThreshold_ is reached
+ * Data is stored in the depthMap_ variable
+ * Uses all available Threads for calculation
+ * @return ReturnCode for Error handling. Use ReturnCode for Error handling
+ */
+ReturnCode CTDataset::calculateDepthMap() {
     // Annahme: Blickrichtung: z=0->z=depth_
     if(depth_<2) {
-        return 1; // Depth Map is non existant for 2D Images
+        return ReturnCode::NON_THREE_DIM_IMAGE; // Depth Map is non existant for 2D Images
     }
-    int value = 0; // Init value
-    for(int x=0;x<this->height_;x++) {
-        for(int y=0;y<this->width_;y++) {
-            for(int z=0;z<this->depth_;z++){
-                value = data_[z*this->height_*this->width_ + x*this->height_ + y];
-                depthMap_[x*this->height_ + y] = depth_-1; // Set to max value, if Threshold is not reached
-                if(value > renderingThreshold_) {
-                    depthMap_[x*this->height_ + y] = z;
-                    break;
+    auto numThreads = std::thread::hardware_concurrency();
+    if(numThreads == 0) {
+        numThreads = 1; // Fallback to 1 if Number of Threads could not be determined
+    }
+    auto lambdaFun = [&](int threadIndex, int numThreads){
+        for(int y = threadIndex*height_/numThreads; y < (threadIndex+1)*height_/numThreads; y++) {
+            int value = 0; // Define in outer loop for Thread Safety
+            for(int x=0;x<this->width_;x++) {
+                for(int z=0;z<this->depth_;z++) {
+                    value = data_[z*this->height_*this->width_ + y*this->height_ + x]; // Definition inside the Loop (Thread Safety)
+                    depthMap_[y*this->height_ + x] = depth_-1; // Set to max value, if Threshold is not reached
+                    if(value > renderingThreshold_) {
+                        depthMap_[y*this->height_ + x] = z;
+                        break;
+                    }
                 }
             }
         }
-    }
-    return 0;
+    };
+    // Create Threads
+    std::vector<std::thread> threads;
+    for (int i = 0; i < numThreads; i++) {
+        threads.emplace_back(lambdaFun, i, numThreads);}
+    // Wait for Threads to finish
+    for (auto& th : threads)
+        th.join();
+    return ReturnCode::OK;
 }
-
-int CTDataset::renderDepthBuffer() {
+/**
+ * @details
+ * Function to render the Depth Buffer from the Depth Map
+ * The resulting Shaded Depth Buffer is a 2D Render of the 3D Image.
+ * The resulting Shaded Depth Buffer is calculated by going through the Depth Map and calculating the Illumination of each Pixel
+ * Illumination is calculated by the formula: I = 255*sx*sy/sqrt((sx*Tx)^2+(sy*Ty)^2+(sx*sy)^2)
+ * s is chosen to be constant and is set to 2 in all directions. Tx and Ty are the differences in Depth in x and y direction
+ * The Shaded Depth Buffer is stored in the shadedBuffer_ variable
+ * Uses all available Threads for calculation
+ * @return ReturnCode for Error handling. Use ReturnCode for Error handling
+ */
+ReturnCode CTDataset::renderDepthBuffer() {
     //Annahme: Aus z-Richtung:
     // I =255*sx*sy/sqrt((sx*Tx)^2+(sy*Ty)^2+(sx*sy)^2)
-
-    // ToDo: Parallelize
     int s=2; //Schrittweite homogen
     // Do possible calculation outside of loop
-    int lowerBound = static_cast<int>(std::floor(s/2));
-    int upperBound = static_cast<int>(std::ceil(s/2));
-    int index = 0;
-    float Tx = 0;
-    float Ty = 0;
-    float val = 0;
-//#pragma omp parallel for
+    const int lowerBound = static_cast<int>(std::floor(s/2));
+    const int upperBound = static_cast<int>(std::ceil(s/2));
+
+    // Doesn't have to be parallelized with std::threads. Using OpenMP to minimize overhead
+    #pragma omp parallel for
     for(int i=0;i<this->height_;i++) {
+        //Define in outermost loop for Thread Safety
+        int index = 0;
+        float Tx = 0;
+        float Ty = 0;
+        float val = 0;
         for(int j=0; j<this->width_;j++) {
             index = i*this->height_+j;
-            // Rand ist weiß
+            // White Border
             if(i<upperBound || i > height_-upperBound || j < upperBound || j > width_-upperBound) {
                 this->shadedBuffer_[index] = 255;
                 continue;
             }
+            // Calculate the Illumination of the Pixel by I =255*sx*sy/sqrt((sx*Tx)^2+(sy*Ty)^2+(sx*sy)^2)
             Tx = depthMap_[i*this->height_ + j+lowerBound] - depthMap_[i*this->height_ + j-lowerBound];
             Ty = depthMap_[(i+lowerBound)*this->height_ + j] - depthMap_[(i-lowerBound)*this->height_ + j];
             val = (255*s*s)/(sqrt(pow(s*Tx,2)+pow(s*Ty,2)+pow(s*s,2)));
@@ -191,16 +251,25 @@ int CTDataset::renderDepthBuffer() {
             shadedBuffer_[i*this->height_+j] = val;
         }
     }
-    return 0;
+    return ReturnCode::OK;
 }
 
+/**
+ * @details
+ * Creates a QImage from the rendered Depth Map generated by the renderDepthBuffer function
+ * Also includes the Landmarks in the Image
+ * @return The QImage with the rendered Depth Map and the Landmarks
+ */
 QImage CTDataset::shadedBufferToQImage() const {
     constexpr QImage::Format format = QImage::Format_RGB32;
     QImage image(this->width_, this->height_, format);
-    uchar* bits = image.bits(); // Get a pointer to the raw image data
+
+    #pragma omp parallel for
     for (int i = 0; i < this->height_; i++) {
+        uchar *bits = image.bits(); // Define in outer Loop for Thread safety
         for (int j = 0; j < this->width_; j++) {
             const int index = i*this->height_ + j;
+            bits = image.bits() + 4*index;
             const uint value = static_cast<uint>(std::round(this->shadedBuffer_[index]));
                 *bits++ = static_cast<uchar>(value); // Blue
                 *bits++ = static_cast<uchar>(value); // Green
@@ -208,13 +277,19 @@ QImage CTDataset::shadedBufferToQImage() const {
                 *bits++ = static_cast<uchar>(255); // Alpha (transparency)
         }
     }
-    //Loop same as in toQImage
-    int index = 0;
+    // Check is very expensive
+    // Create small loops to minimize the amount of checks
+    // Code is ~10x slower if checks are inside the main loop
+    // Do not parallelize the landmark drawing. For loops are very efficient. Thread Creation is probably slower    int index = 0;
     if(!landmarks.isEmpty()) {
         for (QVector4D landmark : landmarks) {
             int x = static_cast<int>(landmark.x());
             int y = static_cast<int>(landmark.y());
             int w = static_cast<int>(landmark.w());
+            uchar* bits = image.bits();
+            // Go to x and y value of the Landmark and draw a circle around it
+            // Color defined by the w value of the Landmark
+            // If the landmark is visible: Draw it with the base color, else draw it with the hidden color
             if (x >= 0 && x < this->width_ && y >= 0 && y < this->height_) {
                 for (int i = -circleRadius_; i <= circleRadius_; i++) {
                     for (int j = -circleRadius_; j <= circleRadius_; j++) {
@@ -241,6 +316,29 @@ QImage CTDataset::shadedBufferToQImage() const {
     return image;
 }
 
-//int CTImage::applyWindow_minmax(const int hu, const int min, const int max) {
-    //return applyWindow(hu, max+min/2, max-min);
-//}
+/**
+ * @details
+ * Function to Apply Windowing for creating the QImage
+ * @param [in] hu the HU value of the original image
+ * @param [in] windowCenter the Window Center of the Windowing
+ * @param [in] windowWidth the Window Width for the Windowing
+ * @param [out] greyValue reference to the Grayscale Value to visualize the data (0-255)
+ * @return ReturnCode for Error handling. Use ReturnCode for Error handling
+ */
+ReturnCode CTDataset::applyWindow (const int hu, const int windowCenter, const int windowWidth, uchar& greyValue) {
+    if (hu <= windowCenter - windowWidth/2) {
+        greyValue = static_cast<uchar>(0);
+    } else if (hu >= windowCenter + windowWidth/2) {
+        greyValue = static_cast<uchar>(255);
+    } else {
+        greyValue = static_cast<uchar>(255 * (hu - windowCenter + windowWidth/2) / windowWidth);
+    }
+    if(hu>3071 || hu<-1024)
+        return ReturnCode::HU_OUT_OF_RANGE;
+    if(windowCenter>3071 || windowCenter<-1024)
+        return ReturnCode::CENTER_OUT_OF_RANGE;
+    if(windowWidth>4095 || windowWidth<1)
+        return ReturnCode::WIDTH_OUT_OF_RANGE;
+    //success
+    return ReturnCode::OK;
+}
