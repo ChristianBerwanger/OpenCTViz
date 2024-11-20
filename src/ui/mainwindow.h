@@ -9,8 +9,9 @@
 #include <QFileDialog>
 #include <QIntValidator>
 #include <QDebug>
+#include <QMouseEvent>
 #include <QElapsedTimer>
-#include "../CTImage.h"
+#include "../CTDataset.h"
 #include "../ErrorHandler.h"
 
 QT_BEGIN_NAMESPACE
@@ -27,9 +28,12 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+protected:
+    int update_landmarks();
+
 private:
     Ui::MainWindow *ui;
-    CTImage currentImage;// Store the currently loaded image
+    CTDataset currentImage;// Store the currently loaded image
     int counterWindowing = 0;
     int counterLayering = 0;
     int timerWindowing = 0;
@@ -38,6 +42,9 @@ private:
 private slots:
     void loadImage();
     void updateWindowing();
-    void calculateDepthBuffer();
+    int calculateDepthBuffer();//short* inputData, int width, int height, int layers, int threshold, short* depthBuffer);
+    int render3D();
+
+    void mousePressEvent(QMouseEvent *event) override;
 };
 #endif // MAINWINDOW_H

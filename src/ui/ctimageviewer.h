@@ -10,7 +10,7 @@
 #include <QVBoxLayout>
 #include <QScrollArea>
 #include <QPixmap>
-#include "../CTImage.h"
+#include "../CTDataset.h"
 
 /**
  * CTImageViewer is a QLabel that is used to display a CTImage.

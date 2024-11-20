@@ -12,6 +12,7 @@
 #include <QtCore/QVariant>
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QCheckBox>
+#include <QtWidgets/QFrame>
 #include <QtWidgets/QGroupBox>
 #include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QLabel>
@@ -35,6 +36,8 @@ public:
     QHBoxLayout *horizontalLayout;
     QVBoxLayout *verticalLayout;
     QHBoxLayout *horizontalLayout_2;
+    CTImageViewer *drawingArea_3D;
+    QFrame *line;
     CTImageViewer *drawingArea;
     QHBoxLayout *horizontalLayout_3;
     QSpacerItem *leftLoadImageButtonSpacer;
@@ -70,7 +73,7 @@ public:
     QSlider *segmentationThresholdSlider;
     QHBoxLayout *horizontalLayout_9;
     QPushButton *calculateDepthMapButton;
-    QPushButton *pushButton;
+    QPushButton *render3D_button;
     QSpacerItem *windowingSliderSpacer;
     QMenuBar *menubar;
     QStatusBar *statusbar;
@@ -93,10 +96,29 @@ public:
         verticalLayout->setObjectName("verticalLayout");
         horizontalLayout_2 = new QHBoxLayout();
         horizontalLayout_2->setObjectName("horizontalLayout_2");
+        drawingArea_3D = new CTImageViewer(centralwidget);
+        drawingArea_3D->setObjectName("drawingArea_3D");
+        QSizePolicy sizePolicy1(QSizePolicy::Policy::Preferred, QSizePolicy::Policy::Preferred);
+        sizePolicy1.setHorizontalStretch(0);
+        sizePolicy1.setVerticalStretch(0);
+        sizePolicy1.setHeightForWidth(drawingArea_3D->sizePolicy().hasHeightForWidth());
+        drawingArea_3D->setSizePolicy(sizePolicy1);
+        drawingArea_3D->setMinimumSize(QSize(512, 512));
+
+        horizontalLayout_2->addWidget(drawingArea_3D);
+
+        line = new QFrame(centralwidget);
+        line->setObjectName("line");
+        line->setFrameShape(QFrame::Shape::VLine);
+        line->setFrameShadow(QFrame::Shadow::Sunken);
+
+        horizontalLayout_2->addWidget(line);
+
         drawingArea = new CTImageViewer(centralwidget);
         drawingArea->setObjectName("drawingArea");
+        sizePolicy1.setHeightForWidth(drawingArea->sizePolicy().hasHeightForWidth());
+        drawingArea->setSizePolicy(sizePolicy1);
         drawingArea->setMinimumSize(QSize(512, 512));
-        drawingArea->setScaledContents(true);
 
         horizontalLayout_2->addWidget(drawingArea);
 
@@ -121,7 +143,6 @@ public:
 
         verticalLayout->addLayout(horizontalLayout_3);
 
-        verticalLayout->setStretch(0, 12);
         verticalLayout->setStretch(1, 1);
 
         horizontalLayout->addLayout(verticalLayout);
@@ -139,11 +160,11 @@ public:
 
         layerValue = new QLineEdit(centralwidget);
         layerValue->setObjectName("layerValue");
-        QSizePolicy sizePolicy1(QSizePolicy::Policy::MinimumExpanding, QSizePolicy::Policy::Fixed);
-        sizePolicy1.setHorizontalStretch(0);
-        sizePolicy1.setVerticalStretch(0);
-        sizePolicy1.setHeightForWidth(layerValue->sizePolicy().hasHeightForWidth());
-        layerValue->setSizePolicy(sizePolicy1);
+        QSizePolicy sizePolicy2(QSizePolicy::Policy::MinimumExpanding, QSizePolicy::Policy::Fixed);
+        sizePolicy2.setHorizontalStretch(0);
+        sizePolicy2.setVerticalStretch(0);
+        sizePolicy2.setHeightForWidth(layerValue->sizePolicy().hasHeightForWidth());
+        layerValue->setSizePolicy(sizePolicy2);
         layerValue->setMaximumSize(QSize(40, 16777215));
         layerValue->setCursor(QCursor(Qt::CursorShape::IBeamCursor));
         layerValue->setContextMenuPolicy(Qt::ContextMenuPolicy::NoContextMenu);
@@ -162,11 +183,11 @@ public:
 
         layerSlider = new QSlider(centralwidget);
         layerSlider->setObjectName("layerSlider");
-        QSizePolicy sizePolicy2(QSizePolicy::Policy::Maximum, QSizePolicy::Policy::Expanding);
-        sizePolicy2.setHorizontalStretch(0);
-        sizePolicy2.setVerticalStretch(0);
-        sizePolicy2.setHeightForWidth(layerSlider->sizePolicy().hasHeightForWidth());
-        layerSlider->setSizePolicy(sizePolicy2);
+        QSizePolicy sizePolicy3(QSizePolicy::Policy::Maximum, QSizePolicy::Policy::Expanding);
+        sizePolicy3.setHorizontalStretch(0);
+        sizePolicy3.setVerticalStretch(0);
+        sizePolicy3.setHeightForWidth(layerSlider->sizePolicy().hasHeightForWidth());
+        layerSlider->setSizePolicy(sizePolicy3);
         layerSlider->setMinimum(1);
         layerSlider->setMaximum(1);
         layerSlider->setOrientation(Qt::Orientation::Vertical);
@@ -216,11 +237,11 @@ public:
 
         windowCenterSlider = new QSlider(windowingGroupBox);
         windowCenterSlider->setObjectName("windowCenterSlider");
-        QSizePolicy sizePolicy3(QSizePolicy::Policy::Expanding, QSizePolicy::Policy::Fixed);
-        sizePolicy3.setHorizontalStretch(0);
-        sizePolicy3.setVerticalStretch(0);
-        sizePolicy3.setHeightForWidth(windowCenterSlider->sizePolicy().hasHeightForWidth());
-        windowCenterSlider->setSizePolicy(sizePolicy3);
+        QSizePolicy sizePolicy4(QSizePolicy::Policy::Expanding, QSizePolicy::Policy::Fixed);
+        sizePolicy4.setHorizontalStretch(0);
+        sizePolicy4.setVerticalStretch(0);
+        sizePolicy4.setHeightForWidth(windowCenterSlider->sizePolicy().hasHeightForWidth());
+        windowCenterSlider->setSizePolicy(sizePolicy4);
         windowCenterSlider->setMinimum(-1024);
         windowCenterSlider->setMaximum(3095);
         windowCenterSlider->setValue(0);
@@ -288,8 +309,8 @@ public:
 
         segmentationThresholdSlider = new QSlider(segmentationGroupBox);
         segmentationThresholdSlider->setObjectName("segmentationThresholdSlider");
-        sizePolicy3.setHeightForWidth(segmentationThresholdSlider->sizePolicy().hasHeightForWidth());
-        segmentationThresholdSlider->setSizePolicy(sizePolicy3);
+        sizePolicy4.setHeightForWidth(segmentationThresholdSlider->sizePolicy().hasHeightForWidth());
+        segmentationThresholdSlider->setSizePolicy(sizePolicy4);
         segmentationThresholdSlider->setMinimum(-1024);
         segmentationThresholdSlider->setMaximum(3095);
         segmentationThresholdSlider->setValue(0);
@@ -305,10 +326,10 @@ public:
 
         horizontalLayout_9->addWidget(calculateDepthMapButton);
 
-        pushButton = new QPushButton(segmentationGroupBox);
-        pushButton->setObjectName("pushButton");
+        render3D_button = new QPushButton(segmentationGroupBox);
+        render3D_button->setObjectName("render3D_button");
 
-        horizontalLayout_9->addWidget(pushButton);
+        horizontalLayout_9->addWidget(render3D_button);
 
 
         verticalLayout_7->addLayout(horizontalLayout_9);
@@ -326,7 +347,7 @@ public:
 
         horizontalLayout->addLayout(verticalLayout_2);
 
-        horizontalLayout->setStretch(0, 2);
+        horizontalLayout->setStretch(0, 4);
         horizontalLayout->setStretch(2, 1);
         MainWindow->setCentralWidget(centralwidget);
         menubar = new QMenuBar(MainWindow);
@@ -345,6 +366,7 @@ public:
     void retranslateUi(QMainWindow *MainWindow)
     {
         MainWindow->setWindowTitle(QCoreApplication::translate("MainWindow", "MainWindow", nullptr));
+        drawingArea_3D->setText(QString());
         drawingArea->setText(QString());
         loadImageButton->setText(QCoreApplication::translate("MainWindow", "load Image", nullptr));
         layerLabel->setText(QCoreApplication::translate("MainWindow", "Layer", nullptr));
@@ -358,8 +380,8 @@ public:
         segmentationCheckbox->setText(QCoreApplication::translate("MainWindow", "Segmentation", nullptr));
         segmentationHUThresholdLabel->setText(QCoreApplication::translate("MainWindow", "HU-Threshold", nullptr));
         segmentationThresholdValue->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
-        calculateDepthMapButton->setText(QCoreApplication::translate("MainWindow", "Calculate Depth Map", nullptr));
-        pushButton->setText(QCoreApplication::translate("MainWindow", "PushButton", nullptr));
+        calculateDepthMapButton->setText(QCoreApplication::translate("MainWindow", "Depth Map", nullptr));
+        render3D_button->setText(QCoreApplication::translate("MainWindow", "3D", nullptr));
     } // retranslateUi
 
 };

@@ -32,8 +32,7 @@ MainWindow::MainWindow(QWidget *parent)
         ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
         ui->layerValue->setText(QString::number(value));
         timerLayering += timer.nsecsElapsed();
-        counterLayering += 1;
-        qDebug() << " Avg Time Elapsed: " << timerLayering/counterLayering << "ns" << "Counter: " << counterLayering;
+        qDebug() << timer.nsecsElapsed() << "ns";
     });
     connect(ui->layerValue, &QLineEdit::editingFinished, [this]() {
         currentImage.setLayer(ui->layerValue->text().toInt()-1);
@@ -56,6 +55,7 @@ MainWindow::MainWindow(QWidget *parent)
     });
 
     connect(ui->calculateDepthMapButton, &QPushButton::clicked, this, &MainWindow::calculateDepthBuffer);
+    connect(ui->render3D_button, &QPushButton::clicked, this, &MainWindow::render3D);
 }
 
 MainWindow::~MainWindow() {
@@ -63,7 +63,7 @@ MainWindow::~MainWindow() {
 }
 void MainWindow::loadImage() {
     const QString fileName = QFileDialog::getOpenFileName(this, "Open Image", QCoreApplication::applicationDirPath(), "Image Files (*.raw)");
-    CTImage ctImage;
+    CTDataset ctImage;
     if(int res = ctImage.readImage(fileName, 512, 512, 130); res != 0) {
         ErrorHandler errorHandler;
         errorHandler.handleError(static_cast<ErrorCode>(res));
@@ -77,8 +77,6 @@ void MainWindow::loadImage() {
 }
 
 void MainWindow::updateWindowing() {
-    QElapsedTimer timer;
-    timer.start();
     // 1. Get current windowing values
     const int windowCenter = ui->windowCenterSlider->value();
     const int windowWidth = ui->windowWidthSlider->value();
@@ -87,14 +85,52 @@ void MainWindow::updateWindowing() {
     currentImage.setWindowingParameters(windowCenter, windowWidth);
     // 2. Update the image in the viewer
     ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
-    timerWindowing += timer.nsecsElapsed();
-    counterWindowing += 1;
-    //qDebug() << "Time elapsed: " << timer.nsecsElapsed() << "ns";
-    qDebug() << " Avg Time Elapsed: " << timerWindowing/counterWindowing << "ns" << "Counter: " << counterWindowing;
 }
 
-void MainWindow::calculateDepthBuffer() {
-    
+int MainWindow::calculateDepthBuffer(){//short* inputData, int width, int height, int layers, int threshold, short* depthBuffer){
+    // Input variables are ignored as they are taken from the currentImage
+    QElapsedTimer timer;
+    timer.start();
+    currentImage.calculateDepthMap();
+    ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.depthMapToQImage()));
+    //qDebug() << "Calculate Depth Buffer Called. To be implemented";
+    qDebug() << "Time to get Depthmap: " << timer.nsecsElapsed() << "ns";
+    return 1;
 }
 
+int MainWindow::render3D() {
+    currentImage.calculateDepthMap();
+    currentImage.renderDepthBuffer();
+    ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+    return 0;
+}
 
+void MainWindow::mousePressEvent(QMouseEvent *event) {
+    QPoint globalPos = event->pos();
+    QPoint pos_3d = ui->drawingArea_3D->mapFromParent(globalPos);
+    QPoint pos_2d = ui->drawingArea->mapFromParent(globalPos);
+    double scalingFactor = static_cast<double>(currentImage.getImageDims().width_)/static_cast<double>(qMin(ui->drawingArea_3D->width(), ui->drawingArea_3D->height()));
+    if (ui->drawingArea_3D->rect().contains(pos_3d)) {
+        int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
+        QVector4D landmark(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor), z, currentImage.getLandmarkCount());
+        currentImage.addLandmark(landmark);
+    } else if (ui->drawingArea->rect().contains(pos_2d)) {
+        QVector4D landmark(pos_2d.x()*scalingFactor, pos_2d.y()*scalingFactor, currentImage.getLayer(), currentImage.getLandmarkCount());
+        currentImage.addLandmark(landmark);
+    }
+    ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
+    ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+
+}
+
+int MainWindow::update_landmarks() {
+    // Naive Approach - Unoptimized
+    // Define Colors
+    QColor baseColors[6] = {Qt::red, Qt::green, Qt::blue, Qt::yellow, Qt::magenta, Qt::cyan};
+    QColor hiddenColors[6] = {Qt::darkRed, Qt::darkGreen, Qt::darkBlue, Qt::darkYellow, Qt::darkMagenta, Qt::darkCyan};
+    // On 3D Image:
+
+    // On 2D Image:
+
+    return 0;
+}

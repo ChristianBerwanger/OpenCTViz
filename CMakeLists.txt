@@ -14,6 +14,12 @@ link_directories(${PROJECT_SOURCE_DIR}/lib/libtorch/lib)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")
 
 find_package(Torch REQUIRED)
+find_package(OpenMP REQUIRED)
+if (OPENMP_FOUND)
+    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
+    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
+    set (CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${OpenMP_EXE_LINKER_FLAGS}")
+endif()
 find_package(Qt6 COMPONENTS
         Core
         Gui
@@ -21,8 +27,8 @@ find_package(Qt6 COMPONENTS
         REQUIRED)
 add_executable(OpenCTViz main.cpp
         src/ui/ui_mainwindow.h
-        src/CTImage.cpp
-        src/CTImage.h
+        src/CTDataset.cpp
+        src/CTDataset.h
         src/ErrorHandler.cpp
         src/ErrorHandler.h
         src/ui/mainwindow.cpp
