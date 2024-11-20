@@ -86,9 +86,9 @@ QImage CTDataset::toQImage() const {
             int y = static_cast<int>(landmark.y());
             int w = static_cast<int>(landmark.w());
             if (x >= 0 && x < this->width_ && y >= 0 && y < this->height_) {
-                for (int i = -circleRadius; i <= circleRadius; i++) {
-                    for (int j = -circleRadius; j <= circleRadius; j++) {
-                        if (i * i + j * j <= circleRadius * circleRadius) {
+                for (int i = -circleRadius_; i <= circleRadius_; i++) {
+                    for (int j = -circleRadius_; j <= circleRadius_; j++) {
+                        if (i * i + j * j <= circleRadius_ * circleRadius_) {
                             index = (y + i) * this->height_ + x + j;
                             bits = image.bits() + 4 * index;
                             if(landmark.z() == currentLayer_) {
@@ -152,7 +152,7 @@ int CTDataset::calculateDepthMap() {
             for(int z=0;z<this->depth_;z++){
                 value = data_[z*this->height_*this->width_ + x*this->height_ + y];
                 depthMap_[x*this->height_ + y] = depth_-1; // Set to max value, if Threshold is not reached
-                if(value > segmentationThreshold_) {
+                if(value > renderingThreshold_) {
                     depthMap_[x*this->height_ + y] = z;
                     break;
                 }
@@ -166,7 +166,6 @@ int CTDataset::renderDepthBuffer() {
     //Annahme: Aus z-Richtung:
     // I =255*sx*sy/sqrt((sx*Tx)^2+(sy*Ty)^2+(sx*sy)^2)
 
-    // Works: ToDo: Optimize!
     // ToDo: Parallelize
     int s=2; //Schrittweite homogen
     // Do possible calculation outside of loop
@@ -195,22 +194,6 @@ int CTDataset::renderDepthBuffer() {
     return 0;
 }
 
-QImage CTDataset::depthMapToQImage() const {
-    // Unoptimzed, but deprecated
-    constexpr QImage::Format format = QImage::Format_RGB32;
-    QImage image(this->width_, this->height_, format);
-    image.fill(Qt::black);
-    for (int i = 0; i < this->height_; i++) {
-        for (int j = 0; j < this->width_; j++) {
-            const int index = i*this->height_ + j;
-            const char value = this->depthMap_[index];
-            // Set the pixel value
-            image.setPixel(j, i, qRgb(value, value, value));
-        }
-    }
-    return image;
-}
-
 QImage CTDataset::shadedBufferToQImage() const {
     constexpr QImage::Format format = QImage::Format_RGB32;
     QImage image(this->width_, this->height_, format);
@@ -233,9 +216,9 @@ QImage CTDataset::shadedBufferToQImage() const {
             int y = static_cast<int>(landmark.y());
             int w = static_cast<int>(landmark.w());
             if (x >= 0 && x < this->width_ && y >= 0 && y < this->height_) {
-                for (int i = -circleRadius; i <= circleRadius; i++) {
-                    for (int j = -circleRadius; j <= circleRadius; j++) {
-                        if (i * i + j * j <= circleRadius * circleRadius) {
+                for (int i = -circleRadius_; i <= circleRadius_; i++) {
+                    for (int j = -circleRadius_; j <= circleRadius_; j++) {
+                        if (i * i + j * j <= circleRadius_ * circleRadius_) {
                             index = (y + i) * this->height_ + x + j;
                             bits = image.bits() + 4 * index; // Set the pointer to the correct position
                             if(landmark.z() == getDepthMapValue(x, y)) {

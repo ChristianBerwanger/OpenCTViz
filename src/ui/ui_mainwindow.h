@@ -71,8 +71,12 @@ public:
     QLabel *segmentationHUThresholdLabel;
     QLineEdit *segmentationThresholdValue;
     QSlider *segmentationThresholdSlider;
-    QHBoxLayout *horizontalLayout_9;
-    QPushButton *calculateDepthMapButton;
+    QGroupBox *renderingGroupBox;
+    QVBoxLayout *verticalLayout_5;
+    QHBoxLayout *horizontalLayout_10;
+    QLabel *renderingHUThresholdLabel;
+    QLineEdit *renderingThresholdValue;
+    QSlider *renderingThresholdSlider;
     QPushButton *render3D_button;
     QSpacerItem *windowingSliderSpacer;
     QMenuBar *menubar;
@@ -319,23 +323,47 @@ public:
 
         verticalLayout_7->addWidget(segmentationThresholdSlider);
 
-        horizontalLayout_9 = new QHBoxLayout();
-        horizontalLayout_9->setObjectName("horizontalLayout_9");
-        calculateDepthMapButton = new QPushButton(segmentationGroupBox);
-        calculateDepthMapButton->setObjectName("calculateDepthMapButton");
-
-        horizontalLayout_9->addWidget(calculateDepthMapButton);
-
-        render3D_button = new QPushButton(segmentationGroupBox);
-        render3D_button->setObjectName("render3D_button");
-
-        horizontalLayout_9->addWidget(render3D_button);
-
-
-        verticalLayout_7->addLayout(horizontalLayout_9);
-
 
         verticalLayout_3->addWidget(segmentationGroupBox);
+
+        renderingGroupBox = new QGroupBox(centralwidget);
+        renderingGroupBox->setObjectName("renderingGroupBox");
+        verticalLayout_5 = new QVBoxLayout(renderingGroupBox);
+        verticalLayout_5->setObjectName("verticalLayout_5");
+        horizontalLayout_10 = new QHBoxLayout();
+        horizontalLayout_10->setObjectName("horizontalLayout_10");
+        renderingHUThresholdLabel = new QLabel(renderingGroupBox);
+        renderingHUThresholdLabel->setObjectName("renderingHUThresholdLabel");
+
+        horizontalLayout_10->addWidget(renderingHUThresholdLabel);
+
+        renderingThresholdValue = new QLineEdit(renderingGroupBox);
+        renderingThresholdValue->setObjectName("renderingThresholdValue");
+        renderingThresholdValue->setMaxLength(5);
+
+        horizontalLayout_10->addWidget(renderingThresholdValue);
+
+        horizontalLayout_10->setStretch(0, 1);
+        horizontalLayout_10->setStretch(1, 1);
+
+        verticalLayout_5->addLayout(horizontalLayout_10);
+
+        renderingThresholdSlider = new QSlider(renderingGroupBox);
+        renderingThresholdSlider->setObjectName("renderingThresholdSlider");
+        renderingThresholdSlider->setMinimum(-1024);
+        renderingThresholdSlider->setMaximum(3095);
+        renderingThresholdSlider->setSingleStep(16);
+        renderingThresholdSlider->setOrientation(Qt::Orientation::Horizontal);
+
+        verticalLayout_5->addWidget(renderingThresholdSlider);
+
+        render3D_button = new QPushButton(renderingGroupBox);
+        render3D_button->setObjectName("render3D_button");
+
+        verticalLayout_5->addWidget(render3D_button);
+
+
+        verticalLayout_3->addWidget(renderingGroupBox);
 
         windowingSliderSpacer = new QSpacerItem(20, 40, QSizePolicy::Policy::Minimum, QSizePolicy::Policy::Expanding);
 
@@ -380,8 +408,10 @@ public:
         segmentationCheckbox->setText(QCoreApplication::translate("MainWindow", "Segmentation", nullptr));
         segmentationHUThresholdLabel->setText(QCoreApplication::translate("MainWindow", "HU-Threshold", nullptr));
         segmentationThresholdValue->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
-        calculateDepthMapButton->setText(QCoreApplication::translate("MainWindow", "Depth Map", nullptr));
-        render3D_button->setText(QCoreApplication::translate("MainWindow", "3D", nullptr));
+        renderingGroupBox->setTitle(QCoreApplication::translate("MainWindow", "3D Rendering", nullptr));
+        renderingHUThresholdLabel->setText(QCoreApplication::translate("MainWindow", "HU-Threshold", nullptr));
+        renderingThresholdValue->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
+        render3D_button->setText(QCoreApplication::translate("MainWindow", "Render 3D", nullptr));
     } // retranslateUi
 
 };

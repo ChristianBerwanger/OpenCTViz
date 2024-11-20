@@ -40,8 +40,8 @@ MainWindow::MainWindow(QWidget *parent)
         ui->layerSlider->setValue(ui->layerValue->text().toInt());
     });
     connect(ui->segmentationCheckbox, &QCheckBox::checkStateChanged, [this](const int state) {
-    currentImage.setSegmentationActive(state == Qt::Checked);
-    ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
+        currentImage.setSegmentationActive(state == Qt::Checked);
+        ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
     });
     connect(ui->segmentationThresholdSlider, &QSlider::valueChanged, [this](const int value) {
         ui->segmentationThresholdValue->setText(QString::number(value));
@@ -54,8 +54,17 @@ MainWindow::MainWindow(QWidget *parent)
         ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
     });
 
-    connect(ui->calculateDepthMapButton, &QPushButton::clicked, this, &MainWindow::calculateDepthBuffer);
     connect(ui->render3D_button, &QPushButton::clicked, this, &MainWindow::render3D);
+    connect(ui->renderingThresholdSlider, &QSlider::valueChanged, [this](const int value) {
+        ui->renderingThresholdValue->setText(QString::number(value));
+        currentImage.setRenderingThreshold(value);
+    //ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
+});
+    connect(ui->renderingThresholdValue, &QLineEdit::editingFinished, [this]() {
+        ui->renderingThresholdSlider->setValue(ui->renderingThresholdValue->text().toInt());
+        currentImage.setRenderingThreshold(ui->renderingThresholdValue->text().toInt());
+        //ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
+    });
 }
 
 MainWindow::~MainWindow() {
@@ -87,17 +96,6 @@ void MainWindow::updateWindowing() {
     ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
 }
 
-int MainWindow::calculateDepthBuffer(){//short* inputData, int width, int height, int layers, int threshold, short* depthBuffer){
-    // Input variables are ignored as they are taken from the currentImage
-    QElapsedTimer timer;
-    timer.start();
-    currentImage.calculateDepthMap();
-    ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.depthMapToQImage()));
-    //qDebug() << "Calculate Depth Buffer Called. To be implemented";
-    qDebug() << "Time to get Depthmap: " << timer.nsecsElapsed() << "ns";
-    return 1;
-}
-
 int MainWindow::render3D() {
     currentImage.calculateDepthMap();
     currentImage.renderDepthBuffer();
@@ -121,16 +119,4 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
     ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
     ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
 
-}
-
-int MainWindow::update_landmarks() {
-    // Naive Approach - Unoptimized
-    // Define Colors
-    QColor baseColors[6] = {Qt::red, Qt::green, Qt::blue, Qt::yellow, Qt::magenta, Qt::cyan};
-    QColor hiddenColors[6] = {Qt::darkRed, Qt::darkGreen, Qt::darkBlue, Qt::darkYellow, Qt::darkMagenta, Qt::darkCyan};
-    // On 3D Image:
-
-    // On 2D Image:
-
-    return 0;
 }

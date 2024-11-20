@@ -61,6 +61,14 @@ public:
     void setSegmentationActive(const int active) {
      segmentationActive_ = active;
     }
+
+    void setRenderingThreshold(const int threshold) {
+     renderingThreshold_ = threshold;
+    }
+
+    void setRenderingActive(const int active) {
+     renderingActive_ = active;
+    }
     /**
      *
      * @return Returns the Height, Width and Depth of the CT Image
@@ -99,7 +107,6 @@ public:
 
     [[nodiscard]] int getLandmarkCount() const {return landmarks.size();}
 
-    [[deprecated]] [[nodiscard]] QImage depthMapToQImage() const;
     [[nodiscard]] QImage shadedBufferToQImage() const;
 
     /**
@@ -131,7 +138,9 @@ private:
     int currentLayer_;
     int segmentationThreshold_;
     int segmentationActive_;
-    int circleRadius = 3;
+    int circleRadius_ = 3;
+    int renderingThreshold_ = 0;
+    int renderingActive_ = 0;
     QColor baseColors[6] = {{255,0,0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 0}, {255, 0, 255}, {0, 255, 255}};
     QColor hiddenColors[6] = {{100,0,0}, {0, 100, 0}, {0, 0, 100}, {100, 100, 0}, {100, 0, 100}, {0, 100, 100}};
 

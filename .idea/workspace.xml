@@ -24,14 +24,10 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e9d2ade6-f88d-473c-ae39-192515130fa9" name="Changes" comment="Initial Commit">
-      <change afterPath="$PROJECT_DIR$/src/CTDataset.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/editor.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/editor.xml" afterDir="false" />
+    <list default="true" id="e9d2ade6-f88d-473c-ae39-192515130fa9" name="Changes" comment="Zwischenstand - non Parallel">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/CTImage.cpp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/CTImage.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/CTDataset.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/ctimageviewer.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/ctimageviewer.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/CTDataset.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/src/CTDataset.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/CTDataset.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/CTDataset.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.ui" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.ui" afterDir="false" />
@@ -1715,7 +1711,7 @@
       <workItem from="1730880455664" duration="315000" />
       <workItem from="1730882312550" duration="425000" />
       <workItem from="1731333791258" duration="376000" />
-      <workItem from="1731334175263" duration="55706000" />
+      <workItem from="1731334175263" duration="57142000" />
     </task>
     <task id="LOCAL-00001" summary="Init Commit - Load a 12 Bit CT image and change the Windowing">
       <option name="closed" value="true" />
@@ -1805,7 +1801,15 @@
       <option name="project" value="LOCAL" />
       <updated>1731334246653</updated>
     </task>
-    <option name="localTasksCounter" value="12" />
+    <task id="LOCAL-00012" summary="Zwischenstand - non Parallel">
+      <option name="closed" value="true" />
+      <created>1732103188356</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1732103188356</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -1839,7 +1843,8 @@
     <MESSAGE value="Fixed a Memory leak in the Image Viewer" />
     <MESSAGE value="Documentation updated" />
     <MESSAGE value="Initial Commit" />
-    <option name="LAST_COMMIT_MESSAGE" value="Initial Commit" />
+    <MESSAGE value="Zwischenstand - non Parallel" />
+    <option name="LAST_COMMIT_MESSAGE" value="Zwischenstand - non Parallel" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

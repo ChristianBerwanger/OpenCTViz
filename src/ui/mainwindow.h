@@ -28,9 +28,6 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
-protected:
-    int update_landmarks();
-
 private:
     Ui::MainWindow *ui;
     CTDataset currentImage;// Store the currently loaded image
@@ -42,7 +39,6 @@ private:
 private slots:
     void loadImage();
     void updateWindowing();
-    int calculateDepthBuffer();//short* inputData, int width, int height, int layers, int threshold, short* depthBuffer);
     int render3D();
 
     void mousePressEvent(QMouseEvent *event) override;
