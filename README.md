@@ -4,9 +4,9 @@ C++ Projekt für den Kurs SWEIDMT für das SS24
 ### Compile and Run
 Get sure that the requirements are installed and accessible in your system. The following requirements are needed to build the project:
 
-    - Qt6.8+
-    - cmake3.28+
-    - C++ Compiler with C++23 OpenMP Support (Tested on GCC 14.2.1)
+* Qt6.8+
+* cmake3.28+
+* C++ Compiler with C++23 & OpenMP Support (Tested on GCC 14.2.1)
     
 Follow these commands to clone the repository and build the project:
 
