@@ -1,7 +1,7 @@
 var indexSectionsWithContent =
 {
-  0: "acegmrstu",
-  1: "cemu",
+  0: "acgmrstu",
+  1: "cmu",
   2: "c",
   3: "acgrst"
 };

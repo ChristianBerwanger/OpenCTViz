@@ -11,7 +11,7 @@
 #include <QDebug>
 #include <QMouseEvent>
 #include <QElapsedTimer>
-#include "../CTDataset.h"
+#include "CTDataset.h"
 #include "../ErrorHandler.h"
 
 QT_BEGIN_NAMESPACE

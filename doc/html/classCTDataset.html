@@ -107,6 +107,8 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:ae9c4a8f473ca368f326d74fa471a3f7b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7618876ba9d91f23516b9603487a5f8c" id="r_a7618876ba9d91f23516b9603487a5f8c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7618876ba9d91f23516b9603487a5f8c">setLayer</a> (const int layer)</td></tr>
 <tr class="separator:a7618876ba9d91f23516b9603487a5f8c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6578018ce7ea9d7412823785b1dcf60a" id="r_a6578018ce7ea9d7412823785b1dcf60a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6578018ce7ea9d7412823785b1dcf60a">getLayer</a> () const</td></tr>
+<tr class="separator:a6578018ce7ea9d7412823785b1dcf60a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a326aeec7a8a940eaa4c6fce978246bae" id="r_a326aeec7a8a940eaa4c6fce978246bae"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a326aeec7a8a940eaa4c6fce978246bae">setSegmentationThreshold</a> (const int threshold)</td></tr>
 <tr class="separator:a326aeec7a8a940eaa4c6fce978246bae"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a75b539173b9fad814bfaf337d56a2498" id="r_a75b539173b9fad814bfaf337d56a2498"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75b539173b9fad814bfaf337d56a2498">setSegmentationActive</a> (const int active)</td></tr>
@@ -115,10 +117,10 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:ad04f7e1ecdbef54dbf79970d773d05e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a09e8c4a5038b1f3c34186fc8a2852970" id="r_a09e8c4a5038b1f3c34186fc8a2852970"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09e8c4a5038b1f3c34186fc8a2852970">setRenderingActive</a> (const int active)</td></tr>
 <tr class="separator:a09e8c4a5038b1f3c34186fc8a2852970"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaba053c2b8b7d6002b67e8ca73d38126" id="r_aaba053c2b8b7d6002b67e8ca73d38126"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaba053c2b8b7d6002b67e8ca73d38126">getRenderingActive</a> () const</td></tr>
+<tr class="separator:aaba053c2b8b7d6002b67e8ca73d38126"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a764da9416639a8e403fb2107bea5bd46" id="r_a764da9416639a8e403fb2107bea5bd46"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structCTDataset_1_1CTImageDims.html">CTImageDims</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a764da9416639a8e403fb2107bea5bd46">getImageDims</a> () const</td></tr>
 <tr class="separator:a764da9416639a8e403fb2107bea5bd46"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6578018ce7ea9d7412823785b1dcf60a" id="r_a6578018ce7ea9d7412823785b1dcf60a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6578018ce7ea9d7412823785b1dcf60a">getLayer</a> () const</td></tr>
-<tr class="separator:a6578018ce7ea9d7412823785b1dcf60a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a64cade0525f1db584bc5dcd881bf9202" id="r_a64cade0525f1db584bc5dcd881bf9202"><td class="memItemLeft" align="right" valign="top">ReturnCode&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a64cade0525f1db584bc5dcd881bf9202">addLandmark</a> (const QVector4D &amp;landmark)</td></tr>
 <tr class="memdesc:a64cade0525f1db584bc5dcd881bf9202"><td class="mdescLeft">&#160;</td><td class="mdescRight">Function to add a Landmark to the Image.  <br /></td></tr>
 <tr class="separator:a64cade0525f1db584bc5dcd881bf9202"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -465,6 +467,32 @@ short *&#160;</td><td class="memItemRight" valign="bottom"><b>shadedBuffer_</b><
 </table>
 </div><div class="memdoc">
 <p>Get Method for currentLayer_ Variable. Used to get the current Layer/Depth value </p><dl class="section return"><dt>Returns</dt><dd>Returns the current layer/depth value </dd></dl>
+
+</div>
+</div>
+<a id="aaba053c2b8b7d6002b67e8ca73d38126" name="aaba053c2b8b7d6002b67e8ca73d38126"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaba053c2b8b7d6002b67e8ca73d38126">&#9670;&#160;</a></span>getRenderingActive()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int CTDataset::getRenderingActive </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Header only function to get the Rendering Active variable. </p><dl class="section return"><dt>Returns</dt><dd>Returns the renderingActive_ variable. 1 if Rendering is active, 0 if not </dd></dl>
 
 </div>
 </div>
@@ -828,8 +856,8 @@ short *&#160;</td><td class="memItemRight" valign="bottom"><b>shadedBuffer_</b><
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
-<li>src/<a class="el" href="CTDataset_8h_source.html">CTDataset.h</a></li>
-<li>src/<b>CTDataset.cpp</b></li>
+<li>lib/CTDataLib/<a class="el" href="CTDataset_8h_source.html">CTDataset.h</a></li>
+<li>lib/CTDataLib/<b>CTDataset.cpp</b></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

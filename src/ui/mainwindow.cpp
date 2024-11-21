@@ -50,7 +50,7 @@ MainWindow::MainWindow(QWidget *parent)
         ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
     });
 
-    connect(ui->render3D_button, &QPushButton::clicked, this, &MainWindow::render3D);
+    connect(ui->render3D_button, &QPushButton::clicked, this, [this] () {currentImage.setRenderingActive(1); render3D();});
     connect(ui->renderingThresholdSlider, &QSlider::valueChanged, [this](const int value) {
         ui->renderingThresholdValue->setText(QString::number(value));
         currentImage.setRenderingThreshold(value);
@@ -92,6 +92,9 @@ void MainWindow::updateWindowing() {
 }
 
 int MainWindow::render3D() {
+    if(currentImage.getRenderingActive() == 0) {
+        return 1; // Rendering is not active
+    }
     currentImage.calculateDepthMap();
     currentImage.renderDepthBuffer();
     ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));

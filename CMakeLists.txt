@@ -20,16 +20,18 @@ find_package(Qt6 COMPONENTS
         REQUIRED)
 add_executable(OpenCTViz main.cpp
         src/ui/ui_mainwindow.h
-        src/CTDataset.cpp
-        src/CTDataset.h
-        src/ErrorHandler.cpp
-        src/ErrorHandler.h
         src/ui/mainwindow.cpp
         src/ui/mainwindow.h
         src/ui/ctimageviewer.cpp
         src/ui/ctimageviewer.h
 )
+
+add_subdirectory("lib/CTDataLib")
+include_directories(${CMAKE_PROJECT_DIR} lib/CTDataLib)
+add_dependencies(OpenCTViz CTDataLib)
+
 target_link_libraries(OpenCTViz
         Qt::Core
         Qt::Gui
-        Qt::Widgets)
+        Qt::Widgets
+        CTDataLib)

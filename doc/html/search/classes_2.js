@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['mainwindow_0',['MainWindow',['../classMainWindow.html',1,'MainWindow'],['../classUi_1_1MainWindow.html',1,'Ui::MainWindow']]]
+  ['ui_5fmainwindow_0',['Ui_MainWindow',['../classUi__MainWindow.html',1,'']]]
 ];
