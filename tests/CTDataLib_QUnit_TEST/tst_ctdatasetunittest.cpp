@@ -50,6 +50,8 @@ void CTDataLibQTestClass::windowingTest()
     QVERIFY2(retCode == ReturnCode::HU_OUT_OF_RANGE, "No error code returned although input HU value was <-1024");
 
     // ADD FURTHER Testcases here
+    // Already tested Cases are not tested anymore: Including: greyValue already set before passing it to function
+
     // Check for correct results
     // VALID case 3: testing clean 255 for upper HU boundary
     retCode = CTDataset::applyWindow(300,  200, 200, greyValue);

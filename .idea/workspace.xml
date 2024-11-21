@@ -31,20 +31,11 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e9d2ade6-f88d-473c-ae39-192515130fa9" name="Changes" comment="Outsourced CTDataset to Library">
-      <change afterPath="$PROJECT_DIR$/tests/CTDataLib_GTest_UNIT_TEST/CMakeLists.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/CTDataLib_GTest_UNIT_TEST/tst_ctdatasetunittest.cpp" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/CTDataLib_QUnit_TEST/CMakeLists.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/CTDataLib_QUnit_TEST/tst_ctdatasetunittest.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/editor.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/editor.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+    <list default="true" id="e9d2ade6-f88d-473c-ae39-192515130fa9" name="Changes" comment="Test Cases hinzugefügt.&#10;lib Ordner aus gitignore entfernt&#10;CTDataset Klasse wieder im Git">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.ui" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.ui" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/ui_mainwindow.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/ui_mainwindow.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/CTDataLib_GTest_UNIT_TEST/CMakeLists.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/CTDataLib_GTest_UNIT_TEST/tst_ctdatasetunittest.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/CTDataLib_QUnit_TEST/tst_ctdatasetunittest.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/tests/CTDataLib_QUnit_TEST/tst_ctdatasetunittest.cpp" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -64,6 +55,7 @@
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="ROOT_SYNC" value="SYNC" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
   &quot;lastFilter&quot;: {
@@ -164,6 +156,11 @@
     </key>
   </component>
   <component name="RunManager" selected="CMake Application.CTDataLib_QUnit_Test">
+    <configuration default="true" type="CLionExternalRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
+      <method v="2">
+        <option name="CLION.EXTERNAL.BUILD" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="CTDataLib_GTest_UNIT_TEST" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="OpenCTViz" TARGET_NAME="CTDataLib_GTest_UNIT_TEST" CONFIG_NAME="Debug" RUN_TARGET_PROJECT_NAME="OpenCTViz" RUN_TARGET_NAME="CTDataLib_GTest_UNIT_TEST" TEST_MODE="SUITE_TEST">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
@@ -243,7 +240,7 @@
       <workItem from="1732179548884" duration="791000" />
       <workItem from="1732180347114" duration="679000" />
       <workItem from="1732181259763" duration="5361000" />
-      <workItem from="1732186630246" duration="1468000" />
+      <workItem from="1732186630246" duration="2328000" />
     </task>
     <task id="LOCAL-00001" summary="Init Commit - Load a 12 Bit CT image and change the Windowing">
       <option name="closed" value="true" />
@@ -373,7 +370,15 @@
       <option name="project" value="LOCAL" />
       <updated>1732179328718</updated>
     </task>
-    <option name="localTasksCounter" value="17" />
+    <task id="LOCAL-00017" summary="Test Cases hinzugefügt.&#10;lib Ordner aus gitignore entfernt&#10;CTDataset Klasse wieder im Git">
+      <option name="closed" value="true" />
+      <created>1732188380865</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1732188380865</updated>
+    </task>
+    <option name="localTasksCounter" value="18" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -411,7 +416,8 @@
     <MESSAGE value="Updated UI" />
     <MESSAGE value="Updated Documentation" />
     <MESSAGE value="Outsourced CTDataset to Library" />
-    <option name="LAST_COMMIT_MESSAGE" value="Outsourced CTDataset to Library" />
+    <MESSAGE value="Test Cases hinzugefügt.&#10;lib Ordner aus gitignore entfernt&#10;CTDataset Klasse wieder im Git" />
+    <option name="LAST_COMMIT_MESSAGE" value="Test Cases hinzugefügt.&#10;lib Ordner aus gitignore entfernt&#10;CTDataset Klasse wieder im Git" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
