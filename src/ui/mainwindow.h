@@ -8,11 +8,8 @@
 #include <QMainWindow>
 #include <QFileDialog>
 #include <QIntValidator>
-#include <QDebug>
 #include <QMouseEvent>
-#include <QElapsedTimer>
 #include "CTDataset.h"
-#include "gtest/gtest.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {

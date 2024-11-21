@@ -4,9 +4,6 @@
 
 #include "CTDataset.h"
 
-#include <QElapsedTimer>
-
-
 CTDataset::~CTDataset() {
    // delete[] this->data_;
 }
@@ -338,7 +335,6 @@ ReturnCode CTDataset::applyWindow (const int hu, const int windowCenter, const i
     } else {
         greyValue = static_cast<uchar>(round(255 * (huF - windowCenterF + windowWidthF/2) / windowWidthF));
     }
-    qDebug() << huF;
     if(hu>3071 || hu<-1024)
         return ReturnCode::HU_OUT_OF_RANGE;
     if(windowCenterF>3071 || windowCenterF<-1024)

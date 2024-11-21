@@ -3,7 +3,6 @@
 //
 
 #include "mainwindow.h"
-#include "mainwindow.h"
 
 #include <qguiapplication.h>
 
@@ -68,6 +67,9 @@ MainWindow::~MainWindow() {
     delete ui;
 }
 void MainWindow::loadImage() {
+    // As soon as something is drawn the program crashes when opening the FileDialog. This took way too long
+    ui->drawingArea->clear();
+    ui->drawingArea_3D->clear();
     const QString fileName = QFileDialog::getOpenFileName(this, "Open Image", QCoreApplication::applicationDirPath(), "Image Files (*.raw)");
     CTDataset ctImage;
     if(ctImage.readImage(fileName, 512, 512, 130) != ReturnCode::OK) {

@@ -14,7 +14,6 @@
 #include <QImage>
 #include <QList>
 #include <QVector4D>
-#include <QDebug>
 #include <omp.h>
 #include <thread>
 #include <algorithm>
