@@ -1,9 +1,10 @@
 var indexSectionsWithContent =
 {
-  0: "acgmrstu",
+  0: "13abcfgilmrstuv",
   1: "cmu",
   2: "c",
-  3: "acgrst"
+  3: "acgrst",
+  4: "bcs"
 };
 
 var indexSectionNames =
@@ -11,7 +12,8 @@ var indexSectionNames =
   0: "all",
   1: "classes",
   2: "files",
-  3: "functions"
+  3: "functions",
+  4: "pages"
 };
 
 var indexSectionLabels =
@@ -19,6 +21,7 @@ var indexSectionLabels =
   0: "All",
   1: "Classes",
   2: "Files",
-  3: "Functions"
+  3: "Functions",
+  4: "Pages"
 };
 
