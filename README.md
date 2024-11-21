@@ -23,11 +23,15 @@ To run the application, execute the following command in the build directory:
 
 ### Functionality
 * Load a 3D CT-Scan from a file (Arbitrary sizes supported, however 512,512,130 is hardcoded for the task)
-* Display a 2D View of the CT Scan in the XY Plane. One can move through the Z-Axis/Layers with the slider.
-* Segment the CT-Scan with a threshold value. The segmented area is displayed in the 2D View. The Update happens in Real-Time.
-* Display a rendered 3D View of the CT-Scan from the z-Direction based on a Threshold Value.The 3D-View can be updated in Real-Time. (Tested on Release Build on a AMD Ryzen 7 PRO 7840U laptop CPU on Linux. The experience can differ vastly on other machines)
+* Display a 2D View of the CT Scan in the XY Plane. One can move through the Z-Axis/Layers with a slider.
+* Adjust the Windowing of the CT-Scan in the 2D View with two Sliders (Center and Width). The Image is updated in Real-Time.
+* Segment the CT-Scan with a threshold value. The segmented area is displayed in the 2D View. The Image is updated in Real-Time.
+* Display an illuminated rendered 3D View of the CT-Scan from the z-Direction based on a Threshold Value. The 3D-View can be updated in Real-Time. (Tested on Release Build on an AMD Ryzen 7 PRO 7840U laptop CPU on Linux. The experience can differ vastly on other machines)
 * Landmarks can be set either on the 3D view or on the 2D view. The Landmarks are Color Coded to recognise them easily.
 * Landmark visibility is indicated by the color.
+* The data handling is done by an outsourced CTDataset Library, which can be found in [lib/CTDataLib](/lib/CTDataLib).
+* Unit Tests for the applyWindowing Function are created in QtTest and can found in the [tests/CTDataLib_QUnit_TEST](/tests/CTDataLib_QUnit_TEST) Project
+* A Doxygen Documentation of the CTDataset Library can be found in the [doc](/doc/html) folder.
 * UI is completely resizable. The images scale accordingly.
 
 ## Getting Started

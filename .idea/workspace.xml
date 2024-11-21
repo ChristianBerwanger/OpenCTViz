@@ -26,13 +26,9 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e9d2ade6-f88d-473c-ae39-192515130fa9" name="Changes" comment="Removed all references too Googletest. Updated Documentation">
-      <change afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/images/2dview.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/images/homescreen.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/images/segment2d.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/QtSettings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/QtSettings.xml" afterDir="false" />
+    <list default="true" id="e9d2ade6-f88d-473c-ae39-192515130fa9" name="Changes" comment="Added README.md">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -252,7 +248,7 @@
       <workItem from="1732179548884" duration="791000" />
       <workItem from="1732180347114" duration="679000" />
       <workItem from="1732181259763" duration="5361000" />
-      <workItem from="1732186630246" duration="8013000" />
+      <workItem from="1732186630246" duration="8761000" />
     </task>
     <task id="LOCAL-00001" summary="Init Commit - Load a 12 Bit CT image and change the Windowing">
       <option name="closed" value="true" />
@@ -414,7 +410,15 @@
       <option name="project" value="LOCAL" />
       <updated>1732194830300</updated>
     </task>
-    <option name="localTasksCounter" value="21" />
+    <task id="LOCAL-00021" summary="Added README.md">
+      <option name="closed" value="true" />
+      <created>1732198043240</created>
+      <option name="number" value="00021" />
+      <option name="presentableId" value="LOCAL-00021" />
+      <option name="project" value="LOCAL" />
+      <updated>1732198043240</updated>
+    </task>
+    <option name="localTasksCounter" value="22" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -456,7 +460,8 @@
     <MESSAGE value="Removed Googletest function as it is not part of the task" />
     <MESSAGE value="Fixed Error where Loading an image would crash the program, when a previous image is already loader" />
     <MESSAGE value="Removed all references too Googletest. Updated Documentation" />
-    <option name="LAST_COMMIT_MESSAGE" value="Removed all references too Googletest. Updated Documentation" />
+    <MESSAGE value="Added README.md" />
+    <option name="LAST_COMMIT_MESSAGE" value="Added README.md" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
