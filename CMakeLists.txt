@@ -30,8 +30,8 @@ add_subdirectory("lib/CTDataLib")
 include_directories(${CMAKE_PROJECT_DIR} lib/CTDataLib)
 add_dependencies(OpenCTViz CTDataLib)
 
-add_subdirectory("lib/googletest")
-include_directories(${CMAKE_PROJECT_DIR} lib/googletest/googletest/include)
+#add_subdirectory("lib/googletest")
+#include_directories(${CMAKE_PROJECT_DIR} lib/googletest/googletest/include)
 
 add_subdirectory("tests/CTDataLib_QUnit_TEST")
 #add_subdirectory("tests/CTDataLib_GTest_UNIT_TEST")

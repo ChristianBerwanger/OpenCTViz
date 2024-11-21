@@ -31,12 +31,152 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e9d2ade6-f88d-473c-ae39-192515130fa9" name="Changes" comment="Removed Googletest function as it is not part of the task">
+    <list default="true" id="e9d2ade6-f88d-473c-ae39-192515130fa9" name="Changes" comment="Fixed Error where Loading an image would crash the program, when a previous image is already loader">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/CTDataset_8h.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/CTDataset_8h_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/ErrorHandler_8h_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/annotated.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/bc_s.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/bc_sd.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classCTDataset-members.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classCTDataset.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classCTImageViewer-members.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classCTImageViewer.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classCTImageViewer.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classErrorHandler-members.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classErrorHandler.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classMainWindow-members.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classMainWindow.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classMainWindow.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classUi_1_1MainWindow-members.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classUi_1_1MainWindow.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classUi_1_1MainWindow.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classUi__MainWindow-members.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classUi__MainWindow.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classUi__MainWindow.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/classes.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/clipboard.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/closed.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/cmake-build-debug_2OpenCTViz__autogen_2YPKJ5OE7LN_2moc__ctimageviewer_8cpp_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/cmake-build-debug_2OpenCTViz__autogen_2YPKJ5OE7LN_2moc__mainwindow_8cpp_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/cmake-build-debug_2OpenCTViz__autogen_2include_2ui__mainwindow_8h_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/cmake-build-debug_2OpenCTViz__autogen_2moc__predefs_8h_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/cmake-build-debug_2lib_2CTDataLib_2CTDataLib__autogen_2moc__predefs_8h_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/cmake-build-release_2OpenCTViz__autogen_2YPKJ5OE7LN_2moc__ctimageviewer_8cpp_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/cmake-build-release_2OpenCTViz__autogen_2YPKJ5OE7LN_2moc__mainwindow_8cpp_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/cmake-build-release_2OpenCTViz__autogen_2include_2ui__mainwindow_8h_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/cmake-build-release_2OpenCTViz__autogen_2moc__predefs_8h_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/cookie.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/ctimageviewer_8h_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_0de67de9667aa563ded51dd0abd5899a.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_0ff2ac576e62bff20dbeb08330c13e8c.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_17e9b3da2f1fb53fc29e50c6f5125d3f.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_1d12644892bb633d031a5d9ebcaf3dbb.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_29493262b44f4429d52d427084ce1a91.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_3f6157423b1e24fbbe29232d89e92d45.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_456f3b1b2e22bbc22527dc2e10fc7ab3.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_480c195cee7d381106001b111bd95f67.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_5ed03b17ad1c0e3c28822dc8e93dcecb.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_64ec3e664de0286125d50540d9e6d3ec.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_65401500520fb2f80fa52fc307c3939c.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_68267d1309a1af8e8297ef4c3efbcdba.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_766055fcda554f8b71ea53e37f292598.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_83ccb9094c0d2191f3c6cf5e86c8e7f3.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_8d9e5177b1130559996a8d180806eb9a.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_95e29a8b8ee7c54052c171a88bb95675.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_97aefd0d527b934f1d99a682da8fe6a9.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_9c21f488842504bf9c8137e70d2ca0e4.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_a2dc7a42bba83987db9ca21c01b0ff26.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_a59dd9d93f4a64086f9a3ac47cad38ab.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_afbe1bd03e376b4b8360a03811aa2378.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_b66636eac94913ae0094dac831d0196a.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_bae148ce6594b168237ca39eae612e54.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_c9c65f2c146cf4941a228ff124735c36.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_d1f917784ef6b0bbb8c31ec803eebb7b.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_da5c6b39c0a2f54e57df6799511cd3ab.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_e598eea04cf7b8cdba8c587e81f44da4.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_ef791f851e278acf8f691bdc224ee27f.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_f0e35f8981207db0bf5d44def451b50b.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_f855599245d04913492e44ae43055431.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dir_f89abcb304c928c7d889aa5625570de5.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/doc.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/docd.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/doxygen.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/doxygen.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/doxygen_crawl.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/dynsections.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/files.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/folderclosed.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/folderclosedd.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/folderopen.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/folderopend.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/functions.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/functions_func.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/hierarchy.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/index.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/jquery.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/mainwindow_8h_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/menu.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/menudata.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/minus.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/minusd.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/nav_f.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/nav_fd.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/nav_g.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/nav_h.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/nav_hd.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/navtree.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/open.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/plus.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/plusd.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/resize.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/all_0.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/all_1.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/all_2.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/all_3.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/all_4.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/all_5.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/all_6.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/all_7.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/all_8.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/classes_0.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/classes_1.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/classes_2.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/classes_3.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/close.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/files_0.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/functions_0.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/functions_1.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/functions_2.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/functions_3.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/functions_4.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/functions_5.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/mag.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/mag_d.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/mag_sel.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/mag_seld.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/search.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/search.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/search/searchdata.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/splitbar.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/splitbard.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/src_2ui_2ui__mainwindow_8h_source.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/structCTDataset_1_1CTImageDims-members.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/structCTDataset_1_1CTImageDims.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/sync_off.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/sync_on.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/tab_a.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/tab_ad.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/tab_b.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/tab_bd.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/tab_h.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/tab_hd.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/tab_s.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/tab_sd.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/html/tabs.css" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/CTDataLib/CTDataset.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/lib/CTDataLib/CTDataset.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/CTDataLib/CTDataset.h" beforeDir="false" afterPath="$PROJECT_DIR$/lib/CTDataLib/CTDataset.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -208,7 +348,7 @@
         <option name="CLION.EXTERNAL.BUILD" enabled="true" />
       </method>
     </configuration>
-    <configuration name="CTDataLib_GTest_UNIT_TEST" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="OpenCTViz" TARGET_NAME="CTDataLib_GTest_UNIT_TEST" CONFIG_NAME="Debug" RUN_TARGET_PROJECT_NAME="OpenCTViz" RUN_TARGET_NAME="CTDataLib_GTest_UNIT_TEST" TEST_MODE="SUITE_TEST">
+    <configuration name="CTDataLib_GTest_UNIT_TEST" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="OpenCTViz" TARGET_NAME="CTDataLib_GTest_UNIT_TEST" CONFIG_NAME="Release" RUN_TARGET_PROJECT_NAME="OpenCTViz" RUN_TARGET_NAME="CTDataLib_GTest_UNIT_TEST" TEST_MODE="SUITE_TEST">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
@@ -287,7 +427,7 @@
       <workItem from="1732179548884" duration="791000" />
       <workItem from="1732180347114" duration="679000" />
       <workItem from="1732181259763" duration="5361000" />
-      <workItem from="1732186630246" duration="3666000" />
+      <workItem from="1732186630246" duration="4964000" />
     </task>
     <task id="LOCAL-00001" summary="Init Commit - Load a 12 Bit CT image and change the Windowing">
       <option name="closed" value="true" />
@@ -433,7 +573,15 @@
       <option name="project" value="LOCAL" />
       <updated>1732189104265</updated>
     </task>
-    <option name="localTasksCounter" value="19" />
+    <task id="LOCAL-00019" summary="Fixed Error where Loading an image would crash the program, when a previous image is already loader">
+      <option name="closed" value="true" />
+      <created>1732190452056</created>
+      <option name="number" value="00019" />
+      <option name="presentableId" value="LOCAL-00019" />
+      <option name="project" value="LOCAL" />
+      <updated>1732190452056</updated>
+    </task>
+    <option name="localTasksCounter" value="20" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -473,7 +621,8 @@
     <MESSAGE value="Outsourced CTDataset to Library" />
     <MESSAGE value="Test Cases hinzugefügt.&#10;lib Ordner aus gitignore entfernt&#10;CTDataset Klasse wieder im Git" />
     <MESSAGE value="Removed Googletest function as it is not part of the task" />
-    <option name="LAST_COMMIT_MESSAGE" value="Removed Googletest function as it is not part of the task" />
+    <MESSAGE value="Fixed Error where Loading an image would crash the program, when a previous image is already loader" />
+    <option name="LAST_COMMIT_MESSAGE" value="Fixed Error where Loading an image would crash the program, when a previous image is already loader" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

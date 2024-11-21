@@ -10,10 +10,10 @@ CTDataset::~CTDataset() {
 /**
  * @brief Function to read a 3D CT Image from a file
  * The Image is stored in the data_ variable
- * @param filepath Reference of Path to the Image File
- * @param height Height of the Image
- * @param width Width of the Image
- * @param depth Depth of the Image
+ * @param[in] filepath Reference of Path to the Image File
+ * @param[in] height Height of the Image
+ * @param[in] width Width of the Image
+ * @param[in] depth Depth of the Image
  * @return ReturnCode for Error handling. Use ReturnCode for Error handling
  */
 ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, const size_t width, const size_t depth) {
@@ -317,10 +317,10 @@ QImage CTDataset::shadedBufferToQImage() const {
 /**
  * @details
  * Function to Apply Windowing for creating the QImage
- * @param [in] hu the HU value of the original image
- * @param [in] windowCenter the Window Center of the Windowing
- * @param [in] windowWidth the Window Width for the Windowing
- * @param [out] greyValue reference to the Grayscale Value to visualize the data (0-255)
+ * @param[in] hu the HU value of the original image
+ * @param[in] windowCenter the Window Center of the Windowing
+ * @param[in] windowWidth the Window Width for the Windowing
+ * @param[out] greyValue reference to the Grayscale Value to visualize the data (0-255)
  * @return ReturnCode for Error handling. Use ReturnCode for Error handling
  */
 ReturnCode CTDataset::applyWindow (const int hu, const int windowCenter, const int windowWidth, uchar& greyValue) {

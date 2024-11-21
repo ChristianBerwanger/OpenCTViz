@@ -53,15 +53,15 @@ public:
     /**
      * Header only function to set the Windowing Parameters
      * Might think about moving to cpp for readability (Writing in Header files might speed up the process)
-     * @param [in] windowCenter sets the Center of the Windowing. Should be between -1024 and 3071
-     * @param [in] windowWidth sets the Width of the Windowing. Should be between 1 and 4095
+     * @param[in] windowCenter sets the Center of the Windowing. Should be between -1024 and 3071
+     * @param[in] windowWidth sets the Width of the Windowing. Should be between 1 and 4095
      */
     void setWindowingParameters(const int windowCenter, const int windowWidth) {currentWindowingCenter_ = windowCenter; currentWindowingWidth_ = windowWidth;}
 
     /**
      * Header only function to set the currentLayer value used for calculations
      * Must always be called, when the Layer in the UI changes
-     * @param [in] layer sets the depth value for visualization. Must be between 0 and depth-1
+     * @param[in] layer sets the depth value for visualization. Must be between 0 and depth-1
      */
     void setLayer(const int layer){currentLayer_ = layer;}
 
@@ -73,7 +73,7 @@ public:
 
     /**
      * Header only function to set the Segmentation Threshold variable - Must be set when changing the Segmentation Threshold.
-     * @param [in] threshold Sets the Threshold for the Segmentation. Should be between -1024 and 3071
+     * @param[in] threshold Sets the Threshold for the Segmentation. Should be between -1024 and 3071
      */
     void setSegmentationThreshold(const int threshold) {
      segmentationThreshold_ = threshold;
@@ -81,7 +81,7 @@ public:
 
     /**
      * Header only function to set the Segmentation Active variable.
-     * @param [in] active 1 if Segmentation is active, 0 if not
+     * @param[in] active 1 if Segmentation is active, 0 if not
      */
     void setSegmentationActive(const int active) {
      segmentationActive_ = active;
@@ -89,7 +89,7 @@ public:
 
     /**
      * Header only function to set the Rendering Threshold variable - Must be set when changing the Rendering Threshold.
-     * @param [in] threshold Sets the Threshold for the 3D Rendering. Should be between -1024 and 3071
+     * @param[in] threshold Sets the Threshold for the 3D Rendering. Should be between -1024 and 3071
      */
     void setRenderingThreshold(const int threshold) {
      renderingThreshold_ = threshold;
@@ -97,7 +97,7 @@ public:
 
     /**
      * Header only function to set the Rendering Active variable.
-     * @param [in] active sets the Rendering Active variable. 1 is active, 0 is inactive
+     * @param[in] active sets the Rendering Active variable. 1 is active, 0 is inactive
      */
     void setRenderingActive(const int active) {
      renderingActive_ = active;
@@ -118,7 +118,7 @@ public:
 
     /**
      * @brief Function to add a Landmark to the Image
-     * @param [in] landmark The Landmark to be added. QVector4D is used to store the x, y, z value. w is used to store the index of the Landmark
+     * @param[in] landmark The Landmark to be added. QVector4D is used to store the x, y, z value. w is used to store the index of the Landmark
      * @return ReturnCode for Error handling. Use ReturnCode for Error handling
      */
     ReturnCode addLandmark(const QVector4D &landmark) {
@@ -136,11 +136,6 @@ public:
      * @brief
      * Function to read CT Data from a file and store it in the data_ variable
      * Dimensions of the data is needed as it is not given by the file
-     * @param [in] filepath The Reference to the filepath of the Image File as QString.
-     * @param [in] height The height of the image
-     * @param [in] width The width of the image
-     * @param [in] depth The depth of the image. For 2D Images choose depth=1
-     * @return Returns an Error Code for Error handling. Use ReturnCode for Error handling
      */
     ReturnCode readImage(const QString &filepath, size_t height=0, size_t width=0, size_t depth=0);
 
@@ -156,49 +151,35 @@ public:
      * Function to calculate the Depth Map of the Image. The Depth Map is used internally for 3D Rendering
      * The Depth Map is stored in the depthMap_ variable
      * Image Dimension and renderingThreshold_ variables are used for the calculations
-     * @return ReturnCode for Error handling. Use ReturnCode for Error handling
      */
     ReturnCode calculateDepthMap();
 
     /**
      * @brief Function to render illuminated Image from the Depth Map
      * The Depth Map must be calculated before calling this function
-     * @return ReturnCode for Error handling. Use ReturnCode for Error handling
      */
     ReturnCode renderDepthBuffer();
 
     /**
      * @brief Function to get the Depth Value of a specific Pixel in the Depth Map
      * Used to Check whether a Landmark is on a specific Depth
-     * @param [in] x x-Coordinate of the Pixel
-     * @param [in] y y-Coordinate of the Pixel
-     * @return DepthMap Value of the Pixel
      */
     int getDepthMapValue(const int x, const int y) const {return depthMap_[x + y*height_];}
 
 
     /**
      * @brief Function to create a QImage from the rendered Depth Map.
-     * @return Returns a QImage from the shadedBuffer_ variable
      */
     [[nodiscard]] QImage shadedBufferToQImage() const;
 
 
     /**
      * Deprecated Function to create a QImage from the 3D CT Data. Not optimized and slow. Do not use!
-     * @param [in] center Windowing Center
-     * @param [in] width Windowing Width
-     * @return Returns a QImage from the 3D Image Data
      */
     [[deprecated]] [[nodiscard]] QImage toQImage_unoptimized(int center, int width) const;
 
     /**
      * Internal function to apply the windowing on the Image
-     * @param [in] hu the HU value of the original image
-     * @param [in] windowCenter the Window Center of the Windowing
-     * @param [in] windowWidth the Window Width for the Windowing
-     * @param [out] greyValue reference to the Grayscale Value to visualize the data (0-255)
-     * @return ReturnCode for Error handling. Use ReturnCode for Error handling
      */
  static ReturnCode applyWindow(int hu, int windowCenter, int windowWidth, uchar& greyValue);
 
