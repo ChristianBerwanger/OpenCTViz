@@ -14,24 +14,37 @@
   </component>
   <component name="CMakeRunConfigurationManager">
     <generated>
+      <config projectName="OpenCTViz" targetName="gmock_main" />
+      <config projectName="OpenCTViz" targetName="gtest" />
+      <config projectName="OpenCTViz" targetName="CTDataLib_GTest_UNIT_TEST" />
+      <config projectName="OpenCTViz" targetName="CTDataLib_QUnit_Test" />
+      <config projectName="OpenCTViz" targetName="CTDataLib" />
+      <config projectName="OpenCTViz" targetName="gtest_main" />
       <config projectName="OpenCTViz" targetName="OpenCTViz" />
+      <config projectName="OpenCTViz" targetName="gmock" />
     </generated>
   </component>
   <component name="CMakeSettings">
     <configurations>
-      <configuration PROFILE_NAME="Debug" ENABLED="true" CONFIG_NAME="Debug" GENERATION_OPTIONS="-DQt6CoreTools_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6CoreTools -DQt6Core_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6Core -DQt6DBusTools_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6DBusTools -DQt6DBus_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6DBus -DQt6GuiTools_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6GuiTools -DQt6Gui_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6Gui -DQt6WidgetsTools_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6WidgetsTools -DQt6Widgets_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6Widgets -DQt6ZlibPrivate_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6ZlibPrivate -DQt6_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6 -DCMAKE_PREFIX_PATH=/home/christian/CLionProjects/OpenCTViz/lib/libtorch" BUILD_OPTIONS="-j 8" />
+      <configuration PROFILE_NAME="Debug" ENABLED="true" CONFIG_NAME="Debug" GENERATION_OPTIONS="-DQt6CoreTools_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6CoreTools -DQt6Core_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6Core -DQt6DBusTools_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6DBusTools -DQt6DBus_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6DBus -DQt6GuiTools_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6GuiTools -DQt6Gui_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6Gui -DQt6WidgetsTools_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6WidgetsTools -DQt6Widgets_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6Widgets -DQt6ZlibPrivate_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6ZlibPrivate -DQt6_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6" BUILD_OPTIONS="-j 8" />
       <configuration PROFILE_NAME="Release" ENABLED="true" CONFIG_NAME="Release" GENERATION_OPTIONS="-DQt6CoreTools_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6CoreTools -DQt6Core_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6Core -DQt6DBusTools_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6DBusTools -DQt6DBus_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6DBus -DQt6GuiTools_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6GuiTools -DQt6Gui_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6Gui -DQt6WidgetsTools_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6WidgetsTools -DQt6Widgets_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6Widgets -DQt6ZlibPrivate_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6ZlibPrivate -DQt6_DIR:PATH=/home/christian/Qt/6.8.0/gcc_64/lib/cmake/Qt6 -DCMAKE_PREFIX_PATH=/home/christian/CLionProjects/OpenCTViz/lib/libtorch" />
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e9d2ade6-f88d-473c-ae39-192515130fa9" name="Changes" comment="Updated Documentation">
+    <list default="true" id="e9d2ade6-f88d-473c-ae39-192515130fa9" name="Changes" comment="Outsourced CTDataset to Library">
+      <change afterPath="$PROJECT_DIR$/tests/CTDataLib_GTest_UNIT_TEST/CMakeLists.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/CTDataLib_GTest_UNIT_TEST/tst_ctdatasetunittest.cpp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/CTDataLib_QUnit_TEST/CMakeLists.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/CTDataLib_QUnit_TEST/tst_ctdatasetunittest.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/editor.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/editor.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/CTDataset.cpp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/CTDataset.h" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/mainwindow.ui" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/mainwindow.ui" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/ui_mainwindow.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/ui_mainwindow.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -58,12 +71,28 @@
     &quot;assignee&quot;: &quot;TheChrizZly&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/TheChrizZly/LibreCTS&quot;,
-    &quot;accountId&quot;: &quot;a0629021-8c98-4799-a1dc-de0e0178b549&quot;
+  <component name="GitLabMergeRequestFiltersHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPENED&quot;,
+    &quot;assignee&quot;: {
+      &quot;type&quot;: &quot;org.jetbrains.plugins.gitlab.mergerequest.ui.filters.GitLabMergeRequestsFiltersValue.MergeRequestsMemberFilterValue.MergeRequestsAssigneeFilterValue&quot;,
+      &quot;username&quot;: &quot;christian.berwanger&quot;,
+      &quot;fullname&quot;: &quot;Christian Peter Berwanger&quot;
+    }
   }
 }</component>
+  <component name="GitLabMergeRequestsSettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;first&quot;: &quot;https://git.rwth-aachen.de/christian.berwanger/sweidmt_ss2024_christian_berwanger.git&quot;,
+    &quot;second&quot;: &quot;d959ccfa-d30d-45fe-9b61-2f576cb97432&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/google/googletest.git",
+    "accountId": "a0629021-8c98-4799-a1dc-de0e0178b549"
+  }
+}]]></component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/../LibreCTS/main.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../LibreCTS/src/CTImage.cpp" root0="SKIP_HIGHLIGHTING" />
@@ -76,7 +105,11 @@
     <setting file="file://$PROJECT_DIR$/../LibreCTS/src/ui/mainwindow.h" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/lib/CTDataLib/CTDataset.cpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/lib/CTDataLib/CTDataset.h" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/main.cpp" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/src/ui/mainwindow.cpp" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/src/ui/mainwindow.h" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$USER_HOME$/Qt/6.8.0/gcc_64/include/QtCore/qobjectdefs_impl.h" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$USER_HOME$/Qt/6.8.0/gcc_64/include/QtCore/qstring.h" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$USER_HOME$/Qt/6.8.0/gcc_64/include/QtCore/qswap.h" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$USER_HOME$/Qt/6.8.0/gcc_64/include/QtGui/qpixmap.h" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$USER_HOME$/Qt/6.8.0/gcc_64/include/QtGui/qvectornd.h" root0="FORCE_HIGHLIGHTING" />
@@ -99,6 +132,7 @@
   </component>
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
+    &quot;CMake Application.CTDataLib_QUnit_Test.executor&quot;: &quot;Run&quot;,
     &quot;CMake Application.OpenCTViz.executor&quot;: &quot;Run&quot;,
     &quot;CMake Debug.OpenCTViz.executor&quot;: &quot;Debug&quot;,
     &quot;RunOnceActivity.RadMigrateCodeStyle&quot;: &quot;true&quot;,
@@ -108,7 +142,7 @@
     &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
     &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
     &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/christian/CLionProjects/OpenCTViz/lib&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/christian/CLionProjects/OpenCTViz/tests/CTDataLib_GTest_UNIT_TEST&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
@@ -120,6 +154,7 @@
 }</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/tests/CTDataLib_GTest_UNIT_TEST" />
       <recent name="$PROJECT_DIR$/lib" />
       <recent name="$PROJECT_DIR$/data" />
     </key>
@@ -128,13 +163,19 @@
       <recent name="$PROJECT_DIR$/src/ui" />
     </key>
   </component>
-  <component name="RunManager" selected="CMake Application.OpenCTViz">
-    <configuration default="true" type="CLionExternalRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
+  <component name="RunManager" selected="CMake Application.CTDataLib_QUnit_Test">
+    <configuration name="CTDataLib_GTest_UNIT_TEST" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="OpenCTViz" TARGET_NAME="CTDataLib_GTest_UNIT_TEST" CONFIG_NAME="Debug" RUN_TARGET_PROJECT_NAME="OpenCTViz" RUN_TARGET_NAME="CTDataLib_GTest_UNIT_TEST" TEST_MODE="SUITE_TEST">
       <method v="2">
-        <option name="CLION.EXTERNAL.BUILD" enabled="true" />
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+        <option name="BeforeTestRunTask" enabled="true" />
       </method>
     </configuration>
     <configuration name="CTDataLib" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="OpenCTViz" TARGET_NAME="CTDataLib" CONFIG_NAME="Debug">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="CTDataLib_QUnit_Test" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" WORKING_DIR="file://$USER_HOME$/Qt/6.8.0/gcc_64/bin" PASS_PARENT_ENVS_2="true" PROJECT_NAME="OpenCTViz" TARGET_NAME="CTDataLib_QUnit_Test" CONFIG_NAME="Debug" RUN_TARGET_PROJECT_NAME="OpenCTViz" RUN_TARGET_NAME="CTDataLib_QUnit_Test">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
@@ -144,9 +185,35 @@
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
     </configuration>
+    <configuration name="gmock" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="OpenCTViz" TARGET_NAME="gmock" CONFIG_NAME="Debug">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="gmock_main" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="OpenCTViz" TARGET_NAME="gmock_main" CONFIG_NAME="Debug">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="gtest" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="OpenCTViz" TARGET_NAME="gtest" CONFIG_NAME="Debug">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="gtest_main" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="OpenCTViz" TARGET_NAME="gtest_main" CONFIG_NAME="Debug">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
     <list>
       <item itemvalue="CMake Application.OpenCTViz" />
       <item itemvalue="CMake Application.CTDataLib" />
+      <item itemvalue="CMake Application.gmock" />
+      <item itemvalue="CMake Application.gmock_main" />
+      <item itemvalue="CMake Application.gtest" />
+      <item itemvalue="CMake Application.gtest_main" />
+      <item itemvalue="CMake Application.CTDataLib_QUnit_Test" />
+      <item itemvalue="Google Test.CTDataLib_GTest_UNIT_TEST" />
     </list>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
@@ -172,7 +239,11 @@
       <workItem from="1731334175263" duration="73684000" />
       <workItem from="1732178336641" duration="83000" />
       <workItem from="1732178427375" duration="708000" />
-      <workItem from="1732179143664" duration="1000" />
+      <workItem from="1732179143664" duration="398000" />
+      <workItem from="1732179548884" duration="791000" />
+      <workItem from="1732180347114" duration="679000" />
+      <workItem from="1732181259763" duration="5361000" />
+      <workItem from="1732186630246" duration="1468000" />
     </task>
     <task id="LOCAL-00001" summary="Init Commit - Load a 12 Bit CT image and change the Windowing">
       <option name="closed" value="true" />
@@ -294,7 +365,15 @@
       <option name="project" value="LOCAL" />
       <updated>1732125418658</updated>
     </task>
-    <option name="localTasksCounter" value="16" />
+    <task id="LOCAL-00016" summary="Outsourced CTDataset to Library">
+      <option name="closed" value="true" />
+      <created>1732179328718</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1732179328718</updated>
+    </task>
+    <option name="localTasksCounter" value="17" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -331,7 +410,8 @@
     <MESSAGE value="Zwischenstand - non Parallel" />
     <MESSAGE value="Updated UI" />
     <MESSAGE value="Updated Documentation" />
-    <option name="LAST_COMMIT_MESSAGE" value="Updated Documentation" />
+    <MESSAGE value="Outsourced CTDataset to Library" />
+    <option name="LAST_COMMIT_MESSAGE" value="Outsourced CTDataset to Library" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

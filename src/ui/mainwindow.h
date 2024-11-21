@@ -12,7 +12,7 @@
 #include <QMouseEvent>
 #include <QElapsedTimer>
 #include "CTDataset.h"
-#include "../ErrorHandler.h"
+#include "gtest/gtest.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {

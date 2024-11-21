@@ -86,7 +86,7 @@ public:
     {
         if (MainWindow->objectName().isEmpty())
             MainWindow->setObjectName("MainWindow");
-        MainWindow->resize(1200, 720);
+        MainWindow->resize(1401, 720);
         QSizePolicy sizePolicy(QSizePolicy::Policy::Fixed, QSizePolicy::Policy::Preferred);
         sizePolicy.setHorizontalStretch(0);
         sizePolicy.setVerticalStretch(0);
@@ -273,6 +273,7 @@ public:
 
         windowWidthSlider = new QSlider(windowingGroupBox);
         windowWidthSlider->setObjectName("windowWidthSlider");
+        windowWidthSlider->setMinimum(1);
         windowWidthSlider->setMaximum(2059);
         windowWidthSlider->setValue(800);
         windowWidthSlider->setSliderPosition(800);
@@ -351,7 +352,7 @@ public:
         renderingThresholdSlider = new QSlider(renderingGroupBox);
         renderingThresholdSlider->setObjectName("renderingThresholdSlider");
         renderingThresholdSlider->setMinimum(-1024);
-        renderingThresholdSlider->setMaximum(3095);
+        renderingThresholdSlider->setMaximum(3071);
         renderingThresholdSlider->setSingleStep(16);
         renderingThresholdSlider->setOrientation(Qt::Orientation::Horizontal);
 
@@ -380,7 +381,7 @@ public:
         MainWindow->setCentralWidget(centralwidget);
         menubar = new QMenuBar(MainWindow);
         menubar->setObjectName("menubar");
-        menubar->setGeometry(QRect(0, 0, 1200, 23));
+        menubar->setGeometry(QRect(0, 0, 1401, 23));
         MainWindow->setMenuBar(menubar);
         statusbar = new QStatusBar(MainWindow);
         statusbar->setObjectName("statusbar");

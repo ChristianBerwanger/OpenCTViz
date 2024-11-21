@@ -9,6 +9,7 @@
 
 #include "ui_mainwindow.h"
 
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
       , ui(new Ui::MainWindow), currentImage() {
@@ -70,7 +71,7 @@ void MainWindow::loadImage() {
     const QString fileName = QFileDialog::getOpenFileName(this, "Open Image", QCoreApplication::applicationDirPath(), "Image Files (*.raw)");
     CTDataset ctImage;
     if(ctImage.readImage(fileName, 512, 512, 130) != ReturnCode::OK) {
-        //Message Error
+        QMessageBox::critical(this, "Error", "Could not load Image");
         return;
     }
     currentImage = ctImage;
