@@ -95,7 +95,7 @@ void MainWindow::updateWindowing() {
 }
 
 int MainWindow::render3D() {
-    if(currentImage.getRenderingActive() == 0) {
+    if(currentImage.isRenderingActive() == 0) {
         return 1; // Rendering is not active
     }
     currentImage.calculateDepthMap();
@@ -118,6 +118,8 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
         currentImage.addLandmark(landmark);
     }
     ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
-    ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+    if(currentImage.idRenderingActive()) {
+        ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+    }
 
 }

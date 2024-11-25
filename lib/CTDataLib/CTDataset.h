@@ -107,7 +107,7 @@ public:
      * Header only function to get the Rendering Active variable.
      * @return Returns the renderingActive_ variable. 1 if Rendering is active, 0 if not
      */
-    [[nodiscard]] int getRenderingActive() const { return renderingActive_;}
+    [[nodiscard]] int isRenderingActive() const { return renderingActive_;}
 
     /**
      * Handy struct to return the Height, Width and Depth of the CT Image
