@@ -5,9 +5,9 @@
 #include "CTDataset.h"
 
 CTDataset::~CTDataset() {
-    //delete[] this->data_;
-    //delete[] this->depthMap_;
-    //delete[] this->shadedBuffer_;
+    delete[] this->data_;
+    delete[] this->depthMap_;
+    delete[] this->shadedBuffer_;
 
 }
 /**
@@ -25,14 +25,14 @@ ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, co
     width_=width;
     depth_=depth;
     size_=height*width*depth;
-    /*
+
     data_ = new short[size_];
     depthMap_ = new short[height_*width_];
     shadedBuffer_ = new short[height_*width_];
-*/
-    data_ = std::make_unique<short[]>(size_);
+
+   /* data_ = std::make_unique<short[]>(size_);
     depthMap_ = std::make_unique<short[]>(height_*width_);
-    shadedBuffer_ = std::make_unique<short[]>(height_*width_);
+    shadedBuffer_ = std::make_unique<short[]>(height_*width_);*/
     QFile dataFile(filepath); // Open the datastream
 
     // Open File and check if file can be accessed
@@ -42,7 +42,7 @@ ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, co
         return ReturnCode::COULD_NOT_OPEN_FILE;
     }
     // Read the file and check if the filesize matches the expected filesize
-    if (dataFile.size() != dataFile.read(reinterpret_cast<char *>(data_.get()), size_*sizeof(short)))
+    if (dataFile.size() != dataFile.read(reinterpret_cast<char *>(data_), size_*sizeof(short)))
     {
         // Could not read the whole file
         return ReturnCode::COULD_NOT_FULLY_READ_FILE;
@@ -80,7 +80,7 @@ QImage CTDataset::toQImage() const {
     // Do not use all Threads. Task is not heavy enough
     // More Threads lead to no performance improvement. 16 Threads are even slower
     // Guess: Too much overhead for Thread creation and Message Passing for this small task.
-    const int numThreads = 4;
+    const int nThreads = 4;
     auto lambdaFun = [&](int threadIndex, int numThreads){
         for(int i = threadIndex*height_/numThreads; i < (threadIndex+1)*height_/numThreads; i++) {
             uchar greyvalue; // Must be defined inside the loop for Thread Safety
@@ -108,8 +108,8 @@ QImage CTDataset::toQImage() const {
     };
     // Create Threads
     std::vector<std::thread> threads;
-    for (int i = 0; i < numThreads; i++) {
-        threads.emplace_back(lambdaFun, i, numThreads);}
+    for (int i = 0; i < nThreads; i++) {
+        threads.emplace_back(lambdaFun, i, nThreads);}
     // Wait for Threads to finish
     for (auto& th : threads)
         th.join();
@@ -321,6 +321,7 @@ QImage CTDataset::shadedBufferToQImage() const {
     return image;
 }
 
+
 /**
  * @details
  * Function to Apply Windowing for creating the QImage
@@ -354,4 +355,40 @@ ReturnCode CTDataset::applyWindow (const int hu, const int windowCenter, const i
     }*/
     //success
     return ReturnCode::OK;
+}
+/**
+ * @details Overloaded operator = to copy values from one CTDataset to another CTDataset.
+ * Without overloaded operator pointers would be copied, but the data they point to would not be, thus leading to pointers pointing to corrupted memory after copying.
+ * @param other CT Dataset to be copied
+ * @return The copied CT Dataset
+ */
+CTDataset& CTDataset::operator=(const CTDataset &other) {
+    if(this!=&other) {
+        // delete old data before assigning new
+        delete[] data_;
+        delete[] depthMap_;
+        delete[] shadedBuffer_;
+        // copy values to new object
+        height_ = other.height_;
+        width_ = other.width_;
+        depth_ = other.depth_;
+        size_ = other.size_;
+        currentWindowingCenter_ = other.currentWindowingCenter_;
+        currentWindowingWidth_ = other.currentWindowingWidth_;
+        currentLayer_ = other.currentLayer_;
+        segmentationThreshold_ = other.segmentationThreshold_;
+        segmentationActive_ = other.segmentationActive_; // int to represent the checkbox states from Qt.
+        circleRadius_ = other.circleRadius_;
+        renderingThreshold_ = other.renderingThreshold_;
+        renderingActive_ = other.renderingActive_; // int for consistency with segmentationActive_
+
+        landmarks = other.landmarks;
+        data_ = new short[size_];
+        depthMap_ = new short[height_*width_];
+        shadedBuffer_ = new short[height_*width_];
+        std::copy_n(other.data_, other.size_, data_);
+        std::copy_n(other.depthMap_, other.height_*other.width_, depthMap_);
+        std::copy_n(other.shadedBuffer_, other.height_*other.width_, shadedBuffer_);
+    }
+    return *this;
 }

@@ -181,7 +181,12 @@ public:
     /**
      * Internal function to apply the windowing on the Image
      */
- static ReturnCode applyWindow(int hu, int windowCenter, int windowWidth, uchar& greyValue);
+    static ReturnCode applyWindow(int hu, int windowCenter, int windowWidth, uchar& greyValue);
+
+    /**
+     * @brief Operator overloading to copy the values correctly when assigning CTDataset=otherDTDataset
+     */
+    CTDataset& operator=(const CTDataset &other);
 
 private:
     size_t height_;
@@ -200,9 +205,10 @@ private:
     QColor hiddenColors[6] = {{100,0,0}, {0, 100, 0}, {0, 0, 100}, {100, 100, 0}, {100, 0, 100}, {0, 100, 100}};
 
     QList<QVector4D> landmarks;
-    std::unique_ptr<short[]> data_;
-    std::unique_ptr<short[]> depthMap_;
-    std::unique_ptr<short[]> shadedBuffer_;
+    short *data_;
+    short *depthMap_;
+    short *shadedBuffer_;
+
 };
 
 #endif //CTDATASET_H

@@ -27,7 +27,7 @@ public:
 
 private:
     Ui::MainWindow *ui;
-    std::shared_ptr<CTDataset> currentImage;// Store the currently loaded image
+    CTDataset currentImage;// Store the currently loaded image
     int counterWindowing = 0;
     int counterLayering = 0;
     int timerWindowing = 0;
