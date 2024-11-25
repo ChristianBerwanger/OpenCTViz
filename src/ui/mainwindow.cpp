@@ -16,6 +16,8 @@ MainWindow::MainWindow(QWidget *parent)
     ui->windowingCenterValue->setValidator(new QIntValidator(-1024, 3095, this));
     ui->windowingWidthValue->setValidator(new QIntValidator(1, 2059, this));
     ui->layerValue->setValidator(new QIntValidator(1, 1, this));
+    // Connect Signals and Slots
+    // Simple Updates are done in signal/slot connections
     connect(ui->loadImageButton, &QPushButton::clicked, this, &MainWindow::loadImage);
     connect(ui->windowCenterSlider, &QSlider::valueChanged, this, &MainWindow::updateWindowing);
     connect(ui->windowWidthSlider, &QSlider::valueChanged, this, &MainWindow::updateWindowing);
@@ -77,20 +79,21 @@ void MainWindow::loadImage() {
         return;
     }
     currentImage = ctImage;
+    // Update Layer Slider according to new Image Depth
     ui->layerSlider->setMaximum(currentImage.getImageDims().depth_);
     ui->layerValue->setValidator(new QIntValidator(1, currentImage.getImageDims().depth_, this));
-
+    //Set Image to loaded Image
     ui->drawingArea->setImage(QPixmap::fromImage(ctImage.toQImage()));
 }
 
 void MainWindow::updateWindowing() {
-    // 1. Get current windowing values
+    // 1. Get current windowing values and Update Ui
     const int windowCenter = ui->windowCenterSlider->value();
     const int windowWidth = ui->windowWidthSlider->value();
     ui->windowingCenterValue->setText(QString::number(windowCenter));
     ui->windowingWidthValue->setText(QString::number(windowWidth));
-    currentImage.setWindowingParameters(windowCenter, windowWidth);
     // 2. Update the image in the viewer
+    currentImage.setWindowingParameters(windowCenter, windowWidth);
     ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
 }
 
@@ -106,9 +109,12 @@ int MainWindow::render3D() {
 
 void MainWindow::mousePressEvent(QMouseEvent *event) {
     QPoint globalPos = event->pos();
+    // Get Positions in 2D and 3D Image
     QPoint pos_3d = ui->drawingArea_3D->mapFromParent(globalPos);
     QPoint pos_2d = ui->drawingArea->mapFromParent(globalPos);
+    // Compensate for scaled Image
     double scalingFactor = static_cast<double>(currentImage.getImageDims().width_)/static_cast<double>(qMin(ui->drawingArea_3D->width(), ui->drawingArea_3D->height()));
+    // Add Landmark if position on 2D or 3D Image could be recognized
     if (ui->drawingArea_3D->rect().contains(pos_3d)) {
         int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
         QVector4D landmark(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor), z, currentImage.getLandmarkCount());
@@ -117,8 +123,10 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
         QVector4D landmark(pos_2d.x()*scalingFactor, pos_2d.y()*scalingFactor, currentImage.getLayer(), currentImage.getLandmarkCount());
         currentImage.addLandmark(landmark);
     }
+    // Updates views with new Landmark
     ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
     if(currentImage.isRenderingActive()) {
+        // Old Depth Map is reused
         ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
     }
 
