@@ -192,10 +192,10 @@ private:
     int currentWindowingWidth_;
     int currentLayer_;
     int segmentationThreshold_;
-    int segmentationActive_;
+    int segmentationActive_; // int to represent the checkbox states from Qt.
     int circleRadius_ = 3;
     int renderingThreshold_ = 0;
-    int renderingActive_ = 0;
+    int renderingActive_ = 0; // int for consistency with segmentationActive_
     QColor baseColors[6] = {{255,0,0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 0}, {255, 0, 255}, {0, 255, 255}};
     QColor hiddenColors[6] = {{100,0,0}, {0, 100, 0}, {0, 0, 100}, {100, 100, 0}, {100, 0, 100}, {0, 100, 100}};
 

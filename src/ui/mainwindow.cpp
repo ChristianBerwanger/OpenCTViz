@@ -118,7 +118,7 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
         currentImage.addLandmark(landmark);
     }
     ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
-    if(currentImage.idRenderingActive()) {
+    if(currentImage.isRenderingActive()) {
         ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
     }
 
