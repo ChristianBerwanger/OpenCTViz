@@ -5,7 +5,10 @@
 #include "CTDataset.h"
 
 CTDataset::~CTDataset() {
-   // delete[] this->data_;
+    //delete[] this->data_;
+    //delete[] this->depthMap_;
+    //delete[] this->shadedBuffer_;
+
 }
 /**
  * @brief Function to read a 3D CT Image from a file
@@ -22,10 +25,14 @@ ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, co
     width_=width;
     depth_=depth;
     size_=height*width*depth;
+    /*
     data_ = new short[size_];
     depthMap_ = new short[height_*width_];
     shadedBuffer_ = new short[height_*width_];
-
+*/
+    data_ = std::make_unique<short[]>(size_);
+    depthMap_ = std::make_unique<short[]>(height_*width_);
+    shadedBuffer_ = std::make_unique<short[]>(height_*width_);
     QFile dataFile(filepath); // Open the datastream
 
     // Open File and check if file can be accessed
@@ -35,7 +42,7 @@ ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, co
         return ReturnCode::COULD_NOT_OPEN_FILE;
     }
     // Read the file and check if the filesize matches the expected filesize
-    if (dataFile.size() != dataFile.read(reinterpret_cast<char *>(data_), size_*sizeof(short)))
+    if (dataFile.size() != dataFile.read(reinterpret_cast<char *>(data_.get()), size_*sizeof(short)))
     {
         // Could not read the whole file
         return ReturnCode::COULD_NOT_FULLY_READ_FILE;
@@ -43,7 +50,6 @@ ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, co
     dataFile.close(); // Close the datastream
 
     return ReturnCode::OK; // Image was read successfully
-
 }
 
 /**
@@ -63,6 +69,7 @@ QImage CTDataset::toQImage() const {
     // Create a QImage to store the Image Data. This is later used as return value
     QImage image(this->width_, this->height_, format);
     // Set the Color for the Segmentation Mask
+
     constexpr uchar mask[] = {255, 0, 255, 255}; // Magenta with full alpha (No Transparency)
     // Do expensive List check outside of loop
     bool isLandmarksEmpty = landmarks.isEmpty();

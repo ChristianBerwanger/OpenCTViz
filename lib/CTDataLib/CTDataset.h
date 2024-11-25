@@ -200,9 +200,9 @@ private:
     QColor hiddenColors[6] = {{100,0,0}, {0, 100, 0}, {0, 0, 100}, {100, 100, 0}, {100, 0, 100}, {0, 100, 100}};
 
     QList<QVector4D> landmarks;
-    short *data_;
-    short *depthMap_;
-    short *shadedBuffer_;
+    std::unique_ptr<short[]> data_;
+    std::unique_ptr<short[]> depthMap_;
+    std::unique_ptr<short[]> shadedBuffer_;
 };
 
 #endif //CTDATASET_H

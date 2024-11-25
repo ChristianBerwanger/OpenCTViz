@@ -44,7 +44,8 @@ protected:
     }
 
 private:
-    std::unique_ptr<QPixmap> originalPixmap;};
+    std::unique_ptr<QPixmap> originalPixmap;
+};
 
 
 #endif //CTIMAGEVIEWER_H
