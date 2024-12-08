@@ -25,16 +25,14 @@ add_executable(OpenCTViz main.cpp
         src/ui/ctimageviewer.cpp
         src/ui/ctimageviewer.h
 )
-
-add_subdirectory("lib/CTDataLib")
+add_subdirectory(lib)
+#add_subdirectory("lib/CTDataLib")
+#add_subdirectory("lib/eigen")
 include_directories(${CMAKE_PROJECT_DIR} lib/CTDataLib)
+include_directories(lib/eigen)
+
 add_dependencies(OpenCTViz CTDataLib)
-
-#add_subdirectory("lib/googletest")
-#include_directories(${CMAKE_PROJECT_DIR} lib/googletest/googletest/include)
-
 add_subdirectory("tests/CTDataLib_QUnit_TEST")
-#add_subdirectory("tests/CTDataLib_GTest_UNIT_TEST")
 target_link_libraries(OpenCTViz
         Qt::Core
         Qt::Gui

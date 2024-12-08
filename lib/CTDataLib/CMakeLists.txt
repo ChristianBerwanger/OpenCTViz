@@ -6,6 +6,9 @@ set(PROJECT_SOURCES
         CTDataset.h
         CTDataset.cpp
 )
+include_directories(../eigen)
 add_library(CTDataLib SHARED ${PROJECT_SOURCES})
 add_definitions( -DCTDATALIB_EXPORT -DNOMINMAX )
-target_link_libraries(CTDataLib PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
+target_link_libraries(CTDataLib
+        PRIVATE Qt${QT_VERSION_MAJOR}::Widgets
+)

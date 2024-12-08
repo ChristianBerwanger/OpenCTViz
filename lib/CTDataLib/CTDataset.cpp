@@ -3,6 +3,7 @@
 //
 
 #include "CTDataset.h"
+#include "Eigen/Core"
 
 CTDataset::~CTDataset() {
     delete[] this->data_;
