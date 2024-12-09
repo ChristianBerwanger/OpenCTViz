@@ -75,7 +75,7 @@ void MainWindow::loadImage() {
     const QString fileName = QFileDialog::getOpenFileName(this, "Open Image", QCoreApplication::applicationDirPath(), "Image Files (*.raw)");
     //CTDataset ctImage;
     CTDataset ctImage;
-    if(ctImage.readImage(fileName, 512, 512, 130) != ReturnCode::OK) {
+    if(ctImage.readImage(fileName, 512, 512, 256) != ReturnCode::OK) {
         QMessageBox::critical(this, "Error", "Could not load Image");
         return;
     }
