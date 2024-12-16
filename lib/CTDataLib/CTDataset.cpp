@@ -3,12 +3,16 @@
 //
 
 #include "CTDataset.h"
+
+#include <queue>
+
 #include "Eigen/Core"
 
 CTDataset::~CTDataset() {
     delete[] this->data_;
     delete[] this->depthMap_;
     delete[] this->shadedBuffer_;
+    delete[] this->isolatedRegion_;
 
 }
 /**
@@ -30,6 +34,7 @@ ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, co
     data_ = new short[size_];
     depthMap_ = new short[height_*width_];
     shadedBuffer_ = new short[height_*width_];
+    isolatedRegion_ = new short[size_];
 
    /* data_ = std::make_unique<short[]>(size_);
     depthMap_ = std::make_unique<short[]>(height_*width_);
@@ -357,6 +362,43 @@ ReturnCode CTDataset::applyWindow (const int hu, const int windowCenter, const i
     //success
     return ReturnCode::OK;
 }
+
+ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed, const int threshold) {
+    // Naive Approach - To be optmized
+    std::queue<Eigen::Vector3i> voxel_queue;
+    voxel_queue.push(seed);
+    // Predefined Neighbors for Region Growing
+    std::vector neighbors = {
+        Eigen::Vector3i(1, 0, 0),  // Right
+        Eigen::Vector3i(-1, 0, 0), // Left
+        Eigen::Vector3i(0, 1, 0),  // Up
+        Eigen::Vector3i(0, -1, 0), // Down
+        Eigen::Vector3i(0, 0, 1),  // Forward
+        Eigen::Vector3i(0, 0, -1)  // Backward
+    };
+    int seedIndex = seed(3) * height_ * width_ + seed(2) * height_ + seed(0);
+    isolatedRegion_[seedIndex] =1;
+    while (!voxel_queue.empty()) {
+        Eigen::Vector3i currentVoxel = voxel_queue.front();
+        int currentVoxelIndex = currentVoxel(3) * height_ * width_ + currentVoxel(2) * height_ + currentVoxel(0);
+        voxel_queue.pop();
+        for (Eigen::Vector3i& offset : neighbors) {
+            Eigen::Vector3i neighbor = currentVoxel + offset;
+            // Check if neighbor is within bounds
+            if (neighbor(0) >= 0 && neighbor(0) < width_ && neighbor(1) >= 0 && neighbor(1) < height_ && neighbor(2) >= 0 && neighbor(2) < depth_) {
+                int neighborIndex = neighbor(3) * height_ * width_ + neighbor(2) * height_ + neighbor(0);
+                if (isolatedRegion_[neighborIndex] == 0 && std::abs(data_[currentVoxelIndex] - data_[neighborIndex]) < threshold) {
+                    isolatedRegion_[neighborIndex] = 1;
+                    voxel_queue.push(neighbor);
+                }
+            }
+        }
+    }
+    //isolatedRegion_[seed(3)*height_*width_ + seed.y()*height_ + seed.x()] = 1;
+    return ReturnCode::OK;
+}
+
+
 /**
  * @details Overloaded operator = to copy values from one CTDataset to another CTDataset.
  * Without overloaded operator pointers would be copied, but the data they point to would not be, thus leading to pointers pointing to corrupted memory after copying.
@@ -369,6 +411,7 @@ CTDataset& CTDataset::operator=(const CTDataset &other) {
         delete[] data_;
         delete[] depthMap_;
         delete[] shadedBuffer_;
+        delete[] isolatedRegion_;
         // copy values to new object
         height_ = other.height_;
         width_ = other.width_;
@@ -387,9 +430,11 @@ CTDataset& CTDataset::operator=(const CTDataset &other) {
         data_ = new short[size_];
         depthMap_ = new short[height_*width_];
         shadedBuffer_ = new short[height_*width_];
+        isolatedRegion_ = new short[size_];
         std::copy_n(other.data_, other.size_, data_);
         std::copy_n(other.depthMap_, other.height_*other.width_, depthMap_);
         std::copy_n(other.shadedBuffer_, other.height_*other.width_, shadedBuffer_);
+        std::copy_n(other.isolatedRegion_,other.size_, isolatedRegion_);
     }
     return *this;
 }

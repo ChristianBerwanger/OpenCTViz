@@ -18,6 +18,7 @@
 #include <thread>
 #include <algorithm>
 #include <cmath>
+#include "Eigen/Core"
 
 enum class ReturnCode {
   OK,
@@ -47,7 +48,7 @@ public:
     /**
      * Initializes all required variables
      */
-    CTDataset() : height_(0), width_(0), depth_(0), size_(0), currentWindowingCenter_(0), currentWindowingWidth_(800), currentLayer_(0), segmentationThreshold_(0), segmentationActive_(0), data_(nullptr), depthMap_(nullptr), shadedBuffer_(nullptr) {}
+    CTDataset() : height_(0), width_(0), depth_(0), size_(0), currentWindowingCenter_(0), currentWindowingWidth_(800), currentLayer_(0), segmentationThreshold_(0), segmentationActive_(0), data_(nullptr), depthMap_(nullptr), shadedBuffer_(nullptr), isolatedRegion_(nullptr) {}
     ~CTDataset();
 
     /**
@@ -184,6 +185,11 @@ public:
     static ReturnCode applyWindow(int hu, int windowCenter, int windowWidth, uchar& greyValue);
 
     /**
+     *
+     */
+    ReturnCode regionGrowing(const Eigen::Vector3i &seed, int threshold);
+
+    /**
      * @brief Operator overloading to copy the values correctly when assigning CTDataset=otherDTDataset
      */
     CTDataset& operator=(const CTDataset &other);
@@ -208,7 +214,9 @@ private:
     short *data_;
     short *depthMap_;
     short *shadedBuffer_;
+    short *isolatedRegion_;
 
 };
+
 
 #endif //CTDATASET_H

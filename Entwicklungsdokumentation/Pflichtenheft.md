@@ -108,3 +108,6 @@ Ein grober Ablauf der Planung ist wie folgt:
 ### 4.1 Mitgeltende Unterlagen
 
 ### 4.2 Dokument Revisionsstatus
+| Datum | Revision   | Autor | Änderung |
+|-------|------------|-------|----------|
+| 1.0   | 2024.12.02 | Christian Berwanger | Erstellung des Dokuments |
