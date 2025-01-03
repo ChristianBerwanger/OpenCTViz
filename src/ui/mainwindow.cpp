@@ -8,7 +8,6 @@
 
 #include "ui_mainwindow.h"
 
-
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
       , ui(new Ui::MainWindow) {
@@ -59,9 +58,20 @@ MainWindow::MainWindow(QWidget *parent)
         render3D();
     });
     connect(ui->renderingThresholdValue, &QLineEdit::editingFinished, [this]() {
-        ui->renderingThresholdSlider->setValue(ui->renderingThresholdValue->text().toInt());
-        currentImage.setRenderingThreshold(ui->renderingThresholdValue->text().toInt());
+        const int value = ui->renderingThresholdValue->text().toInt();
+        ui->renderingThresholdSlider->setValue(value);
+        currentImage.setRenderingThreshold(value);
         render3D();
+    });
+    connect(ui->regionGrowing_Button, &QPushButton::clicked, this, [this] () {currentMode = ui_mode::REGION_GROWING;});
+    connect(ui->regionGrowingThresholdSlider, &QSlider::valueChanged, [this](const int value) {
+        ui->regionGrowingThresholdValue->setText(QString::number(value));
+        currentImage.setRegionGrowingThreshold(value);
+    });
+    connect(ui->regionGrowingThresholdValue, &QLineEdit::editingFinished, [this]() {
+        const int value = ui->regionGrowingThresholdValue->text().toInt();
+        ui->regionGrowingThresholdSlider->setValue(value);
+        currentImage.setRegionGrowingThreshold(value);
     });
 }
 
@@ -81,8 +91,8 @@ void MainWindow::loadImage() {
     }
     currentImage = ctImage;
     // Update Layer Slider according to new Image Depth
-    ui->layerSlider->setMaximum(currentImage.getImageDims().depth_);
-    ui->layerValue->setValidator(new QIntValidator(1, currentImage.getImageDims().depth_, this));
+    ui->layerSlider->setMaximum(currentImage.getImageDims().depth);
+    ui->layerValue->setValidator(new QIntValidator(1, currentImage.getImageDims().depth, this));
     //Set Image to loaded Image
     ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
 }
@@ -102,7 +112,7 @@ int MainWindow::render3D() {
     if(currentImage.isRenderingActive() == 0) {
         return 1; // Rendering is not active
     }
-    currentImage.calculateDepthMap();
+    CTDataset::calculateDepthMap(currentImage.getData(), currentImage.getImageDims(), currentImage.getRenderingThreshold(), currentImage.getDepthMap());
     currentImage.renderDepthBuffer();
     ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
     return 0;
@@ -114,17 +124,36 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
     QPoint pos_3d = ui->drawingArea_3D->mapFromParent(globalPos);
     QPoint pos_2d = ui->drawingArea->mapFromParent(globalPos);
     // Compensate for scaled Image
-    double scalingFactor = static_cast<double>(currentImage.getImageDims().width_)/static_cast<double>(qMin(ui->drawingArea_3D->width(), ui->drawingArea_3D->height()));
-    // Add Landmark if position on 2D or 3D Image could be recognized
-    if (ui->drawingArea_3D->rect().contains(pos_3d)) {
-        int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
-        QVector4D landmark(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor), z, currentImage.getLandmarkCount());
-        currentImage.addLandmark(landmark);
-    } else if (ui->drawingArea->rect().contains(pos_2d)) {
-        QVector4D landmark(pos_2d.x()*scalingFactor, pos_2d.y()*scalingFactor, currentImage.getLayer(), currentImage.getLandmarkCount());
-        currentImage.addLandmark(landmark);
+    double scalingFactor = static_cast<double>(currentImage.getImageDims().width)/static_cast<double>(qMin(ui->drawingArea_3D->width(), ui->drawingArea_3D->height()));
+    // Check in which mode the UI is
+    switch (currentMode) {
+        case ui_mode::NONE:
+            break;
+        case ui_mode::ROTATION:
+            break;
+        case ui_mode::TRANSLATION:
+            break;
+        case ui_mode::REGION_GROWING:
+            if (ui->drawingArea_3D->rect().contains(pos_3d)) {
+                int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
+                Eigen::Vector3i seed(static_cast<int>(round(pos_3d.x()*scalingFactor)), static_cast<int>(round(pos_3d.y()*scalingFactor)), z);
+                currentImage.regionGrowing(seed);
+                currentMode = ui_mode::NONE;
+            }
+            break;
+        case ui_mode::LANDMARK:
+            // Add Landmark if position on 2D or 3D Image could be recognized
+            if (ui->drawingArea_3D->rect().contains(pos_3d)) {
+                int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
+                QVector4D landmark(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor), z, currentImage.getLandmarkCount());
+                currentImage.addLandmark(landmark);
+            } else if (ui->drawingArea->rect().contains(pos_2d)) {
+                QVector4D landmark(pos_2d.x()*scalingFactor, pos_2d.y()*scalingFactor, currentImage.getLayer(), currentImage.getLandmarkCount());
+                currentImage.addLandmark(landmark);
+            }
+            break;
     }
-    // Updates views with new Landmark
+    // Updates views after operation
     ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
     if(currentImage.isRenderingActive()) {
         // Old Depth Map is reused

@@ -11,11 +11,21 @@
 #include <QMouseEvent>
 #include "CTDataset.h"
 
+#include <QDebug>
+
 QT_BEGIN_NAMESPACE
 namespace Ui {
     class MainWindow;
 }
 QT_END_NAMESPACE
+
+enum class ui_mode {
+    NONE,
+    ROTATION,
+    TRANSLATION,
+    REGION_GROWING,
+    LANDMARK,
+};
 
 class MainWindow : public QMainWindow
 {
@@ -32,6 +42,7 @@ private:
     int counterLayering = 0;
     int timerWindowing = 0;
     int timerLayering = 0;
+    ui_mode currentMode = ui_mode::NONE;
 
 private slots:
     void loadImage();

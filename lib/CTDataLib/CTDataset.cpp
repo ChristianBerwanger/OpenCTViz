@@ -186,7 +186,7 @@ QImage CTDataset::toQImage_unoptimized(const int center, const int width) const 
  * Uses all available Threads for calculation
  * @return ReturnCode for Error handling. Use ReturnCode for Error handling
  */
-ReturnCode CTDataset::calculateDepthMap() {
+ReturnCode CTDataset::calculateDepthMap_old() {
     // Annahme: Blickrichtung: z=0->z=depth_
     if(depth_<2) {
         return ReturnCode::NON_THREE_DIM_IMAGE; // Depth Map is non existant for 2D Images
@@ -219,6 +219,41 @@ ReturnCode CTDataset::calculateDepthMap() {
         th.join();
     return ReturnCode::OK;
 }
+//Changed claculateDepthMap with input variables for reusability
+ReturnCode CTDataset::calculateDepthMap(short* inputData, CTImageDims dims, int threshold, short* depthBuffer) {
+    // Annahme: Blickrichtung: z=0->z=depth_
+    if(dims.depth<2) {
+        return ReturnCode::NON_THREE_DIM_IMAGE; // Depth Map is non existant for 2D Images
+    }
+    auto numThreads = std::thread::hardware_concurrency(); // Determine Number of Threads
+    if(numThreads == 0) {
+        numThreads = 1; // Fallback to 1 if Number of Threads could not be determined
+    }
+    auto lambdaFun = [&](int threadIndex, int numThreads){
+        for(int y = threadIndex*dims.height/numThreads; y < (threadIndex+1)*dims.height/numThreads; y++) {
+            int value = 0; // Define in outer loop for Thread Safety
+            for(int x=0;x<dims.width;x++) {
+                for(int z=0;z<dims.depth;z++) {
+                    value = inputData[z*dims.height*dims.width + y*dims.height + x]; // Definition inside the Loop (Thread Safety)
+                    depthBuffer[y*dims.height + x] = dims.depth-1; // Set to max value, if Threshold is not reached
+                    if(value > threshold) {
+                        depthBuffer[y*dims.height + x] = z;
+                        break;
+                    }
+                }
+            }
+        }
+    };
+    // Create Threads
+    std::vector<std::thread> threads;
+    for (int i = 0; i < numThreads; i++) {
+        threads.emplace_back(lambdaFun, i, numThreads);}
+    // Wait for Threads to finish
+    for (auto& th : threads)
+        th.join();
+    return ReturnCode::OK;
+}
+
 /**
  * @details
  * Function to render the Depth Buffer from the Depth Map
@@ -363,7 +398,7 @@ ReturnCode CTDataset::applyWindow (const int hu, const int windowCenter, const i
     return ReturnCode::OK;
 }
 
-ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed, const int threshold) {
+ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed) {
     // Naive Approach - To be optmized
     std::queue<Eigen::Vector3i> voxel_queue;
     voxel_queue.push(seed);
@@ -376,25 +411,28 @@ ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed, const int thres
         Eigen::Vector3i(0, 0, 1),  // Forward
         Eigen::Vector3i(0, 0, -1)  // Backward
     };
-    int seedIndex = seed(3) * height_ * width_ + seed(2) * height_ + seed(0);
+    int seedIndex = seed(2) * height_ * width_ + seed(1) * height_ + seed(0);
     isolatedRegion_[seedIndex] =1;
+    short hu_seed = data_[seedIndex];
     while (!voxel_queue.empty()) {
         Eigen::Vector3i currentVoxel = voxel_queue.front();
-        int currentVoxelIndex = currentVoxel(3) * height_ * width_ + currentVoxel(2) * height_ + currentVoxel(0);
+        int currentVoxelIndex = currentVoxel(2) * height_ * width_ + currentVoxel(1) * height_ + currentVoxel(0);
+        qDebug() << "Current Voxel: " << currentVoxelIndex;
         voxel_queue.pop();
         for (Eigen::Vector3i& offset : neighbors) {
             Eigen::Vector3i neighbor = currentVoxel + offset;
             // Check if neighbor is within bounds
             if (neighbor(0) >= 0 && neighbor(0) < width_ && neighbor(1) >= 0 && neighbor(1) < height_ && neighbor(2) >= 0 && neighbor(2) < depth_) {
-                int neighborIndex = neighbor(3) * height_ * width_ + neighbor(2) * height_ + neighbor(0);
-                if (isolatedRegion_[neighborIndex] == 0 && std::abs(data_[currentVoxelIndex] - data_[neighborIndex]) < threshold) {
+                int neighborIndex = neighbor(2) * height_ * width_ + neighbor(1) * height_ + neighbor(0);
+                if (isolatedRegion_[neighborIndex] == 0 && std::abs(hu_seed - data_[neighborIndex]) < regionGrowingThreshold_) {
                     isolatedRegion_[neighborIndex] = 1;
                     voxel_queue.push(neighbor);
                 }
             }
         }
     }
-    //isolatedRegion_[seed(3)*height_*width_ + seed.y()*height_ + seed.x()] = 1;
+    isolatedRegion_[seed(2)*height_*width_ + seed(1)*height_ + seed(0)] = 1;
+
     return ReturnCode::OK;
 }
 

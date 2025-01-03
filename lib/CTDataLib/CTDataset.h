@@ -40,9 +40,9 @@ enum class ReturnCode {
 class CTDATALIB_EXPORT_IMPORT CTDataset {
 public:
     struct CTImageDims {
-        size_t width_;
-        size_t height_;
-        size_t depth_;
+        size_t width;
+        size_t height;
+        size_t depth;
     };
 
     /**
@@ -50,6 +50,11 @@ public:
      */
     CTDataset() : height_(0), width_(0), depth_(0), size_(0), currentWindowingCenter_(0), currentWindowingWidth_(800), currentLayer_(0), segmentationThreshold_(0), segmentationActive_(0), data_(nullptr), depthMap_(nullptr), shadedBuffer_(nullptr), isolatedRegion_(nullptr) {}
     ~CTDataset();
+
+    short* getData() {return data_;}
+    short* getDepthMap() {return depthMap_;}
+    short* getShadedBuffer() {return shadedBuffer_;}
+    int getRenderingThreshold() {return renderingThreshold_;}
 
     /**
      * Header only function to set the Windowing Parameters
@@ -77,7 +82,7 @@ public:
      * @param[in] threshold Sets the Threshold for the Segmentation. Should be between -1024 and 3071
      */
     void setSegmentationThreshold(const int threshold) {
-     segmentationThreshold_ = threshold;
+        segmentationThreshold_ = threshold;
     }
 
     /**
@@ -85,7 +90,7 @@ public:
      * @param[in] active 1 if Segmentation is active, 0 if not
      */
     void setSegmentationActive(const int active) {
-     segmentationActive_ = active;
+        segmentationActive_ = active;
     }
 
     /**
@@ -93,7 +98,7 @@ public:
      * @param[in] threshold Sets the Threshold for the 3D Rendering. Should be between -1024 and 3071
      */
     void setRenderingThreshold(const int threshold) {
-     renderingThreshold_ = threshold;
+        renderingThreshold_ = threshold;
     }
 
     /**
@@ -101,7 +106,7 @@ public:
      * @param[in] active sets the Rendering Active variable. 1 is active, 0 is inactive
      */
     void setRenderingActive(const int active) {
-     renderingActive_ = active;
+        renderingActive_ = active;
     }
 
     /**
@@ -109,6 +114,14 @@ public:
      * @return Returns the renderingActive_ variable. 1 if Rendering is active, 0 if not
      */
     [[nodiscard]] int isRenderingActive() const { return renderingActive_;}
+
+    /**
+    * Header only function to set the Rendering Threshold variable - Must be set when changing the Rendering Threshold.
+    * @param[in] threshold Sets the Threshold for the 3D Rendering. Should be between -1024 and 3071
+    */
+    void setRegionGrowingThreshold (const int threshold) {
+        regionGrowingThreshold_ = threshold;
+    }
 
     /**
      * Handy struct to return the Height, Width and Depth of the CT Image
@@ -123,8 +136,8 @@ public:
      * @return ReturnCode for Error handling. Use ReturnCode for Error handling
      */
     ReturnCode addLandmark(const QVector4D &landmark) {
-      landmarks.append(landmark);
-      return ReturnCode::OK;
+        landmarks.append(landmark);
+        return ReturnCode::OK;
     }
 
     /**
@@ -153,7 +166,11 @@ public:
      * The Depth Map is stored in the depthMap_ variable
      * Image Dimension and renderingThreshold_ variables are used for the calculations
      */
-    ReturnCode calculateDepthMap();
+    [[deprecated]] ReturnCode calculateDepthMap_old();
+
+
+    static ReturnCode calculateDepthMap(short* inputData, CTImageDims dims, int threshold, short* depthBuffer);
+
 
     /**
      * @brief Function to render illuminated Image from the Depth Map
@@ -187,7 +204,7 @@ public:
     /**
      *
      */
-    ReturnCode regionGrowing(const Eigen::Vector3i &seed, int threshold);
+    ReturnCode regionGrowing(const Eigen::Vector3i &seed);
 
     /**
      * @brief Operator overloading to copy the values correctly when assigning CTDataset=otherDTDataset
@@ -207,6 +224,7 @@ private:
     int circleRadius_ = 3;
     int renderingThreshold_ = 0;
     int renderingActive_ = 0; // int for consistency with segmentationActive_
+    int regionGrowingThreshold_ = 0;
     QColor baseColors[6] = {{255,0,0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 0}, {255, 0, 255}, {0, 255, 255}};
     QColor hiddenColors[6] = {{100,0,0}, {0, 100, 0}, {0, 0, 100}, {100, 100, 0}, {100, 0, 100}, {0, 100, 100}};
 

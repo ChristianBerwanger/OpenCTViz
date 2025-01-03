@@ -23,6 +23,7 @@
 #include <QtWidgets/QSlider>
 #include <QtWidgets/QSpacerItem>
 #include <QtWidgets/QStatusBar>
+#include <QtWidgets/QTabWidget>
 #include <QtWidgets/QVBoxLayout>
 #include <QtWidgets/QWidget>
 #include "ctimageviewer.h"
@@ -52,8 +53,9 @@ public:
     QSlider *layerSlider;
     QSpacerItem *horizontalSpacer_2;
     QSpacerItem *layerSpaceDown;
-    QVBoxLayout *verticalLayout_2;
-    QVBoxLayout *verticalLayout_3;
+    QTabWidget *tabWidget;
+    QWidget *tab;
+    QVBoxLayout *verticalLayout_8;
     QGroupBox *windowingGroupBox;
     QVBoxLayout *verticalLayout_6;
     QHBoxLayout *horizontalLayout_5;
@@ -78,7 +80,21 @@ public:
     QLineEdit *renderingThresholdValue;
     QSlider *renderingThresholdSlider;
     QPushButton *render3D_button;
-    QSpacerItem *windowingSliderSpacer;
+    QGroupBox *regionGrowingGroupBox;
+    QVBoxLayout *verticalLayout_3;
+    QHBoxLayout *horizontalLayout_12;
+    QLabel *regionGrowingHUThresholdLabel;
+    QLineEdit *regionGrowingThresholdValue;
+    QSlider *regionGrowingThresholdSlider;
+    QPushButton *regionGrowing_Button;
+    QSpacerItem *verticalSpacer;
+    QWidget *tab_2;
+    QVBoxLayout *verticalLayout_2;
+    QGroupBox *coordsGroupBox;
+    QGroupBox *SchnittebenenGroupBox;
+    QGroupBox *AufklappwinkelGroupbox;
+    QPushButton *planung_speichern_Button;
+    QSpacerItem *verticalSpacer_2;
     QMenuBar *menubar;
     QStatusBar *statusbar;
 
@@ -86,7 +102,7 @@ public:
     {
         if (MainWindow->objectName().isEmpty())
             MainWindow->setObjectName("MainWindow");
-        MainWindow->resize(1401, 720);
+        MainWindow->resize(1419, 720);
         QSizePolicy sizePolicy(QSizePolicy::Policy::Fixed, QSizePolicy::Policy::Preferred);
         sizePolicy.setHorizontalStretch(0);
         sizePolicy.setVerticalStretch(0);
@@ -213,11 +229,15 @@ public:
 
         horizontalLayout->addLayout(verticalLayout_4);
 
-        verticalLayout_2 = new QVBoxLayout();
-        verticalLayout_2->setObjectName("verticalLayout_2");
-        verticalLayout_3 = new QVBoxLayout();
-        verticalLayout_3->setObjectName("verticalLayout_3");
-        windowingGroupBox = new QGroupBox(centralwidget);
+        tabWidget = new QTabWidget(centralwidget);
+        tabWidget->setObjectName("tabWidget");
+        tabWidget->setTabShape(QTabWidget::TabShape::Rounded);
+        tabWidget->setElideMode(Qt::TextElideMode::ElideNone);
+        tab = new QWidget();
+        tab->setObjectName("tab");
+        verticalLayout_8 = new QVBoxLayout(tab);
+        verticalLayout_8->setObjectName("verticalLayout_8");
+        windowingGroupBox = new QGroupBox(tab);
         windowingGroupBox->setObjectName("windowingGroupBox");
         verticalLayout_6 = new QVBoxLayout(windowingGroupBox);
         verticalLayout_6->setObjectName("verticalLayout_6");
@@ -283,9 +303,9 @@ public:
         verticalLayout_6->addWidget(windowWidthSlider);
 
 
-        verticalLayout_3->addWidget(windowingGroupBox);
+        verticalLayout_8->addWidget(windowingGroupBox);
 
-        segmentationGroupBox = new QGroupBox(centralwidget);
+        segmentationGroupBox = new QGroupBox(tab);
         segmentationGroupBox->setObjectName("segmentationGroupBox");
         verticalLayout_7 = new QVBoxLayout(segmentationGroupBox);
         verticalLayout_7->setObjectName("verticalLayout_7");
@@ -325,9 +345,9 @@ public:
         verticalLayout_7->addWidget(segmentationThresholdSlider);
 
 
-        verticalLayout_3->addWidget(segmentationGroupBox);
+        verticalLayout_8->addWidget(segmentationGroupBox);
 
-        renderingGroupBox = new QGroupBox(centralwidget);
+        renderingGroupBox = new QGroupBox(tab);
         renderingGroupBox->setObjectName("renderingGroupBox");
         verticalLayout_5 = new QVBoxLayout(renderingGroupBox);
         verticalLayout_5->setObjectName("verticalLayout_5");
@@ -364,30 +384,99 @@ public:
         verticalLayout_5->addWidget(render3D_button);
 
 
-        verticalLayout_3->addWidget(renderingGroupBox);
+        verticalLayout_8->addWidget(renderingGroupBox);
 
-        windowingSliderSpacer = new QSpacerItem(20, 40, QSizePolicy::Policy::Minimum, QSizePolicy::Policy::Expanding);
+        regionGrowingGroupBox = new QGroupBox(tab);
+        regionGrowingGroupBox->setObjectName("regionGrowingGroupBox");
+        verticalLayout_3 = new QVBoxLayout(regionGrowingGroupBox);
+        verticalLayout_3->setObjectName("verticalLayout_3");
+        horizontalLayout_12 = new QHBoxLayout();
+        horizontalLayout_12->setObjectName("horizontalLayout_12");
+        regionGrowingHUThresholdLabel = new QLabel(regionGrowingGroupBox);
+        regionGrowingHUThresholdLabel->setObjectName("regionGrowingHUThresholdLabel");
 
-        verticalLayout_3->addItem(windowingSliderSpacer);
+        horizontalLayout_12->addWidget(regionGrowingHUThresholdLabel);
+
+        regionGrowingThresholdValue = new QLineEdit(regionGrowingGroupBox);
+        regionGrowingThresholdValue->setObjectName("regionGrowingThresholdValue");
+        regionGrowingThresholdValue->setMaxLength(5);
+
+        horizontalLayout_12->addWidget(regionGrowingThresholdValue);
+
+        horizontalLayout_12->setStretch(0, 1);
+        horizontalLayout_12->setStretch(1, 1);
+
+        verticalLayout_3->addLayout(horizontalLayout_12);
+
+        regionGrowingThresholdSlider = new QSlider(regionGrowingGroupBox);
+        regionGrowingThresholdSlider->setObjectName("regionGrowingThresholdSlider");
+        regionGrowingThresholdSlider->setMinimum(0);
+        regionGrowingThresholdSlider->setMaximum(2059);
+        regionGrowingThresholdSlider->setSingleStep(1);
+        regionGrowingThresholdSlider->setValue(50);
+        regionGrowingThresholdSlider->setOrientation(Qt::Orientation::Horizontal);
+
+        verticalLayout_3->addWidget(regionGrowingThresholdSlider);
+
+        regionGrowing_Button = new QPushButton(regionGrowingGroupBox);
+        regionGrowing_Button->setObjectName("regionGrowing_Button");
+
+        verticalLayout_3->addWidget(regionGrowing_Button);
 
 
-        verticalLayout_2->addLayout(verticalLayout_3);
+        verticalLayout_8->addWidget(regionGrowingGroupBox);
 
+        verticalSpacer = new QSpacerItem(20, 40, QSizePolicy::Policy::Minimum, QSizePolicy::Policy::Expanding);
 
-        horizontalLayout->addLayout(verticalLayout_2);
+        verticalLayout_8->addItem(verticalSpacer);
+
+        tabWidget->addTab(tab, QString());
+        tab_2 = new QWidget();
+        tab_2->setObjectName("tab_2");
+        verticalLayout_2 = new QVBoxLayout(tab_2);
+        verticalLayout_2->setObjectName("verticalLayout_2");
+        coordsGroupBox = new QGroupBox(tab_2);
+        coordsGroupBox->setObjectName("coordsGroupBox");
+
+        verticalLayout_2->addWidget(coordsGroupBox);
+
+        SchnittebenenGroupBox = new QGroupBox(tab_2);
+        SchnittebenenGroupBox->setObjectName("SchnittebenenGroupBox");
+
+        verticalLayout_2->addWidget(SchnittebenenGroupBox);
+
+        AufklappwinkelGroupbox = new QGroupBox(tab_2);
+        AufklappwinkelGroupbox->setObjectName("AufklappwinkelGroupbox");
+
+        verticalLayout_2->addWidget(AufklappwinkelGroupbox);
+
+        planung_speichern_Button = new QPushButton(tab_2);
+        planung_speichern_Button->setObjectName("planung_speichern_Button");
+
+        verticalLayout_2->addWidget(planung_speichern_Button);
+
+        verticalSpacer_2 = new QSpacerItem(20, 40, QSizePolicy::Policy::Minimum, QSizePolicy::Policy::Expanding);
+
+        verticalLayout_2->addItem(verticalSpacer_2);
+
+        tabWidget->addTab(tab_2, QString());
+
+        horizontalLayout->addWidget(tabWidget);
 
         horizontalLayout->setStretch(0, 4);
-        horizontalLayout->setStretch(2, 1);
         MainWindow->setCentralWidget(centralwidget);
         menubar = new QMenuBar(MainWindow);
         menubar->setObjectName("menubar");
-        menubar->setGeometry(QRect(0, 0, 1401, 23));
+        menubar->setGeometry(QRect(0, 0, 1419, 23));
         MainWindow->setMenuBar(menubar);
         statusbar = new QStatusBar(MainWindow);
         statusbar->setObjectName("statusbar");
         MainWindow->setStatusBar(statusbar);
 
         retranslateUi(MainWindow);
+
+        tabWidget->setCurrentIndex(0);
+
 
         QMetaObject::connectSlotsByName(MainWindow);
     } // setupUi
@@ -413,6 +502,16 @@ public:
         renderingHUThresholdLabel->setText(QCoreApplication::translate("MainWindow", "HU-Threshold", nullptr));
         renderingThresholdValue->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
         render3D_button->setText(QCoreApplication::translate("MainWindow", "Render 3D", nullptr));
+        regionGrowingGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Freistellen", nullptr));
+        regionGrowingHUThresholdLabel->setText(QCoreApplication::translate("MainWindow", "HU-Threshold", nullptr));
+        regionGrowingThresholdValue->setText(QCoreApplication::translate("MainWindow", "50", nullptr));
+        regionGrowing_Button->setText(QCoreApplication::translate("MainWindow", "Freistellen", nullptr));
+        tabWidget->setTabText(tabWidget->indexOf(tab), QCoreApplication::translate("MainWindow", "Visualisierung", nullptr));
+        coordsGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Koordinatensystem", nullptr));
+        SchnittebenenGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Schnittebenenplanung", nullptr));
+        AufklappwinkelGroupbox->setTitle(QCoreApplication::translate("MainWindow", "Aufklappwinkel", nullptr));
+        planung_speichern_Button->setText(QCoreApplication::translate("MainWindow", "Planung speichern", nullptr));
+        tabWidget->setTabText(tabWidget->indexOf(tab_2), QCoreApplication::translate("MainWindow", "Planung", nullptr));
     } // retranslateUi
 
 };
