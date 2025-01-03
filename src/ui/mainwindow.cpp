@@ -113,7 +113,7 @@ int MainWindow::render3D() {
         return 1; // Rendering is not active
     }
     CTDataset::calculateDepthMap(currentImage.getData(), currentImage.getImageDims(), currentImage.getRenderingThreshold(), currentImage.getDepthMap());
-    currentImage.renderDepthBuffer();
+    CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
     ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
     return 0;
 }

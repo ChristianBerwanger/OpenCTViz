@@ -265,7 +265,7 @@ ReturnCode CTDataset::calculateDepthMap(short* inputData, CTImageDims dims, int 
  * Uses all available Threads for calculation
  * @return ReturnCode for Error handling. Use ReturnCode for Error handling
  */
-ReturnCode CTDataset::renderDepthBuffer() {
+ReturnCode CTDataset::renderDepthBuffer_old() {
     //Annahme: Aus z-Richtung:
     // I =255*sx*sy/sqrt((sx*Tx)^2+(sy*Ty)^2+(sx*sy)^2)
     int s=2; //Schrittweite homogen
@@ -294,6 +294,40 @@ ReturnCode CTDataset::renderDepthBuffer() {
             val = (255*s*s)/(sqrt(pow(s*Tx,2)+pow(s*Ty,2)+pow(s*s,2)));
 
             shadedBuffer_[i*this->height_+j] = val;
+        }
+    }
+    return ReturnCode::OK;
+}
+
+ReturnCode CTDataset::renderDepthBuffer(short* inputDepthMap, CTImageDims dims, int s, short* shadedBuffer) {
+    //Annahme: Aus z-Richtung:
+    // I =255*sx*sy/sqrt((sx*Tx)^2+(sy*Ty)^2+(sx*sy)^2)
+    //int s=2; //Schrittweite homogen
+    // Do possible calculation outside of loop
+    const int lowerBound = static_cast<int>(std::floor(s/2));
+    const int upperBound = static_cast<int>(std::ceil(s/2));
+
+    // Doesn't have to be parallelized with std::threads. Using OpenMP to minimize overhead
+#pragma omp parallel for
+    for(int i=0;i<dims.height;i++) {
+        //Define in outermost loop for Thread Safety
+        int index = 0;
+        float Tx = 0;
+        float Ty = 0;
+        float val = 0;
+        for(int j=0; j<dims.width;j++) {
+            index = i*dims.height+j;
+            // White Border
+            if(i<upperBound || i > dims.height-upperBound || j < upperBound || j > dims.width-upperBound) {
+                shadedBuffer[index] = 255;
+                continue;
+            }
+            // Calculate the Illumination of the Pixel by I =255*sx*sy/sqrt((sx*Tx)^2+(sy*Ty)^2+(sx*sy)^2)
+            Tx = inputDepthMap[i*dims.height + j+lowerBound] - inputDepthMap[i*dims.height + j-lowerBound];
+            Ty = inputDepthMap[(i+lowerBound)*dims.height + j] - inputDepthMap[(i-lowerBound)*dims.height + j];
+            val = (255*s*s)/(sqrt(pow(s*Tx,2)+pow(s*Ty,2)+pow(s*s,2)));
+
+            shadedBuffer[i*dims.height+j] = val;
         }
     }
     return ReturnCode::OK;

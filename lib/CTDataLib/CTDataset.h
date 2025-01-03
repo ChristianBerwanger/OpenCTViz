@@ -176,7 +176,9 @@ public:
      * @brief Function to render illuminated Image from the Depth Map
      * The Depth Map must be calculated before calling this function
      */
-    ReturnCode renderDepthBuffer();
+    static ReturnCode renderDepthBuffer(short* inputDepthMap, CTImageDims dims, int s, short* shadedBuffer);
+
+    [[deprecated]] ReturnCode renderDepthBuffer_old();
 
     /**
      * @brief Function to get the Depth Value of a specific Pixel in the Depth Map
