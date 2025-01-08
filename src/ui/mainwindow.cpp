@@ -137,7 +137,17 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
             if (ui->drawingArea_3D->rect().contains(pos_3d)) {
                 int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
                 Eigen::Vector3i seed(static_cast<int>(round(pos_3d.x()*scalingFactor)), static_cast<int>(round(pos_3d.y()*scalingFactor)), z);
+                //Eigen::Vector3i seed(262,280,18);
                 currentImage.regionGrowing(seed);
+                CTDataset::calculateDepthMap(currentImage.getIsolatedRegion(), currentImage.getImageDims(), 0, currentImage.getDepthMap());
+                CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
+                currentMode = ui_mode::NONE;
+            } else if (ui->drawingArea->rect().contains(pos_2d)) {
+                Eigen::Vector3i seed(static_cast<int>(round(pos_2d.x()*scalingFactor)), static_cast<int>(round(pos_2d.y()*scalingFactor)), currentImage.getLayer());
+                //Eigen::Vector3i seed(262,280,18);
+                currentImage.regionGrowing(seed);
+                CTDataset::calculateDepthMap(currentImage.getIsolatedRegion(), currentImage.getImageDims(), 0, currentImage.getDepthMap());
+                CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
                 currentMode = ui_mode::NONE;
             }
             break;
@@ -158,6 +168,7 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
     if(currentImage.isRenderingActive()) {
         // Old Depth Map is reused
         ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+        //ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.isolatedAreaImage()));
     }
 
 }

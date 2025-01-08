@@ -54,6 +54,7 @@ public:
     short* getData() {return data_;}
     short* getDepthMap() {return depthMap_;}
     short* getShadedBuffer() {return shadedBuffer_;}
+    short* getIsolatedRegion() {return isolatedRegion_;}
     int getRenderingThreshold() {return renderingThreshold_;}
 
     /**
@@ -212,6 +213,9 @@ public:
      * @brief Operator overloading to copy the values correctly when assigning CTDataset=otherDTDataset
      */
     CTDataset& operator=(const CTDataset &other);
+
+    QImage isolatedAreaImage();
+
 
 private:
     size_t height_;

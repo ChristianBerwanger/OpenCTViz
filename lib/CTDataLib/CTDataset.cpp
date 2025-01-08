@@ -4,6 +4,7 @@
 
 #include "CTDataset.h"
 
+#include <qelapsedtimer.h>
 #include <queue>
 
 #include "Eigen/Core"
@@ -434,9 +435,12 @@ ReturnCode CTDataset::applyWindow (const int hu, const int windowCenter, const i
 
 ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed) {
     // Naive Approach - To be optmized
+    // Queue is faster than Vector if no random access is needed
     std::queue<Eigen::Vector3i> voxel_queue;
+    // constant Seed for comparison of Performance Testing
+    // Eigen::Vector3i seedtest(131,293,79);
     voxel_queue.push(seed);
-    // Predefined Neighbors for Region Growing
+    // Predefined Neighbors for Region Growing to loop through
     std::vector neighbors = {
         Eigen::Vector3i(1, 0, 0),  // Right
         Eigen::Vector3i(-1, 0, 0), // Left
@@ -446,27 +450,31 @@ ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed) {
         Eigen::Vector3i(0, 0, -1)  // Backward
     };
     int seedIndex = seed(2) * height_ * width_ + seed(1) * height_ + seed(0);
-    isolatedRegion_[seedIndex] =1;
-    short hu_seed = data_[seedIndex];
+    isolatedRegion_[seedIndex] = 1;
+    QElapsedTimer timer;
+    timer.start();
+    //Pre-define variables before looping
+    Eigen::Vector3i currentVoxel;
+    Eigen::Vector3i neighbor;
     while (!voxel_queue.empty()) {
-        Eigen::Vector3i currentVoxel = voxel_queue.front();
-        int currentVoxelIndex = currentVoxel(2) * height_ * width_ + currentVoxel(1) * height_ + currentVoxel(0);
-        qDebug() << "Current Voxel: " << currentVoxelIndex;
+        currentVoxel = voxel_queue.front();
         voxel_queue.pop();
         for (Eigen::Vector3i& offset : neighbors) {
-            Eigen::Vector3i neighbor = currentVoxel + offset;
+            neighbor = currentVoxel + offset; // neighbor vorher definieren macht den Code nicht schneller..
             // Check if neighbor is within bounds
             if (neighbor(0) >= 0 && neighbor(0) < width_ && neighbor(1) >= 0 && neighbor(1) < height_ && neighbor(2) >= 0 && neighbor(2) < depth_) {
-                int neighborIndex = neighbor(2) * height_ * width_ + neighbor(1) * height_ + neighbor(0);
-                if (isolatedRegion_[neighborIndex] == 0 && std::abs(hu_seed - data_[neighborIndex]) < regionGrowingThreshold_) {
-                    isolatedRegion_[neighborIndex] = 1;
-                    voxel_queue.push(neighbor);
+                if (const int neighborIndex = neighbor(2) * height_ * width_ + neighbor(1) * width_ + neighbor(0); isolatedRegion_[neighborIndex] == 0){
+                    if (data_[neighborIndex]>regionGrowingThreshold_) {
+                        isolatedRegion_[neighborIndex] = 1;
+                        voxel_queue.push(neighbor);
+                    } else {
+                        isolatedRegion_[neighborIndex] = -1;
+                    }
                 }
             }
         }
     }
-    isolatedRegion_[seed(2)*height_*width_ + seed(1)*height_ + seed(0)] = 1;
-
+    qDebug() << "Region Growing took: " << timer.nsecsElapsed() << "ns";
     return ReturnCode::OK;
 }
 
@@ -509,4 +517,8 @@ CTDataset& CTDataset::operator=(const CTDataset &other) {
         std::copy_n(other.isolatedRegion_,other.size_, isolatedRegion_);
     }
     return *this;
+}
+
+QImage CTDataset::isolatedAreaImage() {
+    int test = 0;
 }

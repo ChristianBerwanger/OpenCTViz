@@ -77,7 +77,17 @@ Die Software soll die vorgegebenen Funktionen können:
 Die Software kann einen 3D Bilddatensatz im RAW Format einladen. Die 12 Bit Grauwerte für jeden Voxel sind als 16 Bit hinterlegt und werden als short eingelesen.
 Die Software ermöglicht eine 2D Darstellung der Bilddatei. Mit einem Slider kann man durch die einzelnen Schichten des CT Bildes gehen. Weiterhin ist für die Darstellung der 12 Bit Daten auf 8 Bit Grauwerten eine Fensterung implementiert. Für die Fensterung lassen sich mit Slidern jeweils einem Eingabefeld die Breite und das Zentrum des Fensters einstellen.
 In der 2D Darstellung ist zudem eine Segmentierung mithilfe eines HU Wertes und mit dem Region Growing Algorithmus möglich. Die Software kann zudem ein beleuchtetes 3D Rendering des Bildes darstellen.
-
+##### 2.4.1.1 Region Growing
+Für das Freistellen der Knochen wird ein Region Growing Algorithmus wie folgt implementiert:
+1. Der Nutzer setzt einen Seedpunkt durch Klicken auf das freizustellende Objekt im Bild.
+2. Nutzer gibt über einen Slider den Schwellwert für die Region Growing Methode an.
+3. Es wird eine Schlange (Queue) erstellt, die den Seedpunkt enthält.
+4. Solange die Schlange nicht leer ist:
+    1. Der erste Voxel der Schlange wird betrachtet und aus der Schlange entfernt.
+    2. Überprüfung der Nachbarvoxel, ob diese bereits besucht wurden.
+    3. Falls ein Nachbarvoxel noch nicht besucht wurde: Prüfe, ob der HU-Wert über der Schwelle liegt.
+    4. Falls Nachbarvoxel über der Schwelle liegt: Setze Voxelwert auf 1 und füge Voxel der Schlange hinzu, sonst markiere, dass der Voxel besucht wurde
+Die isolierte Region wird als 3D Region gespeichert, so dass die Methoden zur Darstellung des 3D Renderings wieder verwendet werden können. 
 #### 2.4.2 Registrierung
 Eine Registrierung des eingeladenen Modells ist mit Landmarken möglich. Hierzu können auf dem Bild Voxel markiert werden, die als Landmarken fungieren.
 
