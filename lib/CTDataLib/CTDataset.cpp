@@ -451,13 +451,12 @@ ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed) {
     };
     int seedIndex = seed(2) * height_ * width_ + seed(1) * height_ + seed(0);
     isolatedRegion_[seedIndex] = 1;
-    QElapsedTimer timer;
-    timer.start();
-    //Pre-define variables before looping
+    //Pre-define variables before looping, where possible
     Eigen::Vector3i currentVoxel;
     Eigen::Vector3i neighbor;
     while (!voxel_queue.empty()) {
         currentVoxel = voxel_queue.front();
+        sparseIsolatedRegion_.emplace_back(currentVoxel);
         voxel_queue.pop();
         for (Eigen::Vector3i& offset : neighbors) {
             neighbor = currentVoxel + offset; // neighbor vorher definieren macht den Code nicht schneller..
@@ -474,10 +473,35 @@ ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed) {
             }
         }
     }
-    qDebug() << "Region Growing took: " << timer.nsecsElapsed() << "ns";
     return ReturnCode::OK;
 }
 
+ReturnCode CTDataset::rotate(const Eigen::Matrix3f &rotationMatrix) {
+    // rotated Point = R*(p-center)+center
+    // Draft for Rotation
+    // Todo: Test and Optimize
+    Eigen::Vector3f center(width_/2,height_/2,depth_/2); // Hint: Rotation nicht perfekt
+    std::vector<Eigen::Vector3i> rotatedSparseIsolatedRegion;
+    for (Eigen::Vector3i& point : sparseIsolatedRegion_) {
+        rotatedSparseIsolatedRegion.push_back((rotationMatrix*(point.cast<float>()-center)+center).unaryExpr([](float x) { return std::round(x); }));
+    }
+    return ReturnCode::OK;
+}
+
+/**
+ *
+ * @return
+ */
+ReturnCode CTDataset::sortSparseIsolatedRegion() {
+    std::sort(sparseIsolatedRegion_.begin(), sparseIsolatedRegion_.end(), [](const Eigen::Vector3i& a, const Eigen::Vector3i& b) {
+        if (a(2) != b(2))
+            return a(2) < b(2);
+        if (a(0) != b(0))
+            return a(0) < b(0);
+        return a(1) < b(1);
+    });
+    return ReturnCode::OK;
+}
 
 /**
  * @details Overloaded operator = to copy values from one CTDataset to another CTDataset.
@@ -517,8 +541,4 @@ CTDataset& CTDataset::operator=(const CTDataset &other) {
         std::copy_n(other.isolatedRegion_,other.size_, isolatedRegion_);
     }
     return *this;
-}
-
-QImage CTDataset::isolatedAreaImage() {
-    int test = 0;
 }

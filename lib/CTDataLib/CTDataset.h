@@ -209,12 +209,15 @@ public:
      */
     ReturnCode regionGrowing(const Eigen::Vector3i &seed);
 
+    ReturnCode rotate(const Eigen::Matrix3<float> &rotationMatrix);
+
+    ReturnCode sortSparseIsolatedRegion();
+
     /**
      * @brief Operator overloading to copy the values correctly when assigning CTDataset=otherDTDataset
      */
     CTDataset& operator=(const CTDataset &other);
 
-    QImage isolatedAreaImage();
 
 
 private:
@@ -239,6 +242,7 @@ private:
     short *depthMap_;
     short *shadedBuffer_;
     short *isolatedRegion_;
+    std::vector<Eigen::Vector3i> sparseIsolatedRegion_; // x, y, z, value - Use only for very sparse Data
 
 };
 
