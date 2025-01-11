@@ -37,6 +37,7 @@ ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, co
     shadedBuffer_ = new short[height_*width_];
     isolatedRegion_ = new short[size_];
 
+    rotationMatrix_.setIdentity();
    /* data_ = std::make_unique<short[]>(size_);
     depthMap_ = std::make_unique<short[]>(height_*width_);
     shadedBuffer_ = std::make_unique<short[]>(height_*width_);*/
@@ -473,19 +474,74 @@ ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed) {
         }
     }
     return ReturnCode::OK;
+
 }
 
-ReturnCode CTDataset::rotate(const double angle, const Eigen::Vector3d &axis) {
-    // rotated Point = R*(p-center)+center
-    // Draft for Rotation
+ReturnCode CTDataset::regionGrowing_Hollow(const Eigen::Vector3i &seed) {
+    // Naive Approach - To be optmized
+    // Queue is faster than Vector if no random access is needed
+    std::queue<Eigen::Vector3i> voxel_queue;
+    // constant Seed for comparison of Performance Testing
+    // Eigen::Vector3i seedtest(131,293,79);
+    voxel_queue.push(seed);
+    // Predefined Neighbors for Region Growing to loop through
+    std::vector neighbors = {
+        Eigen::Vector3i(1, 0, 0),  // Right
+        Eigen::Vector3i(-1, 0, 0), // Left
+        Eigen::Vector3i(0, 1, 0),  // Up
+        Eigen::Vector3i(0, -1, 0), // Down
+        Eigen::Vector3i(0, 0, 1),  // Forward
+        Eigen::Vector3i(0, 0, -1)  // Backward
+    };
+    int seedIndex = seed(2) * height_ * width_ + seed(1) * height_ + seed(0);
+    isolatedRegion_[seedIndex] = 1;
+    //Pre-define variables before looping, where possible
+    Eigen::Vector3i currentVoxel;
+    Eigen::Vector3i neighbor;
+    while (!voxel_queue.empty()) {
+        currentVoxel = voxel_queue.front();
+        //sparseIsolatedRegion_.emplace_back(currentVoxel);
+        voxel_queue.pop();
+        int neighborCounter = 0;
+        int iter =0;
+        for (Eigen::Vector3i& offset : neighbors) {
+            neighbor = currentVoxel + offset; // neighbor vorher definieren macht den Code nicht schneller..
+            // Check if neighbor is within bounds
+            if (neighbor(0) >= 0 && neighbor(0) < width_ && neighbor(1) >= 0 && neighbor(1) < height_ && neighbor(2) >= 0 && neighbor(2) < depth_) {
+                const int neighborIndex = neighbor(2) * height_ * width_ + neighbor(1) * width_ + neighbor(0);
+                if (data_[neighborIndex] > regionGrowingThreshold_) {
+                    neighborCounter++;
+                    if (isolatedRegion_[neighborIndex] == 0) {
+                        isolatedRegion_[neighborIndex] = 1;
+                        voxel_queue.push(neighbor);
+                    }
+                } else {
+                    isolatedRegion_[neighborIndex] = -1;
+                }
+            }
+            iter++;
+            if (iter==6) {
+                if (neighborCounter==6) {
+                    sparseIsolatedRegion_.emplace_back(currentVoxel);
+                }
+                iter = 0;
+                neighborCounter = 0;
+            }
+        }
+    }
+    return ReturnCode::OK;
+}
+
+ReturnCode CTDataset::rotate(const double angleX, const double angleY) {
     // Todo: Test and Optimize
-    Eigen::Matrix3d rotationMatrix;
-    rotationMatrix.setIdentity();
-    rotationMatrix = Eigen::AngleAxisd(angle/180.*M_PI, axis)*rotationMatrix;
+    Eigen::Matrix3d rotMat;
+    rotMat.setIdentity();
+    rotMat = Eigen::AngleAxisd(angleX/180.*M_PI, Eigen::Vector3d::UnitX())*rotMat;
+    rotMat = Eigen::AngleAxisd(angleY/180.*M_PI, Eigen::Vector3d::UnitY())*rotMat;
     const Eigen::Vector3d center(static_cast<double>(width_)/2.0,static_cast<double>(height_)/2.0,static_cast<double>(depth_)/2.0);
-    std::vector<Eigen::Vector3i> rotatedSparseIsolatedRegion;
+
     for (Eigen::Vector3i& point : sparseIsolatedRegion_) {
-        rotatedSparseIsolatedRegion.emplace_back((rotationMatrix*(point.cast<double>()-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>());
+        rotatedSparseIsolatedRegion_.emplace_back((rotMat*(point.cast<double>()-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>());
     }
     return ReturnCode::OK;
 }
@@ -510,8 +566,8 @@ ReturnCode CTDataset::calculateSparseDepthMap(const std::vector<Eigen::Vector3i>
     if(dims.depth<2) {
         return ReturnCode::NON_THREE_DIM_IMAGE; // Depth Map is non-existent for 2D Images
     }
-    std::fill_n(depthBuffer, dims.height*dims.width*dims.depth, dims.depth-1);
-    #pragma omp parallel for default(none) shared(sparseInputData, dims, depthBuffer)
+    std::fill(depthBuffer, depthBuffer+dims.height*dims.width, dims.depth-1);
+    //#pragma omp parallel for default(none) shared(sparseInputData, dims, depthBuffer)
     for (int i = 0; i < sparseInputData.size(); i++) {
         // For OMP Range Based loops are not supported: for (const Eigen::Vector3i &point : sparseInputData) {
         Eigen::Vector3i point = sparseInputData[i]; // Declaration within the loop for Thread Safety

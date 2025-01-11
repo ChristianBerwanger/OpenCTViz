@@ -58,6 +58,7 @@ public:
     short* getIsolatedRegion() {return isolatedRegion_;}
     int getRenderingThreshold() {return renderingThreshold_;}
 
+
     /**
      * Header only function to set the Windowing Parameters
      * Might think about moving to cpp for readability (Writing in Header files might speed up the process)
@@ -132,6 +133,7 @@ public:
     [[nodiscard]] CTImageDims getImageDims() const {return {height_, width_, depth_};}
 
     [[nodiscard]] std::vector<Eigen::Vector3i> &getSparseIsolatedRegion() {return sparseIsolatedRegion_;}
+    [[nodiscard]] std::vector<Eigen::Vector3i> &getRotatedSparseIsolatedRegion() {return rotatedSparseIsolatedRegion_;}
 
 
     /**
@@ -212,7 +214,10 @@ public:
      */
     ReturnCode regionGrowing(const Eigen::Vector3i &seed);
 
-    ReturnCode rotate(double angle, const Eigen::Vector3d &axis);
+    ReturnCode regionGrowing_Hollow(const Eigen::Vector3i &seed);
+
+
+    ReturnCode rotate(const double angleX, const double angleY);
 
     ReturnCode sortSparseIsolatedRegion();
 
@@ -239,6 +244,7 @@ private:
     int regionGrowingThreshold_ = 0;
     QColor baseColors[6] = {{255,0,0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 0}, {255, 0, 255}, {0, 255, 255}};
     QColor hiddenColors[6] = {{100,0,0}, {0, 100, 0}, {0, 0, 100}, {100, 100, 0}, {100, 0, 100}, {0, 100, 100}};
+    Eigen::Matrix3d rotationMatrix_;
 
     QList<QVector4D> landmarks;
     short *data_;
@@ -246,6 +252,8 @@ private:
     short *shadedBuffer_;
     short *isolatedRegion_;
     std::vector<Eigen::Vector3i> sparseIsolatedRegion_; // x, y, z, value - Use only for very sparse Data
+    std::vector<Eigen::Vector3i> rotatedSparseIsolatedRegion_;
+
 
 };
 

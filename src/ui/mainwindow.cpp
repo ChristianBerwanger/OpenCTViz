@@ -127,12 +127,16 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
     double scalingFactor = static_cast<double>(currentImage.getImageDims().width)/static_cast<double>(qMin(ui->drawingArea_3D->width(), ui->drawingArea_3D->height()));
     // Check in which mode the UI is
     switch (currentMode) {
-        case ui_mode::NONE:
-            Eigen::Matrix3d rotMat;
-            rotMat.setIdentity();
-            currentImage.rotate(10, Eigen::Vector3d::UnitY());
-            CTDataset::calculateSparseDepthMap(currentImage.getSparseIsolatedRegion(), currentImage.getImageDims(), currentImage.getDepthMap());
+        case ui_mode::NONE: {
+            QElapsedTimer timer;
+            timer.start();
+            currentImage.rotate(0, -10);
+            CTDataset::calculateSparseDepthMap(currentImage.getRotatedSparseIsolatedRegion(), currentImage.getImageDims(), currentImage.getDepthMap());
+            CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
+            int elpst = timer.nsecsElapsed();
+            qDebug() << "Frequency: " << 1000000000.0/static_cast<double>(elpst) << "1/s";
             break;
+        }
         case ui_mode::ROTATION:
             if (ui->drawingArea_3D->rect().contains(pos_3d)) {
                 if (!inRotation) {
@@ -148,14 +152,14 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
                 int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
                 Eigen::Vector3i seed(static_cast<int>(round(pos_3d.x()*scalingFactor)), static_cast<int>(round(pos_3d.y()*scalingFactor)), z);
                 //Eigen::Vector3i seed(262,280,18);
-                currentImage.regionGrowing(seed);
+                currentImage.regionGrowing_Hollow(seed);
                 CTDataset::calculateDepthMap(currentImage.getIsolatedRegion(), currentImage.getImageDims(), 0, currentImage.getDepthMap());
                 CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
                 currentMode = ui_mode::NONE;
             } else if (ui->drawingArea->rect().contains(pos_2d)) {
                 Eigen::Vector3i seed(static_cast<int>(round(pos_2d.x()*scalingFactor)), static_cast<int>(round(pos_2d.y()*scalingFactor)), currentImage.getLayer());
                 //Eigen::Vector3i seed(262,280,18);
-                currentImage.regionGrowing(seed);
+                currentImage.regionGrowing_Hollow(seed);
                 CTDataset::calculateDepthMap(currentImage.getIsolatedRegion(), currentImage.getImageDims(), 0, currentImage.getDepthMap());
                 CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
                 currentMode = ui_mode::NONE;
@@ -190,5 +194,11 @@ void MainWindow::mouseMoveEvent(QMouseEvent *event) {
         //QPoint center = QPoint(ui->drawingArea_3D->width() / 2, ui->drawingArea_3D->height() / 2);
         QPoint relativePos = pos_3d - startPos_;
         qreal startAngle = atan2(relativePos.y(), relativePos.x());
+    }
+}
+
+void MainWindow::mouseReleaseEvent(QMouseEvent *event) {
+    if (inRotation) {
+        inRotation = false;
     }
 }
