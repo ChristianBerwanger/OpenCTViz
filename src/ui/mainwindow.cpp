@@ -128,8 +128,18 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
     // Check in which mode the UI is
     switch (currentMode) {
         case ui_mode::NONE:
+            Eigen::Matrix3d rotMat;
+            rotMat.setIdentity();
+            currentImage.rotate(10, Eigen::Vector3d::UnitY());
+            CTDataset::calculateSparseDepthMap(currentImage.getSparseIsolatedRegion(), currentImage.getImageDims(), currentImage.getDepthMap());
             break;
         case ui_mode::ROTATION:
+            if (ui->drawingArea_3D->rect().contains(pos_3d)) {
+                if (!inRotation) {
+                    startPos_ = pos_3d;
+                    inRotation = true;
+                }
+            }
             break;
         case ui_mode::TRANSLATION:
             break;
@@ -171,4 +181,14 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
         //ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.isolatedAreaImage()));
     }
 
+}
+
+void MainWindow::mouseMoveEvent(QMouseEvent *event) {
+    if (inRotation) {
+        QPoint globalPos = event->pos();
+        QPoint pos_3d = ui->drawingArea_3D->mapFromParent(globalPos);
+        //QPoint center = QPoint(ui->drawingArea_3D->width() / 2, ui->drawingArea_3D->height() / 2);
+        QPoint relativePos = pos_3d - startPos_;
+        qreal startAngle = atan2(relativePos.y(), relativePos.x());
+    }
 }

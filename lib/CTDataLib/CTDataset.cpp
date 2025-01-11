@@ -221,7 +221,7 @@ ReturnCode CTDataset::calculateDepthMap_old() {
     return ReturnCode::OK;
 }
 //Changed claculateDepthMap with input variables for reusability
-ReturnCode CTDataset::calculateDepthMap(short* inputData, CTImageDims dims, int threshold, short* depthBuffer) {
+ReturnCode CTDataset::calculateDepthMap(short* inputData, const CTImageDims &dims, int threshold, short* depthBuffer) {
     // Annahme: Blickrichtung: z=0->z=depth_
     if(dims.depth<2) {
         return ReturnCode::NON_THREE_DIM_IMAGE; // Depth Map is non existant for 2D Images
@@ -300,7 +300,7 @@ ReturnCode CTDataset::renderDepthBuffer_old() {
     return ReturnCode::OK;
 }
 
-ReturnCode CTDataset::renderDepthBuffer(short* inputDepthMap, CTImageDims dims, int s, short* shadedBuffer) {
+ReturnCode CTDataset::renderDepthBuffer(short* inputDepthMap, const CTImageDims &dims, int s, short* shadedBuffer) {
     //Annahme: Aus z-Richtung:
     // I =255*sx*sy/sqrt((sx*Tx)^2+(sy*Ty)^2+(sx*sy)^2)
     //int s=2; //Schrittweite homogen
@@ -397,7 +397,6 @@ QImage CTDataset::shadedBufferToQImage() const {
     return image;
 }
 
-
 /**
  * @details
  * Function to Apply Windowing for creating the QImage
@@ -476,14 +475,17 @@ ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed) {
     return ReturnCode::OK;
 }
 
-ReturnCode CTDataset::rotate(const Eigen::Matrix3f &rotationMatrix) {
+ReturnCode CTDataset::rotate(const double angle, const Eigen::Vector3d &axis) {
     // rotated Point = R*(p-center)+center
     // Draft for Rotation
     // Todo: Test and Optimize
-    Eigen::Vector3f center(width_/2,height_/2,depth_/2); // Hint: Rotation nicht perfekt
+    Eigen::Matrix3d rotationMatrix;
+    rotationMatrix.setIdentity();
+    rotationMatrix = Eigen::AngleAxisd(angle/180.*M_PI, axis)*rotationMatrix;
+    const Eigen::Vector3d center(static_cast<double>(width_)/2.0,static_cast<double>(height_)/2.0,static_cast<double>(depth_)/2.0);
     std::vector<Eigen::Vector3i> rotatedSparseIsolatedRegion;
     for (Eigen::Vector3i& point : sparseIsolatedRegion_) {
-        rotatedSparseIsolatedRegion.push_back((rotationMatrix*(point.cast<float>()-center)+center).unaryExpr([](float x) { return std::round(x); }));
+        rotatedSparseIsolatedRegion.emplace_back((rotationMatrix*(point.cast<double>()-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>());
     }
     return ReturnCode::OK;
 }
@@ -502,6 +504,24 @@ ReturnCode CTDataset::sortSparseIsolatedRegion() {
     });
     return ReturnCode::OK;
 }
+
+ReturnCode CTDataset::calculateSparseDepthMap(const std::vector<Eigen::Vector3i> &sparseInputData, const CTImageDims &dims, short *depthBuffer) {
+    // Annahme: Blickrichtung: z=0->z=depth_
+    if(dims.depth<2) {
+        return ReturnCode::NON_THREE_DIM_IMAGE; // Depth Map is non-existent for 2D Images
+    }
+    std::fill_n(depthBuffer, dims.height*dims.width*dims.depth, dims.depth-1);
+    #pragma omp parallel for default(none) shared(sparseInputData, dims, depthBuffer)
+    for (int i = 0; i < sparseInputData.size(); i++) {
+        // For OMP Range Based loops are not supported: for (const Eigen::Vector3i &point : sparseInputData) {
+        Eigen::Vector3i point = sparseInputData[i]; // Declaration within the loop for Thread Safety
+        if (point(0)>=0 && point(0)<dims.width && point(1)>=0 && point(1)<dims.height && point(2)>=0 && point(2)<dims.depth && point(2) < depthBuffer[point(1)*dims.width + point(0)]) {
+            depthBuffer[point(1)*dims.width + point(0)] = point(2);
+        }
+    }
+    return ReturnCode::OK;
+}
+
 
 /**
  * @details Overloaded operator = to copy values from one CTDataset to another CTDataset.

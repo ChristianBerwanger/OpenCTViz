@@ -43,6 +43,8 @@ private:
     int timerWindowing = 0;
     int timerLayering = 0;
     ui_mode currentMode = ui_mode::NONE;
+    QPoint startPos_;
+    bool inRotation = false;
 
 private slots:
     void loadImage();
@@ -50,5 +52,7 @@ private slots:
     int render3D();
 
     void mousePressEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
 };
 #endif // MAINWINDOW_H

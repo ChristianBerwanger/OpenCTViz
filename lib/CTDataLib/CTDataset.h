@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <cmath>
 #include "Eigen/Core"
+#include "Eigen/Geometry"
 
 enum class ReturnCode {
   OK,
@@ -130,6 +131,8 @@ public:
      */
     [[nodiscard]] CTImageDims getImageDims() const {return {height_, width_, depth_};}
 
+    [[nodiscard]] std::vector<Eigen::Vector3i> &getSparseIsolatedRegion() {return sparseIsolatedRegion_;}
+
 
     /**
      * @brief Function to add a Landmark to the Image
@@ -170,14 +173,14 @@ public:
     [[deprecated]] ReturnCode calculateDepthMap_old();
 
 
-    static ReturnCode calculateDepthMap(short* inputData, CTImageDims dims, int threshold, short* depthBuffer);
+    static ReturnCode calculateDepthMap(short* inputData, const CTImageDims &dims, int threshold, short* depthBuffer);
 
 
     /**
      * @brief Function to render illuminated Image from the Depth Map
      * The Depth Map must be calculated before calling this function
      */
-    static ReturnCode renderDepthBuffer(short* inputDepthMap, CTImageDims dims, int s, short* shadedBuffer);
+    static ReturnCode renderDepthBuffer(short* inputDepthMap, const CTImageDims &dims, int s, short* shadedBuffer);
 
     [[deprecated]] ReturnCode renderDepthBuffer_old();
 
@@ -193,7 +196,7 @@ public:
      */
     [[nodiscard]] QImage shadedBufferToQImage() const;
 
-
+    static ReturnCode calculateSparseDepthMap(const std::vector<Eigen::Vector3i> &sparseInputData, const CTImageDims &dims, short* depthBuffer);
     /**
      * Deprecated Function to create a QImage from the 3D CT Data. Not optimized and slow. Do not use!
      */
@@ -209,7 +212,7 @@ public:
      */
     ReturnCode regionGrowing(const Eigen::Vector3i &seed);
 
-    ReturnCode rotate(const Eigen::Matrix3<float> &rotationMatrix);
+    ReturnCode rotate(double angle, const Eigen::Vector3d &axis);
 
     ReturnCode sortSparseIsolatedRegion();
 
