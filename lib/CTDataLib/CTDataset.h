@@ -219,6 +219,8 @@ public:
 
     ReturnCode rotate(const double angleX, const double angleY);
 
+    ReturnCode rotate_and_calcSparseDepthMap(const std::vector<Eigen::Vector3i> &sparseInputData, const CTImageDims &dims, const double angleX, const double angleY, short* depthBuffer);
+
     ReturnCode sortSparseIsolatedRegion();
 
     /**
@@ -251,8 +253,8 @@ private:
     short *depthMap_;
     short *shadedBuffer_;
     short *isolatedRegion_;
-    std::vector<Eigen::Vector3i> sparseIsolatedRegion_; // x, y, z, value - Use only for very sparse Data
     std::vector<Eigen::Vector3i> rotatedSparseIsolatedRegion_;
+    std::vector<Eigen::Vector3i> sparseIsolatedRegion_; // x, y, z, value - Use only for very sparse Data
 
 
 };

@@ -130,8 +130,9 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
         case ui_mode::NONE: {
             QElapsedTimer timer;
             timer.start();
-            currentImage.rotate(0, -10);
-            CTDataset::calculateSparseDepthMap(currentImage.getRotatedSparseIsolatedRegion(), currentImage.getImageDims(), currentImage.getDepthMap());
+            //currentImage.rotate(0, -10);
+            //CTDataset::calculateSparseDepthMap(currentImage.getRotatedSparseIsolatedRegion(), currentImage.getImageDims(), currentImage.getDepthMap());
+            currentImage.rotate_and_calcSparseDepthMap(currentImage.getSparseIsolatedRegion(), currentImage.getImageDims(), 0, -10, currentImage.getDepthMap());
             CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
             int elpst = timer.nsecsElapsed();
             qDebug() << "Frequency: " << 1000000000.0/static_cast<double>(elpst) << "1/s";

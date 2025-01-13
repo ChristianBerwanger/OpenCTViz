@@ -534,14 +534,36 @@ ReturnCode CTDataset::regionGrowing_Hollow(const Eigen::Vector3i &seed) {
 
 ReturnCode CTDataset::rotate(const double angleX, const double angleY) {
     // Todo: Test and Optimize
-    Eigen::Matrix3d rotMat;
-    rotMat.setIdentity();
-    rotMat = Eigen::AngleAxisd(angleX/180.*M_PI, Eigen::Vector3d::UnitX())*rotMat;
-    rotMat = Eigen::AngleAxisd(angleY/180.*M_PI, Eigen::Vector3d::UnitY())*rotMat;
+    //Eigen::Matrix3d rotMat;
+    //rotMat.setIdentity();
+    rotationMatrix_ = Eigen::AngleAxisd(angleX/180.*M_PI, Eigen::Vector3d::UnitX())*rotationMatrix_;
+    rotationMatrix_ = Eigen::AngleAxisd(angleY/180.*M_PI, Eigen::Vector3d::UnitY())*rotationMatrix_;
+    rotatedSparseIsolatedRegion_.clear();
     const Eigen::Vector3d center(static_cast<double>(width_)/2.0,static_cast<double>(height_)/2.0,static_cast<double>(depth_)/2.0);
+    int sparseRegionSize = sparseIsolatedRegion_.size();
+   // #pragma omp parallel for
+    for (int i=0; i<sparseRegionSize;i++){
+        Eigen::Vector3i& point = sparseIsolatedRegion_[i];
+        rotatedSparseIsolatedRegion_.emplace_back((rotationMatrix_*(point.cast<double>()-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>());
+    }
+    return ReturnCode::OK;
+}
 
-    for (Eigen::Vector3i& point : sparseIsolatedRegion_) {
-        rotatedSparseIsolatedRegion_.emplace_back((rotMat*(point.cast<double>()-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>());
+
+ReturnCode CTDataset::rotate_and_calcSparseDepthMap(const std::vector<Eigen::Vector3i> &sparseInputData, const CTImageDims &dims, const double angleX, const double angleY, short *depthBuffer) {
+    //Combining Rotation and Depth Map Calculation leads to around 90fps (from 7 on single core or 13 in parallel)
+    rotationMatrix_ = Eigen::AngleAxisd(angleX/180.*M_PI, Eigen::Vector3d::UnitX())*rotationMatrix_;
+    rotationMatrix_ = Eigen::AngleAxisd(angleY/180.*M_PI, Eigen::Vector3d::UnitY())*rotationMatrix_;
+    const Eigen::Vector3d center(static_cast<double>(width_)/2.0,static_cast<double>(height_)/2.0,static_cast<double>(depth_)/2.0);
+    int sparseRegionSize = sparseInputData.size();
+    std::fill(depthBuffer, depthBuffer+dims.height*dims.width, dims.depth-1);
+    #pragma omp parallel for
+    for (int i=0; i<sparseRegionSize;i++){
+        Eigen::Vector3i point = sparseInputData[i];
+        point = (rotationMatrix_*(point.cast<double>()-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+        if (point(0)>=0 && point(0)<dims.width && point(1)>=0 && point(1)<dims.height && point(2)>=0 && point(2)<dims.depth && point(2) < depthBuffer[point(1)*dims.width + point(0)]) {
+            depthBuffer[point(1)*dims.width + point(0)] = point(2);
+        }
     }
     return ReturnCode::OK;
 }
@@ -567,7 +589,7 @@ ReturnCode CTDataset::calculateSparseDepthMap(const std::vector<Eigen::Vector3i>
         return ReturnCode::NON_THREE_DIM_IMAGE; // Depth Map is non-existent for 2D Images
     }
     std::fill(depthBuffer, depthBuffer+dims.height*dims.width, dims.depth-1);
-    //#pragma omp parallel for default(none) shared(sparseInputData, dims, depthBuffer)
+    #pragma omp parallel for default(none) shared(sparseInputData, dims, depthBuffer)
     for (int i = 0; i < sparseInputData.size(); i++) {
         // For OMP Range Based loops are not supported: for (const Eigen::Vector3i &point : sparseInputData) {
         Eigen::Vector3i point = sparseInputData[i]; // Declaration within the loop for Thread Safety
@@ -605,6 +627,7 @@ CTDataset& CTDataset::operator=(const CTDataset &other) {
         circleRadius_ = other.circleRadius_;
         renderingThreshold_ = other.renderingThreshold_;
         renderingActive_ = other.renderingActive_; // int for consistency with segmentationActive_
+        rotationMatrix_ = other.rotationMatrix_;
 
         landmarks = other.landmarks;
         data_ = new short[size_];
