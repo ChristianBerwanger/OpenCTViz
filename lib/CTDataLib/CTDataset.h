@@ -146,6 +146,11 @@ public:
         return ReturnCode::OK;
     }
 
+    ReturnCode clearLandmarks() {
+        landmarks.clear();
+        return ReturnCode::OK;
+    }
+
     /**
      * @brief Returns the number of Landmarks in the List. Handy to get the Index of the next Landmark
      * @return Returns the number of Landmarks in the Image

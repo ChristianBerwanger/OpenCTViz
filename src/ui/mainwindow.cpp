@@ -5,6 +5,7 @@
 #include "mainwindow.h"
 
 #include <qguiapplication.h>
+#include <qtimer.h>
 
 #include "ui_mainwindow.h"
 
@@ -12,11 +13,10 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
       , ui(new Ui::MainWindow) {
     ui->setupUi(this);
-    ui->windowingCenterValue->setValidator(new QIntValidator(-1024, 3095, this));
-    ui->windowingWidthValue->setValidator(new QIntValidator(1, 2059, this));
-    ui->layerValue->setValidator(new QIntValidator(1, 1, this));
+    customUISetup(); // Add UI Setup, which is not possible/Too much effort in the Designer
     // Connect Signals and Slots
     // Simple Updates are done in signal/slot connections
+    // More complex features are implemented in a function
     connect(ui->loadImageButton, &QPushButton::clicked, this, &MainWindow::loadImage);
     connect(ui->windowCenterSlider, &QSlider::valueChanged, this, &MainWindow::updateWindowing);
     connect(ui->windowWidthSlider, &QSlider::valueChanged, this, &MainWindow::updateWindowing);
@@ -73,11 +73,17 @@ MainWindow::MainWindow(QWidget *parent)
         ui->regionGrowingThresholdSlider->setValue(value);
         currentImage.setRegionGrowingThreshold(value);
     });
+    connect(ui->setLandmarks_button, &QPushButton::clicked, this, [this] () {currentMode = ui_mode::LANDMARK;});
+    connect(ui->deleteLandmarks_button, &QPushButton::clicked, this, &MainWindow::clearLandmarks);
+
+    elapsedTimer_.start();
+    lastUpdateTime_ = elapsedTimer_.elapsed();
 }
 
 MainWindow::~MainWindow() {
     delete ui;
 }
+
 void MainWindow::loadImage() {
     // As soon as something is drawn the program crashes when opening the FileDialog. This took way too long
     ui->drawingArea->clear();
@@ -109,13 +115,27 @@ void MainWindow::updateWindowing() {
 }
 
 int MainWindow::render3D() {
+    qint64 currentTime = elapsedTimer_.elapsed();
     if(currentImage.isRenderingActive() == 0) {
         return 1; // Rendering is not active
+    } else if (currentTime - lastUpdateTime_ > 100) {
+        QElapsedTimer timer;
+        timer.start();
+        lastUpdateTime_ = currentTime;
+        CTDataset::calculateDepthMap(currentImage.getData(), currentImage.getImageDims(), currentImage.getRenderingThreshold(), currentImage.getDepthMap());
+        CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
+        ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+        qDebug() << "Frequency: " << 1000000000.0/static_cast<double>(timer.nsecsElapsed()) << "1/s";
     }
-    CTDataset::calculateDepthMap(currentImage.getData(), currentImage.getImageDims(), currentImage.getRenderingThreshold(), currentImage.getDepthMap());
-    CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
-    ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
     return 0;
+}
+
+void MainWindow::clearLandmarks() {
+    currentImage.clearLandmarks();
+    ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
+    if(currentImage.isRenderingActive()) {
+        ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+    }
 }
 
 void MainWindow::mousePressEvent(QMouseEvent *event) {
@@ -126,57 +146,57 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
     // Compensate for scaled Image
     double scalingFactor = static_cast<double>(currentImage.getImageDims().width)/static_cast<double>(qMin(ui->drawingArea_3D->width(), ui->drawingArea_3D->height()));
     // Check in which mode the UI is
-    switch (currentMode) {
-        case ui_mode::NONE: {
-            QElapsedTimer timer;
-            timer.start();
-            //currentImage.rotate(0, -10);
-            //CTDataset::calculateSparseDepthMap(currentImage.getRotatedSparseIsolatedRegion(), currentImage.getImageDims(), currentImage.getDepthMap());
-            currentImage.rotate_and_calcSparseDepthMap(currentImage.getSparseIsolatedRegion(), currentImage.getImageDims(), 0, -10, currentImage.getDepthMap());
-            CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
-            int elpst = timer.nsecsElapsed();
-            qDebug() << "Frequency: " << 1000000000.0/static_cast<double>(elpst) << "1/s";
+    if (event->buttons() == Qt::RightButton) {
+        // Rotation
+        if (ui->drawingArea_3D->rect().contains(pos_3d)) {
+            if (!inRotation) {
+                startPos_ = pos_3d;
+                inRotation = true;
+            }
+        }
+    } else if (event->buttons() == Qt::LeftButton) {
+        switch (currentMode) {
+            case ui_mode::NONE: {
+                QElapsedTimer timer;
+                timer.start();
+                //currentImage.rotate(0, -10);
+                //CTDataset::calculateSparseDepthMap(currentImage.getRotatedSparseIsolatedRegion(), currentImage.getImageDims(), currentImage.getDepthMap());
+                currentImage.rotate_and_calcSparseDepthMap(currentImage.getSparseIsolatedRegion(), currentImage.getImageDims(), 0, -10, currentImage.getDepthMap());
+                CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
+                int elpst = timer.nsecsElapsed();
+                qDebug() << "Frequency: " << 1000000000.0/static_cast<double>(elpst) << "1/s";
+                break;
+            }
+            case ui_mode::REGION_GROWING:
+                if (ui->drawingArea_3D->rect().contains(pos_3d)) {
+                    int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
+                    Eigen::Vector3i seed(static_cast<int>(round(pos_3d.x()*scalingFactor)), static_cast<int>(round(pos_3d.y()*scalingFactor)), z);
+                    //Eigen::Vector3i seed(262,280,18);
+                    currentImage.regionGrowing_Hollow(seed);
+                    CTDataset::calculateDepthMap(currentImage.getIsolatedRegion(), currentImage.getImageDims(), 0, currentImage.getDepthMap());
+                    CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
+                    currentMode = ui_mode::NONE;
+                } else if (ui->drawingArea->rect().contains(pos_2d)) {
+                    Eigen::Vector3i seed(static_cast<int>(round(pos_2d.x()*scalingFactor)), static_cast<int>(round(pos_2d.y()*scalingFactor)), currentImage.getLayer());
+                    //Eigen::Vector3i seed(262,280,18);
+                    currentImage.regionGrowing_Hollow(seed);
+                    CTDataset::calculateDepthMap(currentImage.getIsolatedRegion(), currentImage.getImageDims(), 0, currentImage.getDepthMap());
+                    CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
+                    currentMode = ui_mode::NONE;
+                }
+            break;
+            case ui_mode::LANDMARK:
+                // Add Landmark if position on 2D or 3D Image could be recognized
+                    if (ui->drawingArea_3D->rect().contains(pos_3d)) {
+                        int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
+                        QVector4D landmark(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor), z, currentImage.getLandmarkCount());
+                        currentImage.addLandmark(landmark);
+                    } else if (ui->drawingArea->rect().contains(pos_2d)) {
+                        QVector4D landmark(pos_2d.x()*scalingFactor, pos_2d.y()*scalingFactor, currentImage.getLayer(), currentImage.getLandmarkCount());
+                        currentImage.addLandmark(landmark);
+                    }
             break;
         }
-        case ui_mode::ROTATION:
-            if (ui->drawingArea_3D->rect().contains(pos_3d)) {
-                if (!inRotation) {
-                    startPos_ = pos_3d;
-                    inRotation = true;
-                }
-            }
-            break;
-        case ui_mode::TRANSLATION:
-            break;
-        case ui_mode::REGION_GROWING:
-            if (ui->drawingArea_3D->rect().contains(pos_3d)) {
-                int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
-                Eigen::Vector3i seed(static_cast<int>(round(pos_3d.x()*scalingFactor)), static_cast<int>(round(pos_3d.y()*scalingFactor)), z);
-                //Eigen::Vector3i seed(262,280,18);
-                currentImage.regionGrowing_Hollow(seed);
-                CTDataset::calculateDepthMap(currentImage.getIsolatedRegion(), currentImage.getImageDims(), 0, currentImage.getDepthMap());
-                CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
-                currentMode = ui_mode::NONE;
-            } else if (ui->drawingArea->rect().contains(pos_2d)) {
-                Eigen::Vector3i seed(static_cast<int>(round(pos_2d.x()*scalingFactor)), static_cast<int>(round(pos_2d.y()*scalingFactor)), currentImage.getLayer());
-                //Eigen::Vector3i seed(262,280,18);
-                currentImage.regionGrowing_Hollow(seed);
-                CTDataset::calculateDepthMap(currentImage.getIsolatedRegion(), currentImage.getImageDims(), 0, currentImage.getDepthMap());
-                CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
-                currentMode = ui_mode::NONE;
-            }
-            break;
-        case ui_mode::LANDMARK:
-            // Add Landmark if position on 2D or 3D Image could be recognized
-            if (ui->drawingArea_3D->rect().contains(pos_3d)) {
-                int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
-                QVector4D landmark(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor), z, currentImage.getLandmarkCount());
-                currentImage.addLandmark(landmark);
-            } else if (ui->drawingArea->rect().contains(pos_2d)) {
-                QVector4D landmark(pos_2d.x()*scalingFactor, pos_2d.y()*scalingFactor, currentImage.getLayer(), currentImage.getLandmarkCount());
-                currentImage.addLandmark(landmark);
-            }
-            break;
     }
     // Updates views after operation
     ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
@@ -190,11 +210,25 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
 
 void MainWindow::mouseMoveEvent(QMouseEvent *event) {
     if (inRotation) {
-        QPoint globalPos = event->pos();
-        QPoint pos_3d = ui->drawingArea_3D->mapFromParent(globalPos);
-        //QPoint center = QPoint(ui->drawingArea_3D->width() / 2, ui->drawingArea_3D->height() / 2);
-        QPoint relativePos = pos_3d - startPos_;
-        qreal startAngle = atan2(relativePos.y(), relativePos.x());
+        qint64 currentTime = elapsedTimer_.elapsed();
+        if (currentTime - lastUpdateTime_ > updateTime_) {
+            lastUpdateTime_ = currentTime;
+            QPoint globalPos = event->pos();
+            QPoint pos_3d = ui->drawingArea_3D->mapFromParent(globalPos);
+            //QPoint center = QPoint(ui->drawingArea_3D->width() / 2, ui->drawingArea_3D->height() / 2);
+            QPoint relativePos = pos_3d - startPos_;
+            double rotX = static_cast<double>(relativePos.y()) / rotationSensitivity_;
+            double rotY = -static_cast<double>(relativePos.x()) / rotationSensitivity_;
+            currentImage.rotate_and_calcSparseDepthMap(currentImage.getSparseIsolatedRegion(), currentImage.getImageDims(), rotX, rotY, currentImage.getDepthMap());
+            CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
+            //qreal startAngle = atan2(relativePos.y(), relativePos.x());
+            // Updates views after operation
+            ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
+            startPos_ = pos_3d;
+            if(currentImage.isRenderingActive()) {
+                ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+            }
+        }
     }
 }
 
@@ -202,4 +236,26 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event) {
     if (inRotation) {
         inRotation = false;
     }
+}
+
+
+void MainWindow::customUISetup() {
+    // Set Color of Landmark Labels
+    ui->redLandmark_Label->setColor({255,0,0});
+    ui->greenLandmark_Label->setColor({0,255,0});
+    ui->blueLandmark_Label->setColor({0,0,255});
+    // Set options for Landmark ComboBoxes
+    ui->redLandmark_Combobox->addItem("Posterior Medial Condyle");
+    ui->redLandmark_Combobox->addItem("Posterior Lateral Condyle");
+    ui->redLandmark_Combobox->addItem("Trochanter Minor");
+    ui->greenLandmark_Combobox->addItem("Posterior Medial Condyle");
+    ui->greenLandmark_Combobox->addItem("Posterior Lateral Condyle");
+    ui->greenLandmark_Combobox->addItem("Trochanter Minor");
+    ui->blueLandmark_Combobox->addItem("Posterior Medial Condyle");
+    ui->blueLandmark_Combobox->addItem("Posterior Lateral Condyle");
+    ui->blueLandmark_Combobox->addItem("Trochanter Minor");
+    //Set Validators for LineEdits
+    ui->windowingCenterValue->setValidator(new QIntValidator(-1024, 3095, this));
+    ui->windowingWidthValue->setValidator(new QIntValidator(1, 2059, this));
+    ui->layerValue->setValidator(new QIntValidator(1, 1, this));
 }

@@ -12,6 +12,7 @@
 #include <QtCore/QVariant>
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QCheckBox>
+#include <QtWidgets/QComboBox>
 #include <QtWidgets/QFrame>
 #include <QtWidgets/QGroupBox>
 #include <QtWidgets/QHBoxLayout>
@@ -27,6 +28,7 @@
 #include <QtWidgets/QVBoxLayout>
 #include <QtWidgets/QWidget>
 #include "ctimageviewer.h"
+#include "landmarklabel.h"
 
 QT_BEGIN_NAMESPACE
 
@@ -91,6 +93,21 @@ public:
     QWidget *tab_2;
     QVBoxLayout *verticalLayout_2;
     QGroupBox *coordsGroupBox;
+    QVBoxLayout *verticalLayout_9;
+    QLabel *label_4;
+    QHBoxLayout *horizontalLayout_4;
+    QPushButton *setLandmarks_button;
+    QPushButton *deleteLandmarks_button;
+    QHBoxLayout *horizontalLayout_9;
+    LandmarkLabel *redLandmark_Label;
+    QComboBox *redLandmark_Combobox;
+    QHBoxLayout *horizontalLayout_11;
+    LandmarkLabel *greenLandmark_Label;
+    QComboBox *greenLandmark_Combobox;
+    QHBoxLayout *horizontalLayout_13;
+    LandmarkLabel *blueLandmark_Label;
+    QComboBox *blueLandmark_Combobox;
+    QPushButton *pushButton_3;
     QGroupBox *SchnittebenenGroupBox;
     QGroupBox *AufklappwinkelGroupbox;
     QPushButton *planung_speichern_Button;
@@ -437,6 +454,87 @@ public:
         verticalLayout_2->setObjectName("verticalLayout_2");
         coordsGroupBox = new QGroupBox(tab_2);
         coordsGroupBox->setObjectName("coordsGroupBox");
+        verticalLayout_9 = new QVBoxLayout(coordsGroupBox);
+        verticalLayout_9->setObjectName("verticalLayout_9");
+        label_4 = new QLabel(coordsGroupBox);
+        label_4->setObjectName("label_4");
+
+        verticalLayout_9->addWidget(label_4);
+
+        horizontalLayout_4 = new QHBoxLayout();
+        horizontalLayout_4->setObjectName("horizontalLayout_4");
+        setLandmarks_button = new QPushButton(coordsGroupBox);
+        setLandmarks_button->setObjectName("setLandmarks_button");
+
+        horizontalLayout_4->addWidget(setLandmarks_button);
+
+        deleteLandmarks_button = new QPushButton(coordsGroupBox);
+        deleteLandmarks_button->setObjectName("deleteLandmarks_button");
+
+        horizontalLayout_4->addWidget(deleteLandmarks_button);
+
+
+        verticalLayout_9->addLayout(horizontalLayout_4);
+
+        horizontalLayout_9 = new QHBoxLayout();
+        horizontalLayout_9->setObjectName("horizontalLayout_9");
+        redLandmark_Label = new LandmarkLabel(coordsGroupBox);
+        redLandmark_Label->setObjectName("redLandmark_Label");
+
+        horizontalLayout_9->addWidget(redLandmark_Label);
+
+        redLandmark_Combobox = new QComboBox(coordsGroupBox);
+        redLandmark_Combobox->setObjectName("redLandmark_Combobox");
+        redLandmark_Combobox->setMaxVisibleItems(3);
+
+        horizontalLayout_9->addWidget(redLandmark_Combobox);
+
+        horizontalLayout_9->setStretch(0, 1);
+        horizontalLayout_9->setStretch(1, 5);
+
+        verticalLayout_9->addLayout(horizontalLayout_9);
+
+        horizontalLayout_11 = new QHBoxLayout();
+        horizontalLayout_11->setObjectName("horizontalLayout_11");
+        greenLandmark_Label = new LandmarkLabel(coordsGroupBox);
+        greenLandmark_Label->setObjectName("greenLandmark_Label");
+
+        horizontalLayout_11->addWidget(greenLandmark_Label);
+
+        greenLandmark_Combobox = new QComboBox(coordsGroupBox);
+        greenLandmark_Combobox->setObjectName("greenLandmark_Combobox");
+        greenLandmark_Combobox->setMaxVisibleItems(3);
+
+        horizontalLayout_11->addWidget(greenLandmark_Combobox);
+
+        horizontalLayout_11->setStretch(0, 1);
+        horizontalLayout_11->setStretch(1, 5);
+
+        verticalLayout_9->addLayout(horizontalLayout_11);
+
+        horizontalLayout_13 = new QHBoxLayout();
+        horizontalLayout_13->setObjectName("horizontalLayout_13");
+        blueLandmark_Label = new LandmarkLabel(coordsGroupBox);
+        blueLandmark_Label->setObjectName("blueLandmark_Label");
+
+        horizontalLayout_13->addWidget(blueLandmark_Label);
+
+        blueLandmark_Combobox = new QComboBox(coordsGroupBox);
+        blueLandmark_Combobox->setObjectName("blueLandmark_Combobox");
+        blueLandmark_Combobox->setMaxVisibleItems(3);
+
+        horizontalLayout_13->addWidget(blueLandmark_Combobox);
+
+        horizontalLayout_13->setStretch(0, 1);
+        horizontalLayout_13->setStretch(1, 5);
+
+        verticalLayout_9->addLayout(horizontalLayout_13);
+
+        pushButton_3 = new QPushButton(coordsGroupBox);
+        pushButton_3->setObjectName("pushButton_3");
+
+        verticalLayout_9->addWidget(pushButton_3);
+
 
         verticalLayout_2->addWidget(coordsGroupBox);
 
@@ -475,7 +573,7 @@ public:
 
         retranslateUi(MainWindow);
 
-        tabWidget->setCurrentIndex(0);
+        tabWidget->setCurrentIndex(1);
 
 
         QMetaObject::connectSlotsByName(MainWindow);
@@ -508,6 +606,13 @@ public:
         regionGrowing_Button->setText(QCoreApplication::translate("MainWindow", "Freistellen", nullptr));
         tabWidget->setTabText(tabWidget->indexOf(tab), QCoreApplication::translate("MainWindow", "Visualisierung", nullptr));
         coordsGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Koordinatensystem", nullptr));
+        label_4->setText(QCoreApplication::translate("MainWindow", "Landmarken", nullptr));
+        setLandmarks_button->setText(QCoreApplication::translate("MainWindow", "Hinzuf\303\274gen", nullptr));
+        deleteLandmarks_button->setText(QCoreApplication::translate("MainWindow", "L\303\266schen", nullptr));
+        redLandmark_Label->setText(QString());
+        greenLandmark_Label->setText(QString());
+        blueLandmark_Label->setText(QString());
+        pushButton_3->setText(QCoreApplication::translate("MainWindow", "Koordinatensystem anpassen", nullptr));
         SchnittebenenGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Schnittebenenplanung", nullptr));
         AufklappwinkelGroupbox->setTitle(QCoreApplication::translate("MainWindow", "Aufklappwinkel", nullptr));
         planung_speichern_Button->setText(QCoreApplication::translate("MainWindow", "Planung speichern", nullptr));

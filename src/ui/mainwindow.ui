@@ -243,7 +243,7 @@
        <enum>QTabWidget::TabShape::Rounded</enum>
       </property>
       <property name="currentIndex">
-       <number>0</number>
+       <number>1</number>
       </property>
       <property name="elideMode">
        <enum>Qt::TextElideMode::ElideNone</enum>
@@ -547,6 +547,94 @@
           <property name="title">
            <string>Koordinatensystem</string>
           </property>
+          <layout class="QVBoxLayout" name="verticalLayout_9">
+           <item>
+            <widget class="QLabel" name="label_4">
+             <property name="text">
+              <string>Landmarken</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_4">
+             <item>
+              <widget class="QPushButton" name="setLandmarks_button">
+               <property name="text">
+                <string>Hinzufügen</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="deleteLandmarks_button">
+               <property name="text">
+                <string>Löschen</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_9" stretch="1,5">
+             <item>
+              <widget class="LandmarkLabel" name="redLandmark_Label">
+               <property name="text">
+                <string/>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="redLandmark_Combobox">
+               <property name="maxVisibleItems">
+                <number>3</number>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_11" stretch="1,5">
+             <item>
+              <widget class="LandmarkLabel" name="greenLandmark_Label">
+               <property name="text">
+                <string/>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="greenLandmark_Combobox">
+               <property name="maxVisibleItems">
+                <number>3</number>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_13" stretch="1,5">
+             <item>
+              <widget class="LandmarkLabel" name="blueLandmark_Label">
+               <property name="text">
+                <string/>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="blueLandmark_Combobox">
+               <property name="maxVisibleItems">
+                <number>3</number>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QPushButton" name="pushButton_3">
+             <property name="text">
+              <string>Koordinatensystem anpassen</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
          </widget>
         </item>
         <item>
@@ -606,6 +694,11 @@
    <class>CTImageViewer</class>
    <extends>QLabel</extends>
    <header>ctimageviewer.h</header>
+  </customwidget>
+  <customwidget>
+   <class>LandmarkLabel</class>
+   <extends>QLabel</extends>
+   <header>landmarklabel.h</header>
   </customwidget>
  </customwidgets>
  <resources/>
