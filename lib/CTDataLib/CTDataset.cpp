@@ -38,6 +38,7 @@ ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, co
     isolatedRegion_ = new short[size_];
 
     rotationMatrix_.setIdentity();
+    local_coordinate_system_.setIdentity();
    /* data_ = std::make_unique<short[]>(size_);
     depthMap_ = std::make_unique<short[]>(height_*width_);
     shadedBuffer_ = std::make_unique<short[]>(height_*width_);*/
@@ -79,8 +80,6 @@ QImage CTDataset::toQImage() const {
     // Set the Color for the Segmentation Mask
 
     constexpr uchar mask[] = {255, 0, 255, 255}; // Magenta with full alpha (No Transparency)
-    // Do expensive List check outside of loop
-    bool isLandmarksEmpty = landmarks.isEmpty();
 
     //#pragma omp parallel for Was used before std::thread was part of the task
 
@@ -124,17 +123,19 @@ QImage CTDataset::toQImage() const {
     // Check is very expensive
     // Create small loops to minimize the amount of checks
     // Code is ~10x slower if checks are inside the main loop
+    // Outsource the Landmark Drawing to a separate function to be reusable (e.g. 3D image)
     // Do not parallelize the landmark drawing. For loops are very efficient. Thread Creation is probably slower
-    if(!isLandmarksEmpty) {
+    if(!landmarks_.isEmpty()) {
         // Define vars before Loop
         int index = 0;
-        uchar* bits = image.bits();
-        for (QVector4D landmark : landmarks) {
-            int x = static_cast<int>(landmark.x());
-            int y = static_cast<int>(landmark.y());
-            int w = static_cast<int>(landmark.w());
+        uchar* bits;
+        for (std::tuple landmark : landmarks_) {
+            Eigen::Vector3i coords = std::get<0>(landmark);
+            int color = std::get<1>(landmark);
+            int x = coords.x();
+            int y = coords.y();
+            int z = coords.z();
             // Go to x and y value of the Landmark and draw a circle around it
-            // Color defined by the w value of the Landmark
             // If the landmark is visible: Draw it with the base color, else draw it with the hidden color
             if (x >= 0 && x < this->width_ && y >= 0 && y < this->height_) {
                 for (int i = -circleRadius_; i <= circleRadius_; i++) {
@@ -142,15 +143,15 @@ QImage CTDataset::toQImage() const {
                         if (i * i + j * j <= circleRadius_ * circleRadius_) {
                             index = (y + i) * this->height_ + x + j;
                             bits = image.bits() + 4 * index;
-                            if(landmark.z() == currentLayer_) {
-                                *bits++ = baseColors[w].blue(); // Blue
-                                *bits++ = baseColors[w].green(); // Green
-                                *bits++ = baseColors[w].red(); // Red
+                            if(z == currentLayer_) {
+                                *bits++ = baseColors[color].blue(); // Blue
+                                *bits++ = baseColors[color].green(); // Green
+                                *bits++ = baseColors[color].red(); // Red
                                 *bits++ = 255; // Alpha (transparency)
                             } else {
-                                *bits++ = hiddenColors[w].blue(); // Blue
-                                *bits++ = hiddenColors[w].green(); // Green
-                                *bits++ = hiddenColors[w].red(); // Red
+                                *bits++ = hiddenColors[color].blue(); // Blue
+                                *bits++ = hiddenColors[color].green(); // Green
+                                *bits++ = hiddenColors[color].red(); // Red
                                 *bits++ = 255; // Alpha (transparency)
                             }
                         }
@@ -161,6 +162,30 @@ QImage CTDataset::toQImage() const {
     }
     return image;
 }
+
+ReturnCode CTDataset::addLandmark(const std::tuple<Eigen::Vector3i, int> &landmark) {
+    if (landmarks_.size()<3) {
+        Eigen::Vector3i coords = std::get<0>(landmark);
+        qDebug() << coords.x() << coords.y() << coords.z();
+        const Eigen::Vector3d center(static_cast<double>(width_)/2.0,static_cast<double>(height_)/2.0,static_cast<double>(depth_)/2.0);
+        coords = (rotationMatrix_.transpose()*(coords.cast<double>()-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+        qDebug() << coords.x() << coords.y() << coords.z();
+        if (coords.x() < 0 || coords.x() >= width_ || coords.y() < 0 || coords.y() >= height_ || coords.z() < 0 || coords.z() >= depth_) {
+            return ReturnCode::LANDMARK_OUT_OF_BOUNDS;
+        } else {
+            landmarks_.append(std::make_tuple(coords, std::get<1>(landmark)));
+            return ReturnCode::OK;
+        }
+    } else {
+        return ReturnCode::TOO_MANY_LANDMARKS;
+    }
+}
+
+ReturnCode CTDataset::clearLandmarks() {
+    landmarks_.clear();
+    return ReturnCode::OK;
+}
+
 
 QImage CTDataset::toQImage_unoptimized(const int center, const int width) const {
     // unoptimized, naive approach. uses Qt functions to get the value one by one
@@ -361,33 +386,40 @@ QImage CTDataset::shadedBufferToQImage() const {
     // Check is very expensive
     // Create small loops to minimize the amount of checks
     // Code is ~10x slower if checks are inside the main loop
-    // Do not parallelize the landmark drawing. For loops are very efficient. Thread Creation is probably slower    int index = 0;
-    if(!landmarks.isEmpty()) {
-        for (QVector4D landmark : landmarks) {
-            int x = static_cast<int>(landmark.x());
-            int y = static_cast<int>(landmark.y());
-            int w = static_cast<int>(landmark.w());
-            uchar* bits = image.bits();
-            int index = 0;
+    // Outsource the Landmark Drawing to a separate function to be reusable (e.g. 2D image)
+    // Do not parallelize the landmark drawing. For loops are very efficient. Thread Creation is probably slower
+    if(!landmarks_.isEmpty()) {
+        // Define vars before Loop
+        int index = 0;
+        const Eigen::Vector3d center(static_cast<double>(width_)/2.0,static_cast<double>(height_)/2.0,static_cast<double>(depth_)/2.0);
+        Eigen::Vector3i coords;
+        uchar* bits;
+        for (std::tuple landmark : landmarks_) {
+            coords = std::get<0>(landmark);
+            coords = (rotationMatrix_*(coords.cast<double>()-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+            int color = std::get<1>(landmark); //simple int vars can be defined within loop. Annahme: Compiler is smart enough to optimize
+            int x = coords.x();
+            int y = coords.y();
+            int z = coords.z();
             // Go to x and y value of the Landmark and draw a circle around it
-            // Color defined by the w value of the Landmark
             // If the landmark is visible: Draw it with the base color, else draw it with the hidden color
             if (x >= 0 && x < this->width_ && y >= 0 && y < this->height_) {
                 for (int i = -circleRadius_; i <= circleRadius_; i++) {
                     for (int j = -circleRadius_; j <= circleRadius_; j++) {
                         if (i * i + j * j <= circleRadius_ * circleRadius_) {
                             index = (y + i) * this->height_ + x + j;
-                            bits = image.bits() + 4 * index; // Set the pointer to the correct position
-                            if(landmark.z() == getDepthMapValue(x, y)) {
-                                *bits++ = baseColors[w].blue(); // Blue
-                                *bits++ = baseColors[w].green(); // Green
-                                *bits++ = baseColors[w].red(); // Red
+                            bits = image.bits() + 4 * index;
+                            if(z == getDepthMapValue(x, y)) {
+                                *bits++ = baseColors[color].blue(); // Blue
+                                *bits++ = baseColors[color].green(); // Green
+                                *bits++ = baseColors[color].red(); // Red
                                 *bits++ = 255; // Alpha (transparency)
                             } else {
-                                *bits++ = hiddenColors[w].blue(); // Blue
-                                *bits++ = hiddenColors[w].green(); // Green
-                                *bits++ = hiddenColors[w].red(); // Red
+                                *bits++ = hiddenColors[color].blue(); // Blue
+                                *bits++ = hiddenColors[color].green(); // Green
+                                *bits++ = hiddenColors[color].red(); // Red
                                 *bits++ = 255; // Alpha (transparency)
+
                             }
                         }
                     }
@@ -600,6 +632,28 @@ ReturnCode CTDataset::calculateSparseDepthMap(const std::vector<Eigen::Vector3i>
     return ReturnCode::OK;
 }
 
+ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int greenLMIndex, const int blueLMIndex) {
+    QMap<int, Eigen::Vector3i*> index_To_LM_Map;
+    QList<std::tuple<Eigen::Vector3i, int> >::iterator it = landmarks_.begin();
+    index_To_LM_Map[redLMIndex] = &std::get<0>(*it);
+    index_To_LM_Map[greenLMIndex] = &std::get<0>(*++it);
+    index_To_LM_Map[blueLMIndex] = &std::get<0>(*++it);
+    // Index: 0 is Posterior Medial Condyle
+    // Index: 1 is Posterior Lateral Condyle
+    // Index: 2 is Trochanter Minor
+    // Posterior Medial Condyle als Center Definieren / Festhalten
+    Eigen::Vector3i* center = index_To_LM_Map.value(0);
+    // lokale x-Achse: Posterior Lateral Condyle - Posterior Medial Condyle
+    // lokale z-Achse: Trochanter Minor - senkrecht auf x achse
+    //
+    Eigen::Vector3d diff = index_To_LM_Map.value(1)->cast<double>() - center->cast<double>();
+    double angle = std::atan2(diff.z(), diff.x());
+    local_coordinate_system_ = Eigen::AngleAxisd(std::atan2(diff.z(), diff.x())/180.*M_PI, Eigen::Vector3d::UnitY())*local_coordinate_system_;
+    local_coordinate_system_ = Eigen::AngleAxisd(std::atan2(diff.y(), diff.x())/180.*M_PI, Eigen::Vector3d::UnitZ())*local_coordinate_system_;
+    return ReturnCode::OK;
+}
+
+
 
 /**
  * @details Overloaded operator = to copy values from one CTDataset to another CTDataset.
@@ -628,8 +682,9 @@ CTDataset& CTDataset::operator=(const CTDataset &other) {
         renderingThreshold_ = other.renderingThreshold_;
         renderingActive_ = other.renderingActive_; // int for consistency with segmentationActive_
         rotationMatrix_ = other.rotationMatrix_;
+        local_coordinate_system_ = other.local_coordinate_system_;
 
-        landmarks = other.landmarks;
+        landmarks_ = other.landmarks_;
         data_ = new short[size_];
         depthMap_ = new short[height_*width_];
         shadedBuffer_ = new short[height_*width_];

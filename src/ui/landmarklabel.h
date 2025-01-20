@@ -28,6 +28,7 @@ public:
 protected:
     void paintEvent(QPaintEvent *event) override {
         QPainter painter(this);
+        qDebug() << "Test";
         painter.setRenderHint(QPainter::Antialiasing); // smoother edges
 
         // Fill the circle with the specified color

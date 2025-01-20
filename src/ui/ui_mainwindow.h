@@ -107,7 +107,7 @@ public:
     QHBoxLayout *horizontalLayout_13;
     LandmarkLabel *blueLandmark_Label;
     QComboBox *blueLandmark_Combobox;
-    QPushButton *pushButton_3;
+    QPushButton *calcPlaningCoords_Button;
     QGroupBox *SchnittebenenGroupBox;
     QGroupBox *AufklappwinkelGroupbox;
     QPushButton *planung_speichern_Button;
@@ -530,10 +530,10 @@ public:
 
         verticalLayout_9->addLayout(horizontalLayout_13);
 
-        pushButton_3 = new QPushButton(coordsGroupBox);
-        pushButton_3->setObjectName("pushButton_3");
+        calcPlaningCoords_Button = new QPushButton(coordsGroupBox);
+        calcPlaningCoords_Button->setObjectName("calcPlaningCoords_Button");
 
-        verticalLayout_9->addWidget(pushButton_3);
+        verticalLayout_9->addWidget(calcPlaningCoords_Button);
 
 
         verticalLayout_2->addWidget(coordsGroupBox);
@@ -573,7 +573,7 @@ public:
 
         retranslateUi(MainWindow);
 
-        tabWidget->setCurrentIndex(1);
+        tabWidget->setCurrentIndex(0);
 
 
         QMetaObject::connectSlotsByName(MainWindow);
@@ -612,7 +612,7 @@ public:
         redLandmark_Label->setText(QString());
         greenLandmark_Label->setText(QString());
         blueLandmark_Label->setText(QString());
-        pushButton_3->setText(QCoreApplication::translate("MainWindow", "Koordinatensystem anpassen", nullptr));
+        calcPlaningCoords_Button->setText(QCoreApplication::translate("MainWindow", "Koordinatensystem anpassen", nullptr));
         SchnittebenenGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Schnittebenenplanung", nullptr));
         AufklappwinkelGroupbox->setTitle(QCoreApplication::translate("MainWindow", "Aufklappwinkel", nullptr));
         planung_speichern_Button->setText(QCoreApplication::translate("MainWindow", "Planung speichern", nullptr));

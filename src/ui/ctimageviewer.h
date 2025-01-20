@@ -11,6 +11,7 @@
 #include <QScrollArea>
 #include <QPixmap>
 #include "CTDataset.h"
+#include <QPainter>
 
 /**
  * CTImageViewer is a QLabel that is used to display a CTImage.
@@ -24,28 +25,42 @@ public:
     void setImage(const QPixmap &pixmap) {
         //Slightly faster than swapping the content
         originalPixmap = std::make_unique<QPixmap>(pixmap); //Creates new Pixmap object as copy of (pixmap)
-        setPixmap(pixmap);
-
+        //scaledPixmap = pixmap;
+        //resize(size, size);
+        update();
+        //setPixmap(pixmap);
        // QPixmap newPixmap(pixmap); // Create a temporary pixmap
        // originalPixmap->swap(newPixmap); // Swap contents efficiently
        // setPixmap(pixmap);
     }
+    QSize sizeHint() const override {
+        // Ensure the widget prefers a square shape
+        int size = qMin(width(), height());
+        return QSize(size, size);
+    }
 protected:
+    void paintEvent(QPaintEvent *event) override {
+        if (!originalPixmap->isNull()) {
+            QPainter painter(this);
+            //Scaling is not too expensive, but Better usability. For older machines -> option without scaling?
+            painter.drawPixmap(0, 0, originalPixmap->scaled(sizeHint(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        } else {
+            QLabel::paintEvent(event);
+        }
+    }
     void resizeEvent(QResizeEvent *event) override {
-        {
-            const int size = qMin(width(), height());
-            resize(size, size);
-
-            if (!pixmap().isNull()) {
-                const QPixmap scaledPixmap = originalPixmap->scaled(QSize(size, size), Qt::KeepAspectRatio, Qt::SmoothTransformation);
-                setPixmap(scaledPixmap);
-            }
+        QLabel::resizeEvent(event);
+        //int size = qMin(width(), height());
+        //resize(size,size);
+        if (!originalPixmap->isNull()) {
+            //const QPixmap scaled = originalPixmap->scaled(size, size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+            //setPixmap(scaled);
+            update();
         }
     }
 
 private:
     std::unique_ptr<QPixmap> originalPixmap;
 };
-
 
 #endif //CTIMAGEVIEWER_H

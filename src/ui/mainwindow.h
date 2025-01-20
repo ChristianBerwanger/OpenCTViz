@@ -56,6 +56,7 @@ private slots:
     void updateWindowing();
     int render3D();
     void clearLandmarks();
+    void calculatePlaningCoordinates();
 
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;

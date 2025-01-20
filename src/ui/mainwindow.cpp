@@ -6,6 +6,7 @@
 
 #include <qguiapplication.h>
 #include <qtimer.h>
+#include <QtTest/qtestcase.h>
 
 #include "ui_mainwindow.h"
 
@@ -75,6 +76,7 @@ MainWindow::MainWindow(QWidget *parent)
     });
     connect(ui->setLandmarks_button, &QPushButton::clicked, this, [this] () {currentMode = ui_mode::LANDMARK;});
     connect(ui->deleteLandmarks_button, &QPushButton::clicked, this, &MainWindow::clearLandmarks);
+    connect(ui->calcPlaningCoords_Button, &QPushButton::clicked, this, &MainWindow::calculatePlaningCoordinates);
 
     elapsedTimer_.start();
     lastUpdateTime_ = elapsedTimer_.elapsed();
@@ -118,7 +120,7 @@ int MainWindow::render3D() {
     qint64 currentTime = elapsedTimer_.elapsed();
     if(currentImage.isRenderingActive() == 0) {
         return 1; // Rendering is not active
-    } else if (currentTime - lastUpdateTime_ > 100) {
+    } else if (currentTime - lastUpdateTime_ > 200) {
         QElapsedTimer timer;
         timer.start();
         lastUpdateTime_ = currentTime;
@@ -137,6 +139,40 @@ void MainWindow::clearLandmarks() {
         ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
     }
 }
+
+void MainWindow::calculatePlaningCoordinates() {
+    // Get the selected text from each ComboBox
+    // Backup: Unsaubere If Statements.
+    // ToDo: Remove after Debugging
+    QString red_LM_CB_Text = ui->redLandmark_Combobox->currentText();
+    QString green_LM_CB_Text = ui->greenLandmark_Combobox->currentText();
+    QString blue_LM_CB_Text = ui->blueLandmark_Combobox->currentText();
+
+
+    // Get the selected index from each ComboBox
+    int red_LM_CB_Index = ui->redLandmark_Combobox->currentIndex();
+    int green_LM_CB_Index = ui->greenLandmark_Combobox->currentIndex();
+    int blue_LM_CB_Index = ui->blueLandmark_Combobox->currentIndex();
+
+    // Independent of the number of choices (If Item is the same, it will not be included into Set
+    QSet<int> selectedIndices;
+    selectedIndices.insert(red_LM_CB_Index);
+    selectedIndices.insert(green_LM_CB_Index);
+    selectedIndices.insert(blue_LM_CB_Index);
+
+    if (selectedIndices.size() < 3) {
+        // Duplicate found!
+        QMessageBox::critical(this, "Fehler", "Bitte 3 unterschiedliche Landmarkenbezeichnungen auswählen!");
+    } else {
+        currentImage.calcPlaningCoordinates(red_LM_CB_Index, green_LM_CB_Index, blue_LM_CB_Index);
+    }
+
+   // qDebug() << "Red Landmark: " << red_LM_CB_Text << " Index: " << red_LM_CB_Index;
+   // qDebug() << "Green Landmark: " << green_LM_CB_Text << " Index: " << green_LM_CB_Index;
+   // qDebug() << "Blue Landmark: " << blue_LM_CB_Text << " Index: " << blue_LM_CB_Index;
+
+}
+
 
 void MainWindow::mousePressEvent(QMouseEvent *event) {
     QPoint globalPos = event->pos();
@@ -157,14 +193,7 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
     } else if (event->buttons() == Qt::LeftButton) {
         switch (currentMode) {
             case ui_mode::NONE: {
-                QElapsedTimer timer;
-                timer.start();
-                //currentImage.rotate(0, -10);
-                //CTDataset::calculateSparseDepthMap(currentImage.getRotatedSparseIsolatedRegion(), currentImage.getImageDims(), currentImage.getDepthMap());
-                currentImage.rotate_and_calcSparseDepthMap(currentImage.getSparseIsolatedRegion(), currentImage.getImageDims(), 0, -10, currentImage.getDepthMap());
-                CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
-                int elpst = timer.nsecsElapsed();
-                qDebug() << "Frequency: " << 1000000000.0/static_cast<double>(elpst) << "1/s";
+                // Do nothing
                 break;
             }
             case ui_mode::REGION_GROWING:
@@ -189,10 +218,13 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
                 // Add Landmark if position on 2D or 3D Image could be recognized
                     if (ui->drawingArea_3D->rect().contains(pos_3d)) {
                         int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
-                        QVector4D landmark(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor), z, currentImage.getLandmarkCount());
+                        Eigen::Vector3i coords(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor), z);
+                        std::tuple<Eigen::Vector3i, int> landmark = std::make_tuple(coords, currentImage.getLandmarkCount());
+                        //QVector4D landmark(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor), z, currentImage.getLandmarkCount());
                         currentImage.addLandmark(landmark);
                     } else if (ui->drawingArea->rect().contains(pos_2d)) {
-                        QVector4D landmark(pos_2d.x()*scalingFactor, pos_2d.y()*scalingFactor, currentImage.getLayer(), currentImage.getLandmarkCount());
+                        Eigen::Vector3i coords(round(pos_2d.x()*scalingFactor), round(pos_2d.y()*scalingFactor), currentImage.getLayer());
+                        std::tuple<Eigen::Vector3i, int> landmark = std::make_tuple(coords, currentImage.getLandmarkCount());
                         currentImage.addLandmark(landmark);
                     }
             break;
@@ -212,6 +244,8 @@ void MainWindow::mouseMoveEvent(QMouseEvent *event) {
     if (inRotation) {
         qint64 currentTime = elapsedTimer_.elapsed();
         if (currentTime - lastUpdateTime_ > updateTime_) {
+            QElapsedTimer timer;
+            timer.start();
             lastUpdateTime_ = currentTime;
             QPoint globalPos = event->pos();
             QPoint pos_3d = ui->drawingArea_3D->mapFromParent(globalPos);
@@ -228,6 +262,7 @@ void MainWindow::mouseMoveEvent(QMouseEvent *event) {
             if(currentImage.isRenderingActive()) {
                 ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
             }
+            qDebug() << "Frequency: " << 1000000000.0/static_cast<double>(timer.nsecsElapsed()) << "1/s";
         }
     }
 }
@@ -245,15 +280,17 @@ void MainWindow::customUISetup() {
     ui->greenLandmark_Label->setColor({0,255,0});
     ui->blueLandmark_Label->setColor({0,0,255});
     // Set options for Landmark ComboBoxes
-    ui->redLandmark_Combobox->addItem("Posterior Medial Condyle");
-    ui->redLandmark_Combobox->addItem("Posterior Lateral Condyle");
-    ui->redLandmark_Combobox->addItem("Trochanter Minor");
-    ui->greenLandmark_Combobox->addItem("Posterior Medial Condyle");
-    ui->greenLandmark_Combobox->addItem("Posterior Lateral Condyle");
-    ui->greenLandmark_Combobox->addItem("Trochanter Minor");
-    ui->blueLandmark_Combobox->addItem("Posterior Medial Condyle");
-    ui->blueLandmark_Combobox->addItem("Posterior Lateral Condyle");
-    ui->blueLandmark_Combobox->addItem("Trochanter Minor");
+    // Predefine for
+    std::vector<QString> landmarkOptions{
+        "Posterior Medial Condyle",
+        "Posterior Lateral Condyle",
+        "Trochanter Minor"
+    };
+    for (const QString& option : landmarkOptions) {
+        ui->redLandmark_Combobox->addItem(option);
+        ui->greenLandmark_Combobox->addItem(option);
+        ui->blueLandmark_Combobox->addItem(option);
+    }
     //Set Validators for LineEdits
     ui->windowingCenterValue->setValidator(new QIntValidator(-1024, 3095, this));
     ui->windowingWidthValue->setValidator(new QIntValidator(1, 2059, this));

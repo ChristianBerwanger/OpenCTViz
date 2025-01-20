@@ -22,14 +22,17 @@
 #include "Eigen/Geometry"
 
 enum class ReturnCode {
-  OK,
-  HU_OUT_OF_RANGE,
-  CENTER_OUT_OF_RANGE,
-  WIDTH_OUT_OF_RANGE,
-  WINDOW_OUT_OF_RANGE,
-  COULD_NOT_OPEN_FILE,
-  COULD_NOT_FULLY_READ_FILE,
-  NON_THREE_DIM_IMAGE,
+    OK,
+    HU_OUT_OF_RANGE,
+    CENTER_OUT_OF_RANGE,
+    WIDTH_OUT_OF_RANGE,
+    WINDOW_OUT_OF_RANGE,
+    COULD_NOT_OPEN_FILE,
+    COULD_NOT_FULLY_READ_FILE,
+    NON_THREE_DIM_IMAGE,
+    TOO_MANY_LANDMARKS,
+    LANDMARK_OUT_OF_BOUNDS,
+    DUPLICATE_LANDMARKS,
 };
 
 /**
@@ -141,21 +144,15 @@ public:
      * @param[in] landmark The Landmark to be added. QVector4D is used to store the x, y, z value. w is used to store the index of the Landmark
      * @return ReturnCode for Error handling. Use ReturnCode for Error handling
      */
-    ReturnCode addLandmark(const QVector4D &landmark) {
-        landmarks.append(landmark);
-        return ReturnCode::OK;
-    }
+    ReturnCode addLandmark(const std::tuple<Eigen::Vector3i, int> &landmark);
 
-    ReturnCode clearLandmarks() {
-        landmarks.clear();
-        return ReturnCode::OK;
-    }
+    ReturnCode clearLandmarks();
 
     /**
      * @brief Returns the number of Landmarks in the List. Handy to get the Index of the next Landmark
      * @return Returns the number of Landmarks in the Image
      */
-    [[nodiscard]] int getLandmarkCount() const {return landmarks.size();}
+    [[nodiscard]] int getLandmarkCount() const {return landmarks_.size();}
 
     /**
      * @brief
@@ -228,6 +225,10 @@ public:
 
     ReturnCode sortSparseIsolatedRegion();
 
+    [[nodiscard]] int isSegmentationActive() const {return segmentationActive_;}
+
+    ReturnCode calcPlaningCoordinates(const int redLMIndex, const int greenLMIndex, const int blueLMIndex);
+
     /**
      * @brief Operator overloading to copy the values correctly when assigning CTDataset=otherDTDataset
      */
@@ -252,16 +253,15 @@ private:
     QColor baseColors[6] = {{255,0,0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 0}, {255, 0, 255}, {0, 255, 255}};
     QColor hiddenColors[6] = {{100,0,0}, {0, 100, 0}, {0, 0, 100}, {100, 100, 0}, {100, 0, 100}, {0, 100, 100}};
     Eigen::Matrix3d rotationMatrix_;
+    Eigen::Matrix3d local_coordinate_system_;
 
-    QList<QVector4D> landmarks;
+    QList<std::tuple<Eigen::Vector3i, int>> landmarks_;
     short *data_;
     short *depthMap_;
     short *shadedBuffer_;
     short *isolatedRegion_;
     std::vector<Eigen::Vector3i> rotatedSparseIsolatedRegion_;
     std::vector<Eigen::Vector3i> sparseIsolatedRegion_; // x, y, z, value - Use only for very sparse Data
-
-
 };
 
 
