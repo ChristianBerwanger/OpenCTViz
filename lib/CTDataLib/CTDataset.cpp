@@ -166,10 +166,8 @@ QImage CTDataset::toQImage() const {
 ReturnCode CTDataset::addLandmark(const std::tuple<Eigen::Vector3i, int> &landmark) {
     if (landmarks_.size()<3) {
         Eigen::Vector3i coords = std::get<0>(landmark);
-        qDebug() << coords.x() << coords.y() << coords.z();
         const Eigen::Vector3d center(static_cast<double>(width_)/2.0,static_cast<double>(height_)/2.0,static_cast<double>(depth_)/2.0);
         coords = (rotationMatrix_.transpose()*(coords.cast<double>()-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
-        qDebug() << coords.x() << coords.y() << coords.z();
         if (coords.x() < 0 || coords.x() >= width_ || coords.y() < 0 || coords.y() >= height_ || coords.z() < 0 || coords.z() >= depth_) {
             return ReturnCode::LANDMARK_OUT_OF_BOUNDS;
         } else {
@@ -514,7 +512,7 @@ ReturnCode CTDataset::regionGrowing_Hollow(const Eigen::Vector3i &seed) {
     // Queue is faster than Vector if no random access is needed
     std::queue<Eigen::Vector3i> voxel_queue;
     // constant Seed for comparison of Performance Testing
-    // Eigen::Vector3i seedtest(131,293,79);
+    // Eigen::Vector3i testseed(131,293,79);
     voxel_queue.push(seed);
     // Predefined Neighbors for Region Growing to loop through
     std::vector neighbors = {
@@ -623,7 +621,7 @@ ReturnCode CTDataset::calculateSparseDepthMap(const std::vector<Eigen::Vector3i>
     std::fill(depthBuffer, depthBuffer+dims.height*dims.width, dims.depth-1);
     #pragma omp parallel for default(none) shared(sparseInputData, dims, depthBuffer)
     for (int i = 0; i < sparseInputData.size(); i++) {
-        // For OMP Range Based loops are not supported: for (const Eigen::Vector3i &point : sparseInputData) {
+        // For OMP: Range Based loops are not supported: for (const Eigen::Vector3i &point : sparseInputData) {
         Eigen::Vector3i point = sparseInputData[i]; // Declaration within the loop for Thread Safety
         if (point(0)>=0 && point(0)<dims.width && point(1)>=0 && point(1)<dims.height && point(2)>=0 && point(2)<dims.depth && point(2) < depthBuffer[point(1)*dims.width + point(0)]) {
             depthBuffer[point(1)*dims.width + point(0)] = point(2);
@@ -633,11 +631,28 @@ ReturnCode CTDataset::calculateSparseDepthMap(const std::vector<Eigen::Vector3i>
 }
 
 ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int greenLMIndex, const int blueLMIndex) {
+    // Referenzkoordinaten stimmen -> Now: Do it fast!
     QMap<int, Eigen::Vector3i*> index_To_LM_Map;
     QList<std::tuple<Eigen::Vector3i, int> >::iterator it = landmarks_.begin();
+    // Landmark coordinatess in CT Koordinaten.
     index_To_LM_Map[redLMIndex] = &std::get<0>(*it);
     index_To_LM_Map[greenLMIndex] = &std::get<0>(*++it);
     index_To_LM_Map[blueLMIndex] = &std::get<0>(*++it);
+  /*  Eigen::Vector3i point1(140, 273, 226);
+    Eigen::Vector3i point2(115, 294, 215);
+    Eigen::Vector3i point3(160, 332, 37);
+
+    // Allocate memory for the points
+    Eigen::Vector3i* ptr1 = new Eigen::Vector3i(point1);
+    Eigen::Vector3i* ptr2 = new Eigen::Vector3i(point2);
+    Eigen::Vector3i* ptr3 = new Eigen::Vector3i(point3);
+
+    // Insert into the QMap
+    index_To_LM_Map.insert(0, ptr1);
+    index_To_LM_Map.insert(1, ptr2);
+    index_To_LM_Map.insert(2, ptr3);
+*/
+    //Durch Mapping gilt immer:
     // Index: 0 is Posterior Medial Condyle
     // Index: 1 is Posterior Lateral Condyle
     // Index: 2 is Trochanter Minor
@@ -646,10 +661,55 @@ ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int gre
     // lokale x-Achse: Posterior Lateral Condyle - Posterior Medial Condyle
     // lokale z-Achse: Trochanter Minor - senkrecht auf x achse
     //
+    std::fill(depthMap_, depthMap_+height_*width_, depth_-1);
+
+    /* Hinweis: Achsen in data anders als Bild CT
+     * Achse in CT | Achse in Data
+     * X+ -> X+
+     * Y+ -> Y-
+     * Z+ -> Z+
+     */
+    // Drehung um Z Achse, bis p2.y=P1.y
     Eigen::Vector3d diff = index_To_LM_Map.value(1)->cast<double>() - center->cast<double>();
-    double angle = std::atan2(diff.z(), diff.x());
-    local_coordinate_system_ = Eigen::AngleAxisd(std::atan2(diff.z(), diff.x())/180.*M_PI, Eigen::Vector3d::UnitY())*local_coordinate_system_;
-    local_coordinate_system_ = Eigen::AngleAxisd(std::atan2(diff.y(), diff.x())/180.*M_PI, Eigen::Vector3d::UnitZ())*local_coordinate_system_;
+    double angle = std::atan2(diff.y(), diff.x());
+    Eigen::Matrix3d rotation_matrix;
+    rotation_matrix = Eigen::AngleAxisd(-angle, Eigen::Vector3d::UnitZ());
+    // Drehen um Y-Achse, bis Z Wert von P1 und P2 gleich ist.
+
+    // P1 ist const, da drum gedreht wird
+    Eigen::Vector3d p2 = index_To_LM_Map.value(1)->cast<double>();
+    Eigen::Vector3d p3 = index_To_LM_Map.value(2)->cast<double>();
+    p2 = rotation_matrix * (p2-center->cast<double>())+center->cast<double>();
+    diff = p2-center->cast<double>();
+    angle = std::atan2(diff.z(), diff.x());
+    rotation_matrix = Eigen::AngleAxisd(angle, Eigen::Vector3d::UnitY())*rotation_matrix;
+    rotation_matrix = Eigen::AngleAxisd(M_PI, Eigen::Vector3d::UnitY())*rotation_matrix;
+    p3 = rotation_matrix * (p3-center->cast<double>())+center->cast<double>();
+    diff = p3 - center->cast<double>();
+    angle = std::atan2(diff.z(), diff.y());
+    rotation_matrix = Eigen::AngleAxisd(-angle, Eigen::Vector3d::UnitX())*rotation_matrix;
+    rotation_matrix = Eigen::AngleAxisd(M_PI, Eigen::Vector3d::UnitX())*rotation_matrix;
+
+
+
+    for (int i=0; i<sparseIsolatedRegion_.size(); i++) {
+        sparseIsolatedRegion_[i] = (rotation_matrix*(sparseIsolatedRegion_[i].cast<double>()-center->cast<double>())+center->cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+        if (sparseIsolatedRegion_[i](0) >= 0 && sparseIsolatedRegion_[i](0)<width_ && sparseIsolatedRegion_[i](1)>=0 && sparseIsolatedRegion_[i](1)<height_ && sparseIsolatedRegion_[i](2)>=0 && sparseIsolatedRegion_[i](2)<depth_ && sparseIsolatedRegion_[i](2) < depthMap_[sparseIsolatedRegion_[i](1)*width_ + sparseIsolatedRegion_[i](0)]) {
+            depthMap_[sparseIsolatedRegion_[i](1)*width_ + sparseIsolatedRegion_[i](0)] = sparseIsolatedRegion_[i](2);
+        }
+    }
+    Eigen::Vector3i *vectorPtr = index_To_LM_Map[redLMIndex];
+    *vectorPtr = (rotation_matrix*(vectorPtr->cast<double>()-center->cast<double>())+center->cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+    qDebug() << "Red: " << vectorPtr->x() << vectorPtr->y() << vectorPtr->z();
+    vectorPtr = index_To_LM_Map[greenLMIndex];
+    *vectorPtr = (rotation_matrix*(vectorPtr->cast<double>()-center->cast<double>())+center->cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+    qDebug() << "Green: " << vectorPtr->x() << vectorPtr->y() << vectorPtr->z();
+    vectorPtr = index_To_LM_Map[blueLMIndex];
+    *vectorPtr = (rotation_matrix*(vectorPtr->cast<double>()-center->cast<double>())+center->cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+    qDebug() << "Blue: " << vectorPtr->x() << vectorPtr->y() << vectorPtr->z();
+
+
+    rotationMatrix_.setIdentity();
     return ReturnCode::OK;
 }
 

@@ -144,9 +144,9 @@ void MainWindow::calculatePlaningCoordinates() {
     // Get the selected text from each ComboBox
     // Backup: Unsaubere If Statements.
     // ToDo: Remove after Debugging
-    QString red_LM_CB_Text = ui->redLandmark_Combobox->currentText();
-    QString green_LM_CB_Text = ui->greenLandmark_Combobox->currentText();
-    QString blue_LM_CB_Text = ui->blueLandmark_Combobox->currentText();
+    //QString red_LM_CB_Text = ui->redLandmark_Combobox->currentText();
+    //QString green_LM_CB_Text = ui->greenLandmark_Combobox->currentText();
+    //QString blue_LM_CB_Text = ui->blueLandmark_Combobox->currentText();
 
 
     // Get the selected index from each ComboBox
@@ -161,10 +161,16 @@ void MainWindow::calculatePlaningCoordinates() {
     selectedIndices.insert(blue_LM_CB_Index);
 
     if (selectedIndices.size() < 3) {
+   // if (false) {
         // Duplicate found!
         QMessageBox::critical(this, "Fehler", "Bitte 3 unterschiedliche Landmarkenbezeichnungen auswählen!");
     } else {
+      //  currentImage.calcPlaningCoordinates(0,1, 2);
         currentImage.calcPlaningCoordinates(red_LM_CB_Index, green_LM_CB_Index, blue_LM_CB_Index);
+        if(currentImage.isRenderingActive()) {
+            CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
+            ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+        }
     }
 
    // qDebug() << "Red Landmark: " << red_LM_CB_Text << " Index: " << red_LM_CB_Index;
