@@ -20,6 +20,9 @@
 #include <cmath>
 #include "Eigen/Core"
 #include "Eigen/Geometry"
+#include <QPoint>
+#include <QPen>
+#include <QPainter>
 
 enum class ReturnCode {
     OK,
@@ -137,6 +140,14 @@ public:
 
     [[nodiscard]] std::vector<Eigen::Vector3i> &getSparseIsolatedRegion() {return sparseIsolatedRegion_;}
     [[nodiscard]] std::vector<Eigen::Vector3i> &getRotatedSparseIsolatedRegion() {return rotatedSparseIsolatedRegion_;}
+    [[nodiscard]] Eigen::Vector2d &getCondyleAxis() {return condyleAxis_;}
+    [[nodiscard]] Eigen::Vector2d &getFemoralHeadToCondyleMid() {return femoralHeadToCondyleMid_;}
+
+    void setFemoralHeadCenter(int x, int y);
+
+    void calcPlanningAxis();
+
+    void calculate2DAngle(Eigen::Vector2d &v1, Eigen::Vector2d &v2);
 
 
     /**
@@ -144,7 +155,7 @@ public:
      * @param[in] landmark The Landmark to be added. QVector4D is used to store the x, y, z value. w is used to store the index of the Landmark
      * @return ReturnCode for Error handling. Use ReturnCode for Error handling
      */
-    ReturnCode addLandmark(const std::tuple<Eigen::Vector3i, int> &landmark);
+    ReturnCode addLandmark(const std::tuple<Eigen::Vector3i, int> &landmark, bool is3D);
 
     ReturnCode clearLandmarks();
 
@@ -153,6 +164,7 @@ public:
      * @return Returns the number of Landmarks in the Image
      */
     [[nodiscard]] int getLandmarkCount() const {return landmarks_.size();}
+
 
     /**
      * @brief
@@ -229,6 +241,8 @@ public:
 
     ReturnCode calcPlaningCoordinates(const int redLMIndex, const int greenLMIndex, const int blueLMIndex);
 
+    QImage planningLayerToQImage();
+
     /**
      * @brief Operator overloading to copy the values correctly when assigning CTDataset=otherDTDataset
      */
@@ -253,13 +267,24 @@ private:
     QColor baseColors[6] = {{255,0,0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 0}, {255, 0, 255}, {0, 255, 255}};
     QColor hiddenColors[6] = {{100,0,0}, {0, 100, 0}, {0, 0, 100}, {100, 100, 0}, {100, 0, 100}, {0, 100, 100}};
     Eigen::Matrix3d rotationMatrix_;
-    Eigen::Matrix3d local_coordinate_system_;
+    Eigen::Matrix3d rotation_to_origin_;
+    Eigen::Vector3i translationToCT_;
+    Eigen::Vector3i femoralHeadCenter_;
+    bool isFemoralHeadCenterDefined_ = false;
+    bool isNoRotation_ = true;
+    QMap<int, Eigen::Vector3i*> index_To_LM_Map_;
+    Eigen::Vector2d condyleAxis_;
+    Eigen::Vector2d femoralHeadToCondyleMid_;
+    double originalAngle_FemoralHeadToCondyleMid_ = 0.0;
+    double angle_FemoralHeadToCondyleMid_ = 0.0;
+
 
     QList<std::tuple<Eigen::Vector3i, int>> landmarks_;
     short *data_;
     short *depthMap_;
     short *shadedBuffer_;
     short *isolatedRegion_;
+    std::vector<Eigen::Vector3i> sparseHollowRegion_;
     std::vector<Eigen::Vector3i> rotatedSparseIsolatedRegion_;
     std::vector<Eigen::Vector3i> sparseIsolatedRegion_; // x, y, z, value - Use only for very sparse Data
 };

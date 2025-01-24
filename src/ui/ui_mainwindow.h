@@ -42,6 +42,10 @@ public:
     CTImageViewer *drawingArea_3D;
     QFrame *line;
     CTImageViewer *drawingArea;
+    QVBoxLayout *verticalLayout_13;
+    QHBoxLayout *horizontalLayout_17;
+    QPushButton *lockrotation_Pushbutton;
+    QSpacerItem *horizontalSpacer_3;
     QHBoxLayout *horizontalLayout_3;
     QSpacerItem *leftLoadImageButtonSpacer;
     QPushButton *loadImageButton;
@@ -109,7 +113,17 @@ public:
     QComboBox *blueLandmark_Combobox;
     QPushButton *calcPlaningCoords_Button;
     QGroupBox *SchnittebenenGroupBox;
+    QVBoxLayout *verticalLayout_10;
+    QHBoxLayout *horizontalLayout_15;
+    QPushButton *femurkopfzentrum_anpassen_pushbutton;
+    QPushButton *schnittebene_bestimmen_Button;
     QGroupBox *AufklappwinkelGroupbox;
+    QVBoxLayout *verticalLayout_11;
+    QPushButton *calc_aufklappwinkel_Pushbutton;
+    QHBoxLayout *horizontalLayout_16;
+    QLabel *aufklappwinkel_label;
+    QLineEdit *aufklappwinkel_lineedit;
+    QSlider *aufklappwinkel_Slider;
     QPushButton *planung_speichern_Button;
     QSpacerItem *verticalSpacer_2;
     QMenuBar *menubar;
@@ -162,6 +176,25 @@ public:
 
         verticalLayout->addLayout(horizontalLayout_2);
 
+        verticalLayout_13 = new QVBoxLayout();
+        verticalLayout_13->setObjectName("verticalLayout_13");
+        horizontalLayout_17 = new QHBoxLayout();
+        horizontalLayout_17->setObjectName("horizontalLayout_17");
+        lockrotation_Pushbutton = new QPushButton(centralwidget);
+        lockrotation_Pushbutton->setObjectName("lockrotation_Pushbutton");
+
+        horizontalLayout_17->addWidget(lockrotation_Pushbutton);
+
+        horizontalSpacer_3 = new QSpacerItem(40, 20, QSizePolicy::Policy::Expanding, QSizePolicy::Policy::Minimum);
+
+        horizontalLayout_17->addItem(horizontalSpacer_3);
+
+
+        verticalLayout_13->addLayout(horizontalLayout_17);
+
+
+        verticalLayout->addLayout(verticalLayout_13);
+
         horizontalLayout_3 = new QHBoxLayout();
         horizontalLayout_3->setObjectName("horizontalLayout_3");
         leftLoadImageButtonSpacer = new QSpacerItem(40, 20, QSizePolicy::Policy::Expanding, QSizePolicy::Policy::Minimum);
@@ -180,7 +213,6 @@ public:
 
         verticalLayout->addLayout(horizontalLayout_3);
 
-        verticalLayout->setStretch(1, 1);
 
         horizontalLayout->addLayout(verticalLayout);
 
@@ -540,11 +572,60 @@ public:
 
         SchnittebenenGroupBox = new QGroupBox(tab_2);
         SchnittebenenGroupBox->setObjectName("SchnittebenenGroupBox");
+        verticalLayout_10 = new QVBoxLayout(SchnittebenenGroupBox);
+        verticalLayout_10->setObjectName("verticalLayout_10");
+        horizontalLayout_15 = new QHBoxLayout();
+        horizontalLayout_15->setObjectName("horizontalLayout_15");
+        femurkopfzentrum_anpassen_pushbutton = new QPushButton(SchnittebenenGroupBox);
+        femurkopfzentrum_anpassen_pushbutton->setObjectName("femurkopfzentrum_anpassen_pushbutton");
+
+        horizontalLayout_15->addWidget(femurkopfzentrum_anpassen_pushbutton);
+
+
+        verticalLayout_10->addLayout(horizontalLayout_15);
+
+        schnittebene_bestimmen_Button = new QPushButton(SchnittebenenGroupBox);
+        schnittebene_bestimmen_Button->setObjectName("schnittebene_bestimmen_Button");
+
+        verticalLayout_10->addWidget(schnittebene_bestimmen_Button);
+
 
         verticalLayout_2->addWidget(SchnittebenenGroupBox);
 
         AufklappwinkelGroupbox = new QGroupBox(tab_2);
         AufklappwinkelGroupbox->setObjectName("AufklappwinkelGroupbox");
+        verticalLayout_11 = new QVBoxLayout(AufklappwinkelGroupbox);
+        verticalLayout_11->setObjectName("verticalLayout_11");
+        calc_aufklappwinkel_Pushbutton = new QPushButton(AufklappwinkelGroupbox);
+        calc_aufklappwinkel_Pushbutton->setObjectName("calc_aufklappwinkel_Pushbutton");
+
+        verticalLayout_11->addWidget(calc_aufklappwinkel_Pushbutton);
+
+        horizontalLayout_16 = new QHBoxLayout();
+        horizontalLayout_16->setObjectName("horizontalLayout_16");
+        aufklappwinkel_label = new QLabel(AufklappwinkelGroupbox);
+        aufklappwinkel_label->setObjectName("aufklappwinkel_label");
+
+        horizontalLayout_16->addWidget(aufklappwinkel_label);
+
+        aufklappwinkel_lineedit = new QLineEdit(AufklappwinkelGroupbox);
+        aufklappwinkel_lineedit->setObjectName("aufklappwinkel_lineedit");
+
+        horizontalLayout_16->addWidget(aufklappwinkel_lineedit);
+
+        horizontalLayout_16->setStretch(0, 1);
+        horizontalLayout_16->setStretch(1, 1);
+
+        verticalLayout_11->addLayout(horizontalLayout_16);
+
+        aufklappwinkel_Slider = new QSlider(AufklappwinkelGroupbox);
+        aufklappwinkel_Slider->setObjectName("aufklappwinkel_Slider");
+        aufklappwinkel_Slider->setMinimum(0);
+        aufklappwinkel_Slider->setMaximum(1);
+        aufklappwinkel_Slider->setOrientation(Qt::Orientation::Horizontal);
+
+        verticalLayout_11->addWidget(aufklappwinkel_Slider);
+
 
         verticalLayout_2->addWidget(AufklappwinkelGroupbox);
 
@@ -573,7 +654,7 @@ public:
 
         retranslateUi(MainWindow);
 
-        tabWidget->setCurrentIndex(0);
+        tabWidget->setCurrentIndex(1);
 
 
         QMetaObject::connectSlotsByName(MainWindow);
@@ -584,6 +665,7 @@ public:
         MainWindow->setWindowTitle(QCoreApplication::translate("MainWindow", "MainWindow", nullptr));
         drawingArea_3D->setText(QString());
         drawingArea->setText(QString());
+        lockrotation_Pushbutton->setText(QCoreApplication::translate("MainWindow", "Rotation Sperren", nullptr));
         loadImageButton->setText(QCoreApplication::translate("MainWindow", "load Image", nullptr));
         layerLabel->setText(QCoreApplication::translate("MainWindow", "Layer", nullptr));
         layerValue->setText(QCoreApplication::translate("MainWindow", "1", nullptr));
@@ -614,7 +696,12 @@ public:
         blueLandmark_Label->setText(QString());
         calcPlaningCoords_Button->setText(QCoreApplication::translate("MainWindow", "Koordinatensystem anpassen", nullptr));
         SchnittebenenGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Schnittebenenplanung", nullptr));
+        femurkopfzentrum_anpassen_pushbutton->setText(QCoreApplication::translate("MainWindow", "Femurkopfzentrum Bestimmen", nullptr));
+        schnittebene_bestimmen_Button->setText(QCoreApplication::translate("MainWindow", "Schnittebene Bestimmen", nullptr));
         AufklappwinkelGroupbox->setTitle(QCoreApplication::translate("MainWindow", "Aufklappwinkel", nullptr));
+        calc_aufklappwinkel_Pushbutton->setText(QCoreApplication::translate("MainWindow", "Optimalen Winkel berechnen", nullptr));
+        aufklappwinkel_label->setText(QCoreApplication::translate("MainWindow", "Aufklappwinkel \302\260", nullptr));
+        aufklappwinkel_lineedit->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
         planung_speichern_Button->setText(QCoreApplication::translate("MainWindow", "Planung speichern", nullptr));
         tabWidget->setTabText(tabWidget->indexOf(tab_2), QCoreApplication::translate("MainWindow", "Planung", nullptr));
     } // retranslateUi

@@ -23,6 +23,8 @@ enum class ui_mode {
     NONE,
     REGION_GROWING,
     LANDMARK,
+    FEMORAL_HEAD_CENTER,
+    CUTTING_PLANE,
 };
 
 class MainWindow : public QMainWindow
