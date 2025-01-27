@@ -78,6 +78,20 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->deleteLandmarks_button, &QPushButton::clicked, this, &MainWindow::clearLandmarks);
     connect(ui->calcPlaningCoords_Button, &QPushButton::clicked, this, &MainWindow::calculatePlaningCoordinates);
     connect(ui->femurkopfzentrum_anpassen_pushbutton, &QPushButton::clicked, [this] () {currentMode = ui_mode::FEMORAL_HEAD_CENTER;});
+    connect(ui->schnittebene_bestimmen_Button, &QPushButton::clicked, [this] () {currentMode = ui_mode::CUTTING_PLANE;});
+    connect(ui->calc_aufklappwinkel_Pushbutton, &QPushButton::clicked, [this] () {
+        currentImage.correctAngle();
+        ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+    });
+    connect(ui->aufklappwinkel_lineedit, &QLineEdit::editingFinished, [this]() {
+        ui->aufklappwinkel_Slider->setValue(ui->aufklappwinkel_lineedit->text().toDouble()*10);
+    });
+    connect(ui->aufklappwinkel_Slider, &QSlider::valueChanged, [this](const int value) {
+        ui->aufklappwinkel_lineedit->setText(QString::number(value/10.0));
+        currentImage.setAngle_FemoralHeadToCondyleMid(value*M_PI/180.0/10);
+        ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+    });
+    connect(ui->planung_speichern_Button, &QPushButton::clicked, this, &MainWindow::savePlanning);
     elapsedTimer_.start();
     lastUpdateTime_ = elapsedTimer_.elapsed();
 }
@@ -179,6 +193,14 @@ void MainWindow::calculatePlaningCoordinates() {
 
 }
 
+void MainWindow::savePlanning() {
+    QString fileName = QFileDialog::getSaveFileName(this, tr("Speichern der Planung"), tr("./Planung.txt"), tr("Text Files (*.txt)"));
+    if (currentImage.savePlanning(fileName) == ReturnCode::COULD_NOT_OPEN_FILE) {
+        QMessageBox::critical(this, "Fehler", "Die Datei konnte nicht gespeichert werden!");
+    }
+}
+
+
 void MainWindow::mousePressEvent(QMouseEvent *event) {
     QPoint globalPos = event->pos();
     // Get Positions in 2D and 3D Image
@@ -235,14 +257,25 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
                     std::tuple<Eigen::Vector3i, int> landmark = std::make_tuple(coords, currentImage.getLandmarkCount());
                     ret = currentImage.addLandmark(landmark, false);
                 }
-                if (ret == ReturnCode::TOO_MANY_LANDMARKS) {
-                currentMode = ui_mode::NONE;
+                if (ret == ReturnCode::LAST_POINT_SELECTED) {
+                    currentMode = ui_mode::NONE;
                 }
                 break;
             case ui_mode::FEMORAL_HEAD_CENTER:
                 currentImage.setFemoralHeadCenter(pos_3d.x(), pos_3d.y());
                 currentImage.calcPlanningAxis();
-                currentImage.calculate2DAngle(currentImage.getCondyleAxis(), currentImage.getFemoralHeadToCondyleMid());
+                double angle;
+                angle = currentImage.calculate2DAngle(currentImage.getCondyleAxis(), currentImage.getFemoralHeadToCondyleMid())*180/M_PI*10;
+                ui->aufklappwinkel_Slider->setMinimum(qMin(angle-10.0, 0.0));
+                ui->aufklappwinkel_Slider->setMaximum(angle+10);
+                ui->aufklappwinkel_Slider->setValue(static_cast<int>(round(angle)));
+                currentMode = ui_mode::NONE;
+                break;
+            case ui_mode::CUTTING_PLANE:
+                ret = currentImage.addCuttingPlanePoints(pos_3d.x(), pos_3d.y());
+                if (ret == ReturnCode::LAST_POINT_SELECTED) {
+                    currentMode = ui_mode::NONE;
+                }
                 break;
         }
     }
@@ -311,7 +344,7 @@ void MainWindow::customUISetup() {
     ui->windowingCenterValue->setValidator(new QIntValidator(-1024, 3095, this));
     ui->windowingWidthValue->setValidator(new QIntValidator(1, 2059, this));
     ui->layerValue->setValidator(new QIntValidator(1, 1, this));
-    ui->aufklappwinkel_lineedit->setValidator(new QIntValidator(0, 0, this));
+    ui->aufklappwinkel_lineedit->setValidator(new QDoubleValidator(0, 0, 1, this));
 
     // Visualisation of Rotation state
     ui->lockrotation_Pushbutton->setCheckable(true);

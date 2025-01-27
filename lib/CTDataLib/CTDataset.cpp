@@ -38,6 +38,8 @@ ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, co
     isolatedRegion_ = new short[size_];
 
     rotationMatrix_.setIdentity();
+    correctedPointsRotation_.setIdentity();
+    rotation_to_origin_.setIdentity();
    /* data_ = std::make_unique<short[]>(size_);
     depthMap_ = std::make_unique<short[]>(height_*width_);
     shadedBuffer_ = std::make_unique<short[]>(height_*width_);*/
@@ -183,9 +185,11 @@ void CTDataset::calcPlanningAxis() {
     }
 }
 
-void CTDataset::calculate2DAngle(Eigen::Vector2d &v1, Eigen::Vector2d &v2) {
-    originalAngle_FemoralHeadToCondyleMid_ = (std::acos(v1.dot(v2) / (v1.norm() * v2.norm()))*180.0 / M_PI)-90;
+// TODO FIX: Only correct for small angle!!
+double CTDataset::calculate2DAngle(Eigen::Vector2d &v1, Eigen::Vector2d &v2) {
+    originalAngle_FemoralHeadToCondyleMid_ = abs(std::acos(v1.dot(v2) / (v1.norm() * v2.norm()))-M_PI_2); // To Deg: ...*180/M_PI
     angle_FemoralHeadToCondyleMid_ = originalAngle_FemoralHeadToCondyleMid_;
+    return originalAngle_FemoralHeadToCondyleMid_;
 }
 
 ReturnCode CTDataset::addLandmark(const std::tuple<Eigen::Vector3i, int> &landmark, bool is3D) {
@@ -200,6 +204,27 @@ ReturnCode CTDataset::addLandmark(const std::tuple<Eigen::Vector3i, int> &landma
         } else {
             landmarks_.append(std::make_tuple(coords, std::get<1>(landmark)));
             return ReturnCode::OK;
+        }
+    } else {
+        return ReturnCode::TOO_MANY_LANDMARKS;
+    }
+}
+
+ReturnCode CTDataset::addCuttingPlanePoints(int x, int y) {
+    if (cuttingPlanePoints_.size()<2) {
+        Eigen::Vector3i coords(x, y, std::get<0>(landmarks_.front()).z());
+        const Eigen::Vector3d center(static_cast<double>(width_)/2.0,static_cast<double>(height_)/2.0,static_cast<double>(depth_)/2.0);
+        coords = (rotationMatrix_.transpose()*(coords.cast<double>()-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+        if (coords.x() < 0 || coords.x() >= width_ || coords.y() < 0 || coords.y() >= height_ || coords.z() < 0 || coords.z() >= depth_) {
+            return ReturnCode::LANDMARK_OUT_OF_BOUNDS; // Just re-use Error. I guess these points are just landmarks anyway
+        } else {
+            cuttingPlanePoints_.append(std::make_tuple(coords, cuttingPlanePoints_.size()+3));
+            if (cuttingPlanePoints_.size() == 2) {
+                isCuttingPlaneDefined_ = true;
+                return ReturnCode::LAST_POINT_SELECTED;
+            } else {
+                return ReturnCode::OK;
+            }
         }
     } else {
         return ReturnCode::TOO_MANY_LANDMARKS;
@@ -408,21 +433,36 @@ QImage CTDataset::shadedBufferToQImage() const {
                 *bits++ = static_cast<uchar>(255); // Alpha (transparency)
         }
     }
+    // Draw Landmarks:
     // Check is very expensive
     // Create small loops to minimize the amount of checks
     // Code is ~10x slower if checks are inside the main loop
-    // Outsource the Landmark Drawing to a separate function to be reusable (e.g. 2D image)
-    // Do not parallelize the landmark drawing. For loops are very efficient. Thread Creation is probably slower
+    drawMarkedPoints(image);
+    // Draw Femoral Head Axis and Condyle Axis
+    drawFemoralHeadCenterAndCondyleAxis(image);
+
+    drawCuttingPlane(image);
+    return image;
+}
+
+
+ReturnCode CTDataset::drawMarkedPoints(QImage &image) const {
     if(!landmarks_.isEmpty()) {
         // Define vars before Loop
         int index = 0;
         const Eigen::Vector3d center(static_cast<double>(width_)/2.0,static_cast<double>(height_)/2.0,static_cast<double>(depth_)/2.0);
         Eigen::Vector3i coords;
         uchar* bits;
-        for (std::tuple landmark : landmarks_) {
-            coords = std::get<0>(landmark);
+        // List are small enough so it is okay to just copy the elements and not work with references.
+        // Concatenate Landmarks and cuttingPlanePoints -> Both are just points to display.
+        QList <std::tuple<Eigen::Vector3i, int>> markedPoints;
+        markedPoints.append(landmarks_);
+        markedPoints.append(cuttingPlanePoints_);
+        // Do not parallelize the landmark drawing. For loops are very efficient. Overhead from Thread Creation makes loop slower.
+        for (std::tuple point : markedPoints) {
+            coords = std::get<0>(point);
             coords = (rotationMatrix_*(coords.cast<double>()-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
-            int color = std::get<1>(landmark); //simple int vars can be defined within loop. Annahme: Compiler is smart enough to optimize
+            int color = std::get<1>(point); //simple int vars can be defined within loop. Annahme: Compiler is smart enough to optimize
             int x = coords.x();
             int y = coords.y();
             int z = coords.z();
@@ -452,8 +492,44 @@ QImage CTDataset::shadedBufferToQImage() const {
             }
         }
     }
-    qDebug() << isFemoralHeadCenterDefined_;
-    if (isFemoralHeadCenterDefined_ && isNoRotation_) {
+    return ReturnCode::OK;
+}
+
+ReturnCode CTDataset::drawCuttingPlane(QImage &image) const {
+    if (isCuttingPlaneDefined_ && !isRotated_) {
+        QPainter painter(&image);
+        Eigen::Vector3i rotationPoint = std::get<0>(cuttingPlanePoints_.front());
+        Eigen::Vector3i cuttingPlaneP2 = std::get<0>(cuttingPlanePoints_.back());
+        // Set a dashed pen style
+        QPen dottedPen(Qt::green);
+        dottedPen.setWidth(1);
+        dottedPen.setStyle(Qt::DashLine);
+        painter.setPen(dottedPen);
+        // Draw the Cutting Plane
+        painter.drawLine(QLineF(rotationPoint.x(), rotationPoint.y(), cuttingPlaneP2.x(), cuttingPlaneP2.y()));
+        // Draw the corrected Cutting Plane
+        if (isAngleCorrected_) {
+            painter.drawLine(QLineF(rotationPoint.x(), rotationPoint.y(), correctedCuttingPlanePoint_.x(), correctedCuttingPlanePoint_.y()));
+        }
+    }
+    return ReturnCode::OK;
+}
+
+ReturnCode CTDataset::correctAngle() {
+    if(isFemoralHeadCenterDefined_ && isCuttingPlaneDefined_ && !isAngleCorrected_) {
+        Eigen::Vector3d rotationCenter = std::get<0>(cuttingPlanePoints_.front()).cast<double>();
+        correctedPointsRotation_ = Eigen::AngleAxisd(-angle_FemoralHeadToCondyleMid_, Eigen::Vector3d::UnitZ())*correctedPointsRotation_;
+        correctedFemoralHeadCenter_ = (correctedPointsRotation_*(femoralHeadCenter_.cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+        correctedCuttingPlanePoint_ = (correctedPointsRotation_*(std::get<0>(cuttingPlanePoints_.back()).cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+        isAngleCorrected_ = true;
+        angle_FemoralHeadToCondyleMid_ = abs(std::acos(condyleAxis_.dot(femoralHeadToCondyleMid_) / (condyleAxis_.norm() * femoralHeadToCondyleMid_.norm()))-M_PI_2); // To Deg: ...*180/M_PI
+    }
+    return ReturnCode::OK;
+}
+
+
+ReturnCode CTDataset::drawFemoralHeadCenterAndCondyleAxis(QImage &image) const {
+    if (isFemoralHeadCenterDefined_ && !isRotated_) {
         QPainter painter(&image);
         // Just to get 100% sure we work in plane
         Eigen::Vector2d condyleMedial = index_To_LM_Map_.value(0)->head<2>().cast<double>();
@@ -500,10 +576,16 @@ QImage CTDataset::shadedBufferToQImage() const {
 
         // 3. Draw the line from P3 to the projected point
         painter.drawLine(QLineF(femoralHead.x(), femoralHead.y(), middlePoint.x(), middlePoint.y()));
-        qDebug() << "Angle: " << angle_FemoralHeadToCondyleMid_;
+        if (isAngleCorrected_) {
+            dashedPen.setColor(Qt::green);
+            painter.setPen(dashedPen);
+            painter.drawLine(QLineF(correctedFemoralHeadCenter_.x(), correctedFemoralHeadCenter_.y(), middlePoint.x(), middlePoint.y()));
+        }
+        qDebug() << "Angle: " << angle_FemoralHeadToCondyleMid_*180/M_PI;
     }
-    return image;
+    return ReturnCode::OK;
 }
+
 
 /**
  * @details
@@ -790,37 +872,53 @@ ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int gre
     *vectorPtr = lm2;
     vectorPtr = index_To_LM_Map_[blueLMIndex];
     *vectorPtr = lm3;
-    translationToCT_ = -diffTranslation;
+    translationToCT_ = diffTranslation;
     rotation_to_origin_ = rotation_matrix.transpose();
     rotationMatrix_.setIdentity();
+
     return ReturnCode::OK;
 }
 
-QImage CTDataset::planningLayerToQImage() {
-    // QImage create in function as exact format is needed and checking format and size would be unperformant
-    constexpr QImage::Format format = QImage::Format_RGB32;
-    // Create a QImage to store the Image Data. This is later used as return value
-    QImage image(this->width_, this->height_, format);
-    image.fill(Qt::black);
-    // Nach Planning ist z für alle LMs gleich
-    const int layer = std::get<0>(landmarks_.front()).z();
-    // Sorting tested. Isn't worth it
-    // Create for loop such it is Thread safe
-    for (int i=0;i<sparseIsolatedRegion_.size();i++) {
-        Eigen::Vector3i point = sparseIsolatedRegion_[i];
-        if (point(2) == layer && point(0)>=0 && point(0)<width_ && point(1)>=0 && point(1)<height_) {
-            const int index = point(1)*height_+point(0);
-            uchar* bits = image.bits() + 4 * index; // Set the pointer to the correct position in the QImage
-            *bits++ = 255; // Blue
-            *bits++ = 255; // Green
-            *bits++ = 255; // Red
-            *bits++ = 255; // Alpha (transparency)
+ReturnCode CTDataset::savePlanning(QString &filename) {
+    if (filename != "") {
+        QFile file(QFileInfo(filename).absoluteFilePath());
+        if (!file.open(QIODevice::WriteOnly)){
+            return ReturnCode::COULD_NOT_OPEN_FILE; //Aborted
         }
+        //All ok - save data
+        QTextStream out(&file);
+        Eigen::Vector3i lm1 = *index_To_LM_Map_.value(0) + translationToCT_;
+        Eigen::Vector3i lm2 = *index_To_LM_Map_.value(1) + translationToCT_;
+        Eigen::Vector3i lm3 = *index_To_LM_Map_.value(2) + translationToCT_;
+
+        lm2 = (rotation_to_origin_*(lm2.cast<double>()-lm1.cast<double>())+lm1.cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+        lm3 = (rotation_to_origin_*(lm3.cast<double>()-lm1.cast<double>())+lm1.cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+        out << "Landmarken in Ursprungskoordinaten:" << Qt::endl;
+        out << "Posterior Medial Condyle: " << lm1.x() << " " << lm1.y() << " " << lm1.z() << Qt::endl;
+        out << "Posterior Lateral Condyle: " << lm2.x() << " " << lm2.y() << " " << lm2.z() << Qt::endl;
+        out <<"Trochanter Minor: " << lm3.x() << " " << lm3.y() << " " << lm3.z() << Qt::endl;
+
+        out << "Landmarken in Referenz Koordinaten:" << Qt::endl;
+        out << "Posterior Medial Condyle: " << index_To_LM_Map_.value(0)->x() << " " << index_To_LM_Map_.value(0)->y() << " " << index_To_LM_Map_.value(0)->z() << Qt::endl;
+        out << "Posterior Lateral Condyle: " << index_To_LM_Map_.value(1)->x() << " " << index_To_LM_Map_.value(1)->y() << " " << index_To_LM_Map_.value(1)->z() << Qt::endl;
+        out << "Trochanter Minor: " << index_To_LM_Map_.value(2)->x() << " " << index_To_LM_Map_.value(2)->y() << " " << index_To_LM_Map_.value(2)->z() << Qt::endl;
+
+        out << "-----Koordinaten im Ursprungskoordinatensystem-----" << Qt::endl;
+
+
+        out << "-----Koordinaten im Referenz Koordinatensystem-----" << Qt::endl;
+        out << "Femurkopfzentrum vor Korrektur: " << femoralHeadCenter_.x() << " " << femoralHeadCenter_.y() << " " << femoralHeadCenter_.z() << Qt::endl;
+        out << "Femurkopfzentrum nach Korrektur: " << correctedFemoralHeadCenter_.x() << " " << correctedFemoralHeadCenter_.y() << " " << correctedFemoralHeadCenter_.z() << Qt::endl;
+        out << "Korrekturwinkel: " << angle_FemoralHeadToCondyleMid_ << Qt::endl;
+        out << "Schnittebene: " << Qt::endl;
+        out << "Rotationspunkt: " << std::get<0>(cuttingPlanePoints_.front()).x() << " " << std::get<0>(cuttingPlanePoints_.front()).y() << " " << std::get<0>(cuttingPlanePoints_.front()).z() << Qt::endl;
+        out << "Schnittebene Punkt 2: " << std::get<0>(cuttingPlanePoints_.back()).x() << " " << std::get<0>(cuttingPlanePoints_.back()).y() << " " << std::get<0>(cuttingPlanePoints_.back()).z() << Qt::endl;
+
+
+        file.close();
     }
-    return image;
+    return ReturnCode::OK;
 }
-
-
 
 
 /**
@@ -850,6 +948,8 @@ CTDataset& CTDataset::operator=(const CTDataset &other) {
         renderingThreshold_ = other.renderingThreshold_;
         renderingActive_ = other.renderingActive_; // int for consistency with segmentationActive_
         rotationMatrix_ = other.rotationMatrix_;
+        correctedPointsRotation_ = other.correctedPointsRotation_;
+        rotation_to_origin_ = other.rotation_to_origin_;
 
         landmarks_ = other.landmarks_;
         data_ = new short[size_];

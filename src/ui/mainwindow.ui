@@ -20,9 +20,12 @@
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <layout class="QHBoxLayout" name="horizontalLayout" stretch="4,0,0">
+   <layout class="QHBoxLayout" name="horizontalLayout" stretch="8,0,0">
     <item>
-     <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0,0">
+     <layout class="QVBoxLayout" name="verticalLayout" stretch="8,0,0">
+      <property name="sizeConstraint">
+       <enum>QLayout::SizeConstraint::SetNoConstraint</enum>
+      </property>
       <item>
        <layout class="QHBoxLayout" name="horizontalLayout_2">
         <item>
@@ -76,10 +79,27 @@
        <layout class="QVBoxLayout" name="verticalLayout_13">
         <item>
          <layout class="QHBoxLayout" name="horizontalLayout_17">
+          <property name="sizeConstraint">
+           <enum>QLayout::SizeConstraint::SetDefaultConstraint</enum>
+          </property>
+          <item>
+           <widget class="QLabel" name="label">
+            <property name="text">
+             <string>Rotation:</string>
+            </property>
+           </widget>
+          </item>
           <item>
            <widget class="QPushButton" name="lockrotation_Pushbutton">
             <property name="text">
-             <string>Rotation Sperren</string>
+             <string>Sperren</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="resetRotation_Pushbutton">
+            <property name="text">
+             <string>Zurücksetzen</string>
             </property>
            </widget>
           </item>
@@ -117,6 +137,12 @@
         </item>
         <item>
          <widget class="QPushButton" name="loadImageButton">
+          <property name="minimumSize">
+           <size>
+            <width>80</width>
+            <height>50</height>
+           </size>
+          </property>
           <property name="text">
            <string>load Image</string>
           </property>
@@ -156,6 +182,12 @@
       </item>
       <item>
        <widget class="QLabel" name="layerLabel">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="MinimumExpanding" vsizetype="Preferred">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
         <property name="text">
          <string>Layer</string>
         </property>
@@ -271,7 +303,7 @@
        <enum>QTabWidget::TabShape::Rounded</enum>
       </property>
       <property name="currentIndex">
-       <number>1</number>
+       <number>0</number>
       </property>
       <property name="elideMode">
        <enum>Qt::TextElideMode::ElideNone</enum>

@@ -23,6 +23,7 @@
 #include <QPoint>
 #include <QPen>
 #include <QPainter>
+#include <QFileInfo>
 
 enum class ReturnCode {
     OK,
@@ -36,6 +37,7 @@ enum class ReturnCode {
     TOO_MANY_LANDMARKS,
     LANDMARK_OUT_OF_BOUNDS,
     DUPLICATE_LANDMARKS,
+    LAST_POINT_SELECTED,
 };
 
 /**
@@ -110,6 +112,16 @@ public:
         renderingThreshold_ = threshold;
     }
 
+    void setAngle_FemoralHeadToCondyleMid(double angle) {
+        if (isCuttingPlaneDefined_) {
+            angle_FemoralHeadToCondyleMid_ = angle;
+            Eigen::Vector3d rotationCenter = std::get<0>(cuttingPlanePoints_.front()).cast<double>();
+            correctedPointsRotation_ = Eigen::AngleAxisd(-angle_FemoralHeadToCondyleMid_, Eigen::Vector3d::UnitZ())*correctedPointsRotation_;
+            correctedFemoralHeadCenter_ = (correctedPointsRotation_*(femoralHeadCenter_.cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+            correctedCuttingPlanePoint_ = (correctedPointsRotation_*(std::get<0>(cuttingPlanePoints_.back()).cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+        }
+    }
+
     /**
      * Header only function to set the Rendering Active variable.
      * @param[in] active sets the Rendering Active variable. 1 is active, 0 is inactive
@@ -147,7 +159,7 @@ public:
 
     void calcPlanningAxis();
 
-    void calculate2DAngle(Eigen::Vector2d &v1, Eigen::Vector2d &v2);
+    double calculate2DAngle(Eigen::Vector2d &v1, Eigen::Vector2d &v2);
 
 
     /**
@@ -157,6 +169,8 @@ public:
      */
     ReturnCode addLandmark(const std::tuple<Eigen::Vector3i, int> &landmark, bool is3D);
 
+    ReturnCode addCuttingPlanePoints(int x, int y);
+
     ReturnCode clearLandmarks();
 
     /**
@@ -164,6 +178,8 @@ public:
      * @return Returns the number of Landmarks in the Image
      */
     [[nodiscard]] int getLandmarkCount() const {return landmarks_.size();}
+
+    [[nodiscard]] int getCuttingPointsCount() const {return cuttingPlanePoints_.size();}
 
 
     /**
@@ -241,14 +257,22 @@ public:
 
     ReturnCode calcPlaningCoordinates(const int redLMIndex, const int greenLMIndex, const int blueLMIndex);
 
-    QImage planningLayerToQImage();
+    ReturnCode correctAngle();
+
+    ReturnCode savePlanning(QString &filename);
 
     /**
      * @brief Operator overloading to copy the values correctly when assigning CTDataset=otherDTDataset
      */
     CTDataset& operator=(const CTDataset &other);
 
+protected:
 
+    ReturnCode drawMarkedPoints(QImage &image) const;
+
+    ReturnCode drawCuttingPlane(QImage &image) const;
+
+    ReturnCode drawFemoralHeadCenterAndCondyleAxis(QImage &image) const;
 
 private:
     size_t height_;
@@ -268,17 +292,23 @@ private:
     QColor hiddenColors[6] = {{100,0,0}, {0, 100, 0}, {0, 0, 100}, {100, 100, 0}, {100, 0, 100}, {0, 100, 100}};
     Eigen::Matrix3d rotationMatrix_;
     Eigen::Matrix3d rotation_to_origin_;
+    Eigen::Matrix3d correctedPointsRotation_;
     Eigen::Vector3i translationToCT_;
     Eigen::Vector3i femoralHeadCenter_;
+    Eigen::Vector3i correctedFemoralHeadCenter_;
+    Eigen::Vector3i correctedCuttingPlanePoint_;
+
     bool isFemoralHeadCenterDefined_ = false;
-    bool isNoRotation_ = true;
+    bool isRotated_ = false;
+    bool isCuttingPlaneDefined_ = false;
+    bool isAngleCorrected_ = false;
     QMap<int, Eigen::Vector3i*> index_To_LM_Map_;
     Eigen::Vector2d condyleAxis_;
     Eigen::Vector2d femoralHeadToCondyleMid_;
     double originalAngle_FemoralHeadToCondyleMid_ = 0.0;
     double angle_FemoralHeadToCondyleMid_ = 0.0;
 
-
+    QList<std::tuple<Eigen::Vector3i, int>> cuttingPlanePoints_;
     QList<std::tuple<Eigen::Vector3i, int>> landmarks_;
     short *data_;
     short *depthMap_;
