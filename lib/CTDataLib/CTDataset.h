@@ -71,12 +71,40 @@ public:
     CTDataset() : height_(0), width_(0), depth_(0), size_(0), currentWindowingCenter_(0), currentWindowingWidth_(800), currentLayer_(0), segmentationThreshold_(0), segmentationActive_(0), data_(nullptr), depthMap_(nullptr), shadedBuffer_(nullptr), isolatedRegion_(nullptr) {}
     ~CTDataset();
 
+    /**
+    * Getter for Pointer to raw CT image Data.
+    * @return data
+    */
     short* getData() {return data_;}
+    /**
+    * Getter for Pointer to DepthMap/DepthBuffer.
+    * @return depthMap
+    */
     short* getDepthMap() {return depthMap_;}
+    /**
+    * Getter for Pointer to ShadedBuffer.
+    * @return depthMap
+    */
     short* getShadedBuffer() {return shadedBuffer_;}
+    /**
+    * Getter for Pointer to IsolatedRegion in dimensions of original Raw CT image Data.
+    * @return isolatedRegion
+    */
     short* getIsolatedRegion() {return isolatedRegion_;}
+    /**
+    * Getter for Rendering Threshold
+    * @return renderingThreshold
+    */
     int getRenderingThreshold() {return renderingThreshold_;}
+    /**
+    * Getter for Reference for rotatable Isolated Region after Splitting Geometry in 2.
+    * @return rotatableIsolatedRegion
+    */
     std::vector<Eigen::Vector3i> &getRotatableIsolatedRegion() {return rotatableIsolatedRegion_;}
+    /**
+    * Getter for Reference for Solid Isolated Region after Splitting Geometry in 2.
+    * @return solidIsolatedRegion
+    */
     std::vector<Eigen::Vector3i> &getSolidIsolatedRegion() {return solidIsolatedRegion_;}
 
 
@@ -95,6 +123,10 @@ public:
      */
     void setLayer(const int layer){currentLayer_ = layer;}
 
+    /**
+     * Setter for the Bool isRotated -> Used for quick lookup if the Image is rotated
+     * @param isRotated
+     */
     void setIsRotated(const bool isRotated) {isRotated_ = isRotated;}
 
     /**
@@ -127,6 +159,12 @@ public:
         renderingThreshold_ = threshold;
     }
 
+    /**
+    * Setter for Angle_FemoralHeadToCondyleMid
+    * Also calculates the rotation Matrix for the corrected Points and the Rotation of the corrected Femoral Head Center and the Cutting Plane
+    * -
+    * @return rotatableIsolatedRegion
+    */
     void setAngle_FemoralHeadToCondyleMid(double angle) {
         if (isCuttingPlaneDefined_) {
             angle_FemoralHeadToCondyleMid_ = angle;
@@ -166,17 +204,50 @@ public:
      */
     [[nodiscard]] CTImageDims getImageDims() const {return {height_, width_, depth_};}
 
+/**
+* Getter for Reference of Sparse Represention of the Isolated Region.
+* @return sparseIsolatedRegion
+*/
     [[nodiscard]] std::vector<Eigen::Vector3i> &getSparseIsolatedRegion() {return sparseIsolatedRegion_;}
+
+/**
+* Getter for Reference of Sparse Represention of the Rotated Isolated Region.
+* @return rotatedSparseIsolatedRegion
+*/
     [[nodiscard]] std::vector<Eigen::Vector3i> &getRotatedSparseIsolatedRegion() {return rotatedSparseIsolatedRegion_;}
+
+/**
+* Getter for Reference of the Condyle Axis Vector.
+* @return condyleAxis
+*/
     [[nodiscard]] Eigen::Vector2d &getCondyleAxis() {return condyleAxis_;}
+
+/**
+* Getter for Reference of Femoral Head to the Condyle Midpoint Axis.
+* @return femoralHeadToCondyleMid
+*/
     [[nodiscard]] Eigen::Vector2d &getFemoralHeadToCondyleMid() {return femoralHeadToCondyleMid_;}
+
+/**
+* Getter for Reference of Cutting Plane Points.
+* @return cuttingPlanePoints
+*/
     [[nodiscard]] QList<std::tuple<Eigen::Vector3i, int>> &getCuttingPlanePoints() {return cuttingPlanePoints_;}
 
-
+/**
+* Setter for Femoral Head Center.
+*/
     void setFemoralHeadCenter(int x, int y);
 
+/**
+* Calculates the Condyle Axis and Femoral Head Center to Condyle Axis based on the Landmarks and Femoral Head Center.
+*/
     void calcPlanningAxis();
 
+    /**
+    * Calculates the Angle from the Femoral Head Center to the Position 90 Degrees to the Condyle Axis.
+    * return The Angle in Radians
+    */
     double calculateFemoralHeadDisplacementAngle();
 
 
@@ -187,8 +258,18 @@ public:
      */
     ReturnCode addLandmark(const std::tuple<Eigen::Vector3i, int> &landmark, bool is3D);
 
+/**
+* Function to add Cutting Plane Points (0- RotationAxis 1-Point2).
+* @param[in] x x-Coordinate of the Cutting Plane Point
+* @param[in] y y-Coordinate of the Cutting Plane Point
+* @return ReturnCode for Error Handling
+*/
     ReturnCode addCuttingPlanePoints(int x, int y);
 
+    /**
+     * Delete all Landmarks
+     * @return ReturnCode for Error Handling
+     */
     ReturnCode clearLandmarks();
 
     /**
@@ -197,6 +278,10 @@ public:
      */
     [[nodiscard]] int getLandmarkCount() const {return landmarks_.size();}
 
+    /**
+     * Getter Method for the Number of CuttingPlanePoints
+     * @return Returns the number of Cutting Points in the Image
+     */
     [[nodiscard]] int getCuttingPointsCount() const {return cuttingPlanePoints_.size();}
 
 
@@ -214,6 +299,9 @@ public:
      */
     [[nodiscard]] QImage toQImage() const;
 
+    /**
+* Function to clear Variables which are not needed, when jumping back to an older Point.
+*/
     ReturnCode setState(SoftwareState state);
 
     /**
@@ -230,6 +318,10 @@ public:
      */
     static ReturnCode renderDepthBuffer(short* inputDepthMap, const CTImageDims &dims, int s, short* shadedBuffer);
 
+
+    /**
+     * Deprecated Method to calculate the RenderDepthBuffer. Not optimized
+     */
     [[deprecated]] ReturnCode renderDepthBuffer_old();
 
     /**
@@ -243,11 +335,19 @@ public:
      */
     [[nodiscard]] QImage shadedBufferToQImage() const;
 
+    /**
+     * Function to Split the Isolated Region along the Cutting Plane
+     */
     ReturnCode splitIsolatedRegion();
 
-
+    /**
+     * Function to Calculate the DepthMap from a Sparse Representation of the Geometry
+     */
     static ReturnCode calculateSparseDepthMap(const std::vector<Eigen::Vector3i> &sparseInputData, const CTImageDims &dims, short* depthBuffer);
 
+    /**
+ * Function to Calculate the DepthMap from a Sparse Representation of the Geometry
+ */
     static ReturnCode rotateSplitRegionAndCreateDepthMap(std::vector<Eigen::Vector3i> &rotatableSparseRegion, std::vector<Eigen::Vector3i> &solidSparseRegion, const Eigen::Vector3d &rotCenter, const CTImageDims &dims, double angle, short* depthBuffer);
 
     /**
@@ -261,27 +361,53 @@ public:
     static ReturnCode applyWindow(int hu, int windowCenter, int windowWidth, uchar& greyValue);
 
     /**
-     *
+     * Region Growing Method to segment the Desired Bone in 3D
      */
     ReturnCode regionGrowing(const Eigen::Vector3i &seed);
 
-    ReturnCode regionGrowing_Hollow(const Eigen::Vector3i &seed);
+    /**
+     * Region Growing Method which results in a very Sparse Representation -> Too many artifacts. Do not use for now.
+     * Maybe use it during Rotation. Rotation is faster and in movement the artifacts are not important
+     */
+    [[deprecated]] ReturnCode regionGrowing_Hollow(const Eigen::Vector3i &seed);
 
-    ReturnCode rotate(const double angleX, const double angleY);
+    /**
+     * Deprecated Function for the Visual Rotation of the isolated Bone. Use rotate_and_calcSparseDepthMap
+     * Calulation of DepthMap can be done in same loop for higher efficiency
+     */
+    [[deprecated]] ReturnCode rotate(const double angleX, const double angleY);
 
+    /**
+    * Function for the Visual Rotation of the isolated Bone. DepthMap is also calculated while rotating.
+    */
     ReturnCode rotate_and_calcSparseDepthMap(const std::vector<Eigen::Vector3i> &sparseInputData, const CTImageDims &dims, const double angleX, const double angleY, short* depthBuffer);
 
+    /**
+     * Function to Sort the SparseIsolated Region. The hope is to guarantee faster access to specific coordinates in a sorted List.
+     */
     ReturnCode sortSparseIsolatedRegion();
 
+    /**
+     * Getter Function of segmentationActive -> Used to know is Segmentation on 2D image is activated
+     */
     [[nodiscard]] int isSegmentationActive() const {return segmentationActive_;}
 
+    /**
+    * Calculate and execute the Rotation so that the Bone is front facing
+    */
     ReturnCode calcPlaningCoordinates(const int redLMIndex, const int greenLMIndex, const int blueLMIndex);
 
+    /**
+     * Correct the "AufklappWinkel"
+     */
     double correctAngle();
 
     static Eigen::Vector3d Intersection(const Eigen::Vector3d &vPlaneNorm, const Eigen::Vector3d &vPlanePoint, const Eigen::Vector3d &vLineDirection, const Eigen::Vector3d &vLinePoint);
     static double DistancePointToPlane(const Eigen::Vector3d &vPlaneNorm, const Eigen::Vector3d &vPlanePoint, const Eigen::Vector3d &vPoint);
 
+    /**
+     * Function to save all needed Planning Data to a File
+     */
     ReturnCode savePlanning(QString &filename);
 
     /**
@@ -290,11 +416,17 @@ public:
     CTDataset& operator=(const CTDataset &other);
 
 protected:
-
+    /**
+    * Internal Function to Draw Cutting Points and Landmarks in ShadedBufferToQImage
+    */
     ReturnCode drawMarkedPoints(QImage &image) const;
-
+    /**
+    * Internal Function to Draw Cutting Plane in ShadedBufferToQImage
+    */
     ReturnCode drawCuttingPlane(QImage &image) const;
-
+    /**
+    * Internal Function to Draw the Femoral Head Center to Condyle Midpoint Axis
+    */
     ReturnCode drawFemoralHeadCenterAndCondyleAxis(QImage &image) const;
 
 private:

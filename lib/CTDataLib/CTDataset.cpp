@@ -62,6 +62,11 @@ ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, co
     return ReturnCode::OK; // Image was read successfully
 }
 
+/**
+ * @details Clears all variables which are not needed when jumping back to an older State
+ * @param state SoftwareState describing where we are in the Workflow right now
+ * @return ReturnCode for Error Handling
+ */
 ReturnCode CTDataset::setState(SoftwareState state) {
     switch(state) {
         case SoftwareState::INIT:
@@ -253,6 +258,11 @@ QImage CTDataset::toQImage() const {
     return image;
 }
 
+/**
+ * Sets the Femoral Head Center and also calculates the Condyle Axis from the Landmarks
+ * @param x x-Coordinate of the Femoral Head Center
+ * @param y y-Coordinate of the Femoral Head Center
+ */
 void CTDataset::setFemoralHeadCenter(int x, int y) {
     const int plane = std::get<0>(landmarks_.front()).z();
     const Eigen::Vector3d center(static_cast<double>(width_)/2.0,static_cast<double>(height_)/2.0,static_cast<double>(depth_)/2.0);
@@ -263,6 +273,10 @@ void CTDataset::setFemoralHeadCenter(int x, int y) {
     condyleAxis_ = (condyleMedial - condyleLateral);
 }
 
+/**
+ * @details
+ * Calculates the Condyle Axis and Femoral Head Center to Condyle Axis based on the Landmarks and Femoral Head Center.
+ */
 void CTDataset::calcPlanningAxis() {
     if(isFemoralHeadCenterDefined_) {
         Eigen::Vector2d condyleMedial = index_To_LM_Map_.value(0)->head<2>().cast<double>();
@@ -274,6 +288,10 @@ void CTDataset::calcPlanningAxis() {
 }
 
 // TODO FIX: Only correct for small angle!!
+/**
+ * @details Calculates the Angle from the Femoral Head Center to the Rotation Axis and then corrects the Angle back, as the Rotation axis is a bit too far
+ * @return The Angle in Radians, which the Femoral Center is displaced from being perpendicular to the Condyle Axis
+ */
 double CTDataset::calculateFemoralHeadDisplacementAngle() {
     Eigen::Vector3d condyleMid = (index_To_LM_Map_.value(0)->cast<double>() + index_To_LM_Map_.value(1)->cast<double>())/2.0;
     Eigen::Vector3d rotationCenter = std::get<0>(cuttingPlanePoints_.front()).cast<double>();
@@ -292,6 +310,12 @@ double CTDataset::calculateFemoralHeadDisplacementAngle() {
     return originalAngle_FemoralHeadToCondyleMid_;
 }
 
+/**
+ * @Details Adds Landmark to the Container and Rotates it back, if necessary
+ * @param[in] landmark A Tuple of the Landmarks Coordinates and the landmark number for secure color coding
+ * @param[in] is3D Bool if the Landmark Coordinates are from the 3D View: If yes -> Rotate the back to original coordinates
+ * @return ReturnCode for Error Handling
+ */
 ReturnCode CTDataset::addLandmark(const std::tuple<Eigen::Vector3i, int> &landmark, bool is3D) {
     if (landmarks_.size()<3) {
         Eigen::Vector3i coords = std::get<0>(landmark);
@@ -309,7 +333,12 @@ ReturnCode CTDataset::addLandmark(const std::tuple<Eigen::Vector3i, int> &landma
         return ReturnCode::TOO_MANY_LANDMARKS;
     }
 }
-
+/**
+ * @Details Adds Cutting Plane Point to the Container, Get the z Coordinate from Landmarks (We Work in a 2D Plane after Rotation to Reference Coordinates)
+ * @param[in] x x-Coordinate of the Cutting Plane Point
+ * @param[in] y y-Coordinate of the Cutting Plane Point
+ * @return ReturnCode for Error Handling
+ */
 ReturnCode CTDataset::addCuttingPlanePoints(int x, int y) {
     if (cuttingPlanePoints_.size()<2) {
         Eigen::Vector3i coords(x, y, std::get<0>(landmarks_.front()).z());
@@ -331,6 +360,10 @@ ReturnCode CTDataset::addCuttingPlanePoints(int x, int y) {
     }
 }
 
+/**
+* @details Function to clear the List of Landmarks
+* @return ReturnCode for Error Handling
+*/
 ReturnCode CTDataset::clearLandmarks() {
     landmarks_.clear();
     return ReturnCode::OK;
@@ -361,6 +394,10 @@ QImage CTDataset::toQImage_unoptimized(const int center, const int width) const 
  * Depth Map is then the z Position until the renderingThreshold_ is reached
  * Data is stored in the depthMap_ variable
  * Uses all available Threads for calculation
+ * @param[in] inputData Pointer to the Raw CT Data
+ * @param[in] dims The Dimensions of the Image
+ * @param[in] threshold The Threshold for the Depth Map
+ * @param[out] depthBuffer The Depth Map of the Image
  * @return ReturnCode for Error handling. Use ReturnCode for Error handling
  */
 ReturnCode CTDataset::calculateDepthMap(short* inputData, const CTImageDims &dims, int threshold, short* depthBuffer) {
@@ -397,17 +434,7 @@ ReturnCode CTDataset::calculateDepthMap(short* inputData, const CTImageDims &dim
     return ReturnCode::OK;
 }
 
-/**
- * @details
- * Function to render the Depth Buffer from the Depth Map
- * The resulting Shaded Depth Buffer is a 2D Render of the 3D Image.
- * The resulting Shaded Depth Buffer is calculated by going through the Depth Map and calculating the Illumination of each Pixel
- * Illumination is calculated by the formula: I = 255*sx*sy/sqrt((sx*Tx)^2+(sy*Ty)^2+(sx*sy)^2)
- * s is chosen to be constant and is set to 2 in all directions. Tx and Ty are the differences in Depth in x and y direction
- * The Shaded Depth Buffer is stored in the shadedBuffer_ variable
- * Uses all available Threads for calculation
- * @return ReturnCode for Error handling. Use ReturnCode for Error handling
- */
+
 ReturnCode CTDataset::renderDepthBuffer_old() {
     //Annahme: Aus z-Richtung:
     // I =255*sx*sy/sqrt((sx*Tx)^2+(sy*Ty)^2+(sx*sy)^2)
@@ -441,7 +468,21 @@ ReturnCode CTDataset::renderDepthBuffer_old() {
     }
     return ReturnCode::OK;
 }
-
+/**
+ * @details
+ * Function to render the Depth Buffer from the Depth Map
+ * The resulting Shaded Depth Buffer is a 2D Render of the 3D Image.
+ * The resulting Shaded Depth Buffer is calculated by going through the Depth Map and calculating the Illumination of each Pixel
+ * Illumination is calculated by the formula: I = 255*sx*sy/sqrt((sx*Tx)^2+(sy*Ty)^2+(sx*sy)^2)
+ * s is chosen to be constant and is set to 2 in all directions. Tx and Ty are the differences in Depth in x and y direction
+ * The Shaded Depth Buffer is stored in the shadedBuffer_ variable
+ * Uses all available Threads for calculation
+ * @param[in] inputDepthMap Pointer to the Depth Map to Calulate the Shaded Buffer on
+ * @param[in] dims The Dimensions of the Image
+ * @param[in] s The Step Size for the Illumination Calculation
+ * @param[out] shadedBuffer The Shaded Depth Buffer
+ * @return ReturnCode for Error handling. Use ReturnCode for Error handling
+ */
 ReturnCode CTDataset::renderDepthBuffer(short* inputDepthMap, const CTImageDims &dims, int s, short* shadedBuffer) {
     //Annahme: Aus z-Richtung:
     // I =255*sx*sy/sqrt((sx*Tx)^2+(sy*Ty)^2+(sx*sy)^2)
@@ -449,7 +490,6 @@ ReturnCode CTDataset::renderDepthBuffer(short* inputDepthMap, const CTImageDims 
     // Do possible calculation outside of loop
     const int lowerBound = static_cast<int>(std::floor(s/2));
     const int upperBound = static_cast<int>(std::ceil(s/2));
-
     // Doesn't have to be parallelized with std::threads. Using OpenMP to minimize overhead
 #pragma omp parallel for
     for(int i=0;i<dims.height;i++) {
@@ -479,7 +519,8 @@ ReturnCode CTDataset::renderDepthBuffer(short* inputDepthMap, const CTImageDims 
 /**
  * @details
  * Creates a QImage from the rendered Depth Map generated by the renderDepthBuffer function
- * Also includes the Landmarks in the Image
+ * Grown to the Rendering Pipeline as all extra drawing make sense in this step.
+ * Also draws Cutting Plane, Landmarks and all the Axis
  * @return The QImage with the rendered Depth Map and the Landmarks
  */
 QImage CTDataset::shadedBufferToQImage() const {
@@ -511,7 +552,10 @@ QImage CTDataset::shadedBufferToQImage() const {
     return image;
 }
 
-
+/** @details
+ * Function to Draw the Landsmarks and Cutting Plane Points. Does not use QPainter Ellipse as this Code is from the first lectures
+* @param[out] image The QImage to draw the Landmarks and Cutting Plane Points on
+*/
 ReturnCode CTDataset::drawMarkedPoints(QImage &image) const {
     if(!landmarks_.isEmpty()) {
         // Define vars before Loop
@@ -561,6 +605,11 @@ ReturnCode CTDataset::drawMarkedPoints(QImage &image) const {
     return ReturnCode::OK;
 }
 
+/**
+ * @details Function to draw the cutting plane from the CuttingPlanePoints and to draw the rotated Cutting Plane
+ * @param[out] image The QImage to draw the Cutting Plane on
+ * @return ReturnCode for Error Handling
+ */
 ReturnCode CTDataset::drawCuttingPlane(QImage &image) const {
     if (isCuttingPlaneDefined_ && !isRotated_) {
         QPainter painter(&image);
@@ -581,6 +630,10 @@ ReturnCode CTDataset::drawCuttingPlane(QImage &image) const {
     return ReturnCode::OK;
 }
 
+/**
+ * Function to rotate the Femoral Head Center to be perpendicular to the Condyle Axis
+ * @return The Angle in Radians
+ */
 double CTDataset::correctAngle() {
     Eigen::Vector3d condyleMid = (index_To_LM_Map_.value(0)->cast<double>() + index_To_LM_Map_.value(1)->cast<double>())/2.0;
     Eigen::Vector3d rotationCenter = std::get<0>(cuttingPlanePoints_.front()).cast<double>();
@@ -603,11 +656,14 @@ double CTDataset::correctAngle() {
     return originalAngle_FemoralHeadToCondyleMid_;
 }
 
-
+/**
+ * @details Function to draw the Femoral Head Center and the Condyle Axis on the Image
+ * @param[out] image The QImage the Axis are drawn on
+ * @return ReturnCode for Error Handling
+ */
 ReturnCode CTDataset::drawFemoralHeadCenterAndCondyleAxis(QImage &image) const {
     if (isFemoralHeadCenterDefined_ && !isRotated_) {
         QPainter painter(&image);
-        // Just to get 100% sure we work in plane
         Eigen::Vector2d condyleMedial = index_To_LM_Map_.value(0)->head<2>().cast<double>();
         Eigen::Vector2d condyleLateral = index_To_LM_Map_.value(1)->head<2>().cast<double>();
         Eigen::Vector2d femoralHead = femoralHeadCenter_.head<2>().cast<double>();
@@ -657,11 +713,13 @@ ReturnCode CTDataset::drawFemoralHeadCenterAndCondyleAxis(QImage &image) const {
             painter.setPen(dashedPen);
             painter.drawLine(QLineF(correctedFemoralHeadCenter_.x(), correctedFemoralHeadCenter_.y(), middlePoint.x(), middlePoint.y()));
         }
-        qDebug() << "Angle: " << angle_FemoralHeadToCondyleMid_*180/M_PI;
     }
     return ReturnCode::OK;
 }
-
+/**
+* @details Splits the Sparse Isolated Region in 2 Regions based on the Cutting Plane. This is done in parallel.
+* @return ReturnCode for Error Handling
+*/
 ReturnCode CTDataset::splitIsolatedRegion() {
     Eigen::Vector3i rotationCenter = std::get<0>(cuttingPlanePoints_.front());
     Eigen::Vector3i cuttingPlaneP2 = std::get<0>(cuttingPlanePoints_.back());
@@ -672,16 +730,28 @@ ReturnCode CTDataset::splitIsolatedRegion() {
     for (int i=0;i<sparseIsolatedRegion_.size();i++) {
         Eigen::Vector3i point = sparseIsolatedRegion_[i];
         if (point.y()<m*point.x()+b) {
-            #pragma omp critical
+            #pragma omp critical // Synchronize the access to the vector
             rotatableIsolatedRegion_.emplace_back(point);
         } else {
-            #pragma omp critical
+            #pragma omp critical // Syncronize the access to the vector
             solidIsolatedRegion_.emplace_back(point);
         }
     }
     return ReturnCode::OK;
 }
 
+/**
+ * @details
+ * Rotates the rotatable split Region of the segmented Bone and creates a DepthMap. For the Solid Part of the Bone Only creates depthMap
+ *
+ * @param[in] rotatableSparseRegion Sparse Representation of the rotatable Region
+ * @param[in] solidSparseRegion Sparse Representation of the Non Rotatable Region
+ * @param[in] rotCenter The Center to rotate around
+ * @param[in] dims The image Dimensions
+ * @param[in] angle The Angle to rotate
+ * @param[out] depthBuffer The DepthBuffer to write the finished, rotated DepthMap to
+ * @return RetunrCode for Error Handling
+ */
 ReturnCode CTDataset::rotateSplitRegionAndCreateDepthMap(std::vector<Eigen::Vector3i> &rotatableSparseRegion, std::vector<Eigen::Vector3i> &solidSparseRegion, const Eigen::Vector3d &rotCenter, const CTImageDims &dims, double angle, short* depthBuffer) {
     Eigen::Matrix3d rotMat = Eigen::Matrix3d::Identity();
     rotMat = Eigen::AngleAxisd(angle/180.0*M_PI, Eigen::Vector3d::UnitZ())*rotMat;
@@ -738,7 +808,12 @@ ReturnCode CTDataset::applyWindow (const int hu, const int windowCenter, const i
     //success
     return ReturnCode::OK;
 }
-
+/**
+* @details
+* Region Growing Algorithm to Segment the Bone in 3D based on a Seed on the Bone. A Hollow Sparse Representation is saved and a Representation in Full Raw CT Image Dimensions is saved
+* @param[in] seed The Seed for the Region Growing Algorithm
+* @retunr ReturnCode for Error Handling
+*/
 ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed) {
     // Naive Approach - To be optmized
     // Queue is faster than Vector if no random access is needed
@@ -783,6 +858,12 @@ ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed) {
 
 }
 
+/**
+ *@details
+ * Not 100% Working Region Growing Algorithm with an even Sparser Representation of the isolated Bone. Leads to artifacts, but working with this data is super fast -> Maybe use in motion
+ * @param seed The Seed for the Region Growing Algorithm
+ * @return ReturnCode for Error Handling
+ */
 ReturnCode CTDataset::regionGrowing_Hollow(const Eigen::Vector3i &seed) {
     // Naive Approach - To be optmized
     // Queue is faster than Vector if no random access is needed
@@ -838,6 +919,13 @@ ReturnCode CTDataset::regionGrowing_Hollow(const Eigen::Vector3i &seed) {
     return ReturnCode::OK;
 }
 
+/**
+ *@details
+ * Deprecated Function to Rotate the Sparse Isolated Region. Not used in the final implementation
+ * @param angleX The Angle to rotate around the X-Axis
+ * @param angleY The Angle to rotate arounf the Y-Axis
+ * @return
+ */
 ReturnCode CTDataset::rotate(const double angleX, const double angleY) {
     // Todo: Test and Optimize
     //Eigen::Matrix3d rotMat;
@@ -855,7 +943,14 @@ ReturnCode CTDataset::rotate(const double angleX, const double angleY) {
     return ReturnCode::OK;
 }
 
-
+/**
+* @details Function for the Visual Rotation of the Sparse Isolated Region and create the DepthBuffer -> Is more optmizied than rotate, as Rotation and DepthMap calcluation can be combined.
+* @param[in] sparseInputData The Sparse Input Data to rotate
+* @param[in] dims The Image Dimensions
+* @param[in] angleX The Angle to rotate around the X-Axis
+* @param[in] angleY The Angle to rotate around the Y-Axis
+* @param[out] depthBuffer The DepthBuffer to write the DepthMap to
+*/
 ReturnCode CTDataset::rotate_and_calcSparseDepthMap(const std::vector<Eigen::Vector3i> &sparseInputData, const CTImageDims &dims, const double angleX, const double angleY, short *depthBuffer) {
     //Combining Rotation and Depth Map Calculation leads to around 90fps (from 7 on single core or 13 in parallel)
     rotationMatrix_ = Eigen::AngleAxisd(angleX/180.*M_PI, Eigen::Vector3d::UnitX())*rotationMatrix_;
@@ -875,8 +970,8 @@ ReturnCode CTDataset::rotate_and_calcSparseDepthMap(const std::vector<Eigen::Vec
 }
 
 /**
- *
- * @return
+ *@details Function to Sort the Sparse Isolated Region. First by Z, then by X and then by Y. Can be used for a faster Access of the List
+ * @return ReturnCode for Error Handling
  */
 ReturnCode CTDataset::sortSparseIsolatedRegion() {
     std::sort(sparseIsolatedRegion_.begin(), sparseIsolatedRegion_.end(), [](const Eigen::Vector3i& a, const Eigen::Vector3i& b) {
@@ -889,6 +984,13 @@ ReturnCode CTDataset::sortSparseIsolatedRegion() {
     return ReturnCode::OK;
 }
 
+/**
+* @details Function to Calculate the DepthMap from the Sparse Input Data. The DepthMap is calculated by looking at each Voxel and checking if in that x and y position there already is one with a smaller z.
+* The Bone in the examples lead to around 80000-90000 lookups compared to 512*512 (262144) calculation of the Depth.
+* @param[in] sparseInputData The Sparse Input Data to calculate the DepthMap from
+* @param[in] dims The Image Dimensions
+* @param[out] depthBuffer The DepthBuffer to write the DepthMap to
+*/
 ReturnCode CTDataset::calculateSparseDepthMap(const std::vector<Eigen::Vector3i> &sparseInputData, const CTImageDims &dims, short *depthBuffer) {
     // Annahme: Blickrichtung: z=0->z=depth_
     if(dims.depth<2) {
@@ -906,6 +1008,17 @@ ReturnCode CTDataset::calculateSparseDepthMap(const std::vector<Eigen::Vector3i>
     return ReturnCode::OK;
 }
 
+/**
+ * @details
+ * Calculate the Rotation so the Geometry is front facing and P1.x() == P2.x() and P1.z() == P2.z() == P3.z().
+ * This is done finding which landmark relates to which description.
+ * Then rotations around the Posterior Medial Condyle are done and the whole Object is moved more to the center, so it is never out of Bounds after Rotation
+ * The Sparse Isolated Region will be overwritten with new values to not combine rotations around different Centers in one Matrix
+ * @param[in] redLMIndex The Index from the UI to determine which Landmark the Red one is
+ * @param[in] greenLMIndex The Index from the UI to determine which Landmark the Green one is
+ * @param[in] blueLMIndex The Index from the UI to determine which Landmark the Blue one is
+ * @return ReturnCode for Error Handling
+ */
 ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int greenLMIndex, const int blueLMIndex) {
     // Referenzkoordinaten stimmen -> Now: Do it fast!
     QList<std::tuple<Eigen::Vector3i, int> >::iterator it = landmarks_.begin();
@@ -913,20 +1026,6 @@ ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int gre
     index_To_LM_Map_[redLMIndex] = &std::get<0>(*it);
     index_To_LM_Map_[greenLMIndex] = &std::get<0>(*++it);
     index_To_LM_Map_[blueLMIndex] = &std::get<0>(*++it);
-  /*  Eigen::Vector3i point1(140, 273, 226);
-    Eigen::Vector3i point2(115, 294, 215);
-    Eigen::Vector3i point3(160, 332, 37);
-
-    // Allocate memory for the points
-    Eigen::Vector3i* ptr1 = new Eigen::Vector3i(point1);
-    Eigen::Vector3i* ptr2 = new Eigen::Vector3i(point2);
-    Eigen::Vector3i* ptr3 = new Eigen::Vector3i(point3);
-
-    // Insert into the QMap
-    index_To_LM_Map.insert(0, ptr1);
-    index_To_LM_Map.insert(1, ptr2);
-    index_To_LM_Map.insert(2, ptr3);
-*/
     //Durch Mapping gilt immer:
     // Index: 0 is Posterior Medial Condyle
     // Index: 1 is Posterior Lateral Condyle
@@ -935,9 +1034,6 @@ ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int gre
     const Eigen::Vector3i* center = index_To_LM_Map_.value(0);
     const Eigen::Vector3d p3End(static_cast<double>(width_)/2.0,static_cast<double>(height_)/4.0,static_cast<double>(depth_)/2.0);
 
-    // lokale x-Achse: Posterior Lateral Condyle - Posterior Medial Condyle
-    // lokale z-Achse: Trochanter Minor - senkrecht auf x achse
-    //
     std::fill(depthMap_, depthMap_+height_*width_, depth_-1);
 
     // Drehung um Z Achse, bis p2.y=P1.y
@@ -964,6 +1060,7 @@ ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int gre
     //Manchmal führt die Rotation zum komischen Ergebnissen: Bild irgendwo zentraler verschieben:
     Eigen::Vector3i diffTranslation = (p3 - p3End).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
 
+    //Apply the final rotation and translation to the Sparse Isolated Region
 #pragma omp parallel for
     for (int i=0; i<sparseIsolatedRegion_.size(); i++) {
         sparseIsolatedRegion_[i] = (rotation_matrix*(sparseIsolatedRegion_[i].cast<double>()-center->cast<double>())+center->cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
@@ -973,7 +1070,7 @@ ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int gre
         }
     }
 
-    // Super naive solution to apply rotation and translation to Landmarks -> Optimize
+    // Super naive solution to apply rotation and translation to Landmarks
     Eigen::Vector3i lm1 = *index_To_LM_Map_.value(0);
     Eigen::Vector3i lm2 = *index_To_LM_Map_.value(1);
     Eigen::Vector3i lm3 = *index_To_LM_Map_.value(2);
@@ -991,8 +1088,8 @@ ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int gre
     *vectorPtr = lm3;
     translationToCT_ = diffTranslation;
     rotation_to_origin_ = rotation_matrix.transpose();
+    // Set RotationMatrix to Identity as the Sparse Region Data is overwritten
     rotationMatrix_.setIdentity();
-
     return ReturnCode::OK;
 }
 
@@ -1058,7 +1155,11 @@ Eigen::Vector3d CTDataset::Intersection(const Eigen::Vector3d &vPlaneNorm, const
     }
 }
 
-
+/**
+ * @details Saves all the necessary Information, which are needed to recreate the Planning to a File.
+ * @param filename The Filename, containing the whole Path, to save the Planning to
+ * @return ReturnCode for Error Handling
+ */
 ReturnCode CTDataset::savePlanning(QString &filename) {
     if (filename != "") {
         QFile file(QFileInfo(filename).absoluteFilePath());
