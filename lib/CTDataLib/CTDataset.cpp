@@ -62,6 +62,95 @@ ReturnCode CTDataset::readImage(const QString &filepath, const size_t height, co
     return ReturnCode::OK; // Image was read successfully
 }
 
+ReturnCode CTDataset::setState(SoftwareState state) {
+    switch(state) {
+        case SoftwareState::INIT:
+            // Cannot come back to init.
+            return ReturnCode::OK;
+        case SoftwareState::IMAGE_LOADED:
+            return ReturnCode::OK;
+        case SoftwareState::RENDERED3D:
+            rotationMatrix_.setIdentity();
+            rotation_to_origin_.setIdentity();
+            correctedPointsRotation_.setIdentity();
+            translationToCT_.setIdentity();
+            femoralHeadCenter_.setIdentity();
+            correctedFemoralHeadCenter_.setIdentity();
+            correctedCuttingPlanePoint_.setIdentity();
+            isFemoralHeadCenterDefined_ = false;
+            isRotated_ = false;
+            isCuttingPlaneDefined_ = false;
+            isAngleCorrected_ = false;
+            index_To_LM_Map_.clear();
+            condyleAxis_.setIdentity();
+            femoralHeadToCondyleMid_.setIdentity();
+            originalAngle_FemoralHeadToCondyleMid_ = 0.0;
+            angle_FemoralHeadToCondyleMid_ = 0.0;
+            cuttingPlanePoints_.clear();
+            landmarks_.clear();
+            std::fill(isolatedRegion_, isolatedRegion_ + size_, 0);
+            sparseHollowRegion_.clear();
+            rotatedSparseIsolatedRegion_.clear();
+            sparseIsolatedRegion_.clear();
+            return ReturnCode::OK;
+        case SoftwareState::REGION_GROWN:
+            rotationMatrix_.setIdentity();
+            rotation_to_origin_.setIdentity();
+            correctedPointsRotation_.setIdentity();
+            translationToCT_.setIdentity();
+            femoralHeadCenter_.setIdentity();
+            correctedFemoralHeadCenter_.setIdentity();
+            correctedCuttingPlanePoint_.setIdentity();
+            isFemoralHeadCenterDefined_ = false;
+            isRotated_ = false;
+            isCuttingPlaneDefined_ = false;
+            isAngleCorrected_ = false;
+            index_To_LM_Map_.clear();
+            condyleAxis_.setIdentity();
+            femoralHeadToCondyleMid_.setIdentity();
+            originalAngle_FemoralHeadToCondyleMid_ = 0.0;
+            angle_FemoralHeadToCondyleMid_ = 0.0;
+            cuttingPlanePoints_.clear();
+            landmarks_.clear();
+            return ReturnCode::OK;
+        case SoftwareState::COORDINATE_SYSTEM_DEFINED:
+            correctedPointsRotation_.setIdentity();
+            femoralHeadCenter_.setIdentity();
+            correctedFemoralHeadCenter_.setIdentity();
+            correctedCuttingPlanePoint_.setIdentity();
+            isFemoralHeadCenterDefined_ = false;
+            isCuttingPlaneDefined_ = false;
+            isAngleCorrected_ = false;
+            cuttingPlanePoints_.clear();
+            isRotated_ = false;
+            return ReturnCode::OK;
+        case SoftwareState::CUTTING_PLANE_DEFINED:
+            correctedPointsRotation_.setIdentity();
+            correctedFemoralHeadCenter_.setIdentity();
+            correctedCuttingPlanePoint_.setIdentity();
+            isAngleCorrected_ = false;
+            return ReturnCode::OK;
+        case SoftwareState::PLANNING_FINISHED:
+            return ReturnCode::OK;
+        case SoftwareState::RESET_ROTATION:
+            rotationMatrix_.setIdentity();
+            isRotated_ = false;
+            const Eigen::Vector3d center(static_cast<double>(width_)/2.0,static_cast<double>(height_)/2.0,static_cast<double>(depth_)/2.0);
+            int sparseRegionSize = sparseIsolatedRegion_.size();
+            std::fill(depthMap_, depthMap_+height_*width_, depth_-1);
+            #pragma omp parallel for
+            for (int i=0; i<sparseRegionSize;i++){
+                Eigen::Vector3i point = sparseIsolatedRegion_[i];
+                point = (rotationMatrix_*(point.cast<double>()-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+                if (point(0)>=0 && point(0)<width_ && point(1)>=0 && point(1)<height_ && point(2)>=0 && point(2)<depth_ && point(2) < depthMap_[point(1)*width_ + point(0)]) {
+                    depthMap_[point(1)*width_ + point(0)] = point(2);
+                }
+            }
+        return ReturnCode::OK;
+    }
+
+}
+
 /**
  * @details
  * Function uses internally stored Image Dimensions and Windowing Parameters to create a 2D QImage
@@ -171,7 +260,6 @@ void CTDataset::setFemoralHeadCenter(int x, int y) {
     femoralHeadCenter_ = (rotationMatrix_.transpose()*(Eigen::Vector3d(x, y, plane)-center)+center).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
     Eigen::Vector2d condyleMedial = index_To_LM_Map_.value(0)->head<2>().cast<double>();
     Eigen::Vector2d condyleLateral = index_To_LM_Map_.value(1)->head<2>().cast<double>();
-    Eigen::Vector2d femoralHead = femoralHeadCenter_.head<2>().cast<double>();
     condyleAxis_ = (condyleMedial - condyleLateral);
 }
 
@@ -186,8 +274,20 @@ void CTDataset::calcPlanningAxis() {
 }
 
 // TODO FIX: Only correct for small angle!!
-double CTDataset::calculate2DAngle(Eigen::Vector2d &v1, Eigen::Vector2d &v2) {
-    originalAngle_FemoralHeadToCondyleMid_ = abs(std::acos(v1.dot(v2) / (v1.norm() * v2.norm()))-M_PI_2); // To Deg: ...*180/M_PI
+double CTDataset::calculateFemoralHeadDisplacementAngle() {
+    Eigen::Vector3d condyleMid = (index_To_LM_Map_.value(0)->cast<double>() + index_To_LM_Map_.value(1)->cast<double>())/2.0;
+    Eigen::Vector3d rotationCenter = std::get<0>(cuttingPlanePoints_.front()).cast<double>();
+    Eigen::Vector3d diff = femoralHeadCenter_.cast<double>() - rotationCenter;
+    double initAngle = std::atan2(diff.y(), diff.x());
+    // Drehung geht noch zu weit. -> Drehung vorher abbrechen;
+    double targetX = condyleMid.x() - rotationCenter.x(); // Relative to Rotation Center
+    double targetAngle = std::acos(targetX / diff.norm());
+    double rotationAngle = targetAngle - initAngle;
+    originalAngle_FemoralHeadToCondyleMid_ = rotationAngle; // Aus irgendeinem Grund muss rotationAngle für die Berechnung der Matrix angegeben werden
+    Eigen::Matrix3d rotation_matrix = Eigen::Matrix3d::Identity();
+    rotation_matrix = Eigen::AngleAxisd(originalAngle_FemoralHeadToCondyleMid_, Eigen::Vector3d::UnitZ())*rotation_matrix;
+    correctedFemoralHeadCenter_ = (rotation_matrix*(femoralHeadCenter_.cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+    //originalAngle_FemoralHeadToCondyleMid_ = abs(std::acos(v1.dot(v2) / (v1.norm() * v2.norm()))-M_PI_2); // To Deg: ...*180/M_PI
     angle_FemoralHeadToCondyleMid_ = originalAngle_FemoralHeadToCondyleMid_;
     return originalAngle_FemoralHeadToCondyleMid_;
 }
@@ -263,40 +363,6 @@ QImage CTDataset::toQImage_unoptimized(const int center, const int width) const 
  * Uses all available Threads for calculation
  * @return ReturnCode for Error handling. Use ReturnCode for Error handling
  */
-ReturnCode CTDataset::calculateDepthMap_old() {
-    // Annahme: Blickrichtung: z=0->z=depth_
-    if(depth_<2) {
-        return ReturnCode::NON_THREE_DIM_IMAGE; // Depth Map is non existant for 2D Images
-    }
-    auto numThreads = std::thread::hardware_concurrency();
-    if(numThreads == 0) {
-        numThreads = 1; // Fallback to 1 if Number of Threads could not be determined
-    }
-    auto lambdaFun = [&](int threadIndex, int numThreads){
-        for(int y = threadIndex*height_/numThreads; y < (threadIndex+1)*height_/numThreads; y++) {
-            int value = 0; // Define in outer loop for Thread Safety
-            for(int x=0;x<this->width_;x++) {
-                for(int z=0;z<this->depth_;z++) {
-                    value = data_[z*this->height_*this->width_ + y*this->height_ + x]; // Definition inside the Loop (Thread Safety)
-                    depthMap_[y*this->height_ + x] = depth_-1; // Set to max value, if Threshold is not reached
-                    if(value > renderingThreshold_) {
-                        depthMap_[y*this->height_ + x] = z;
-                        break;
-                    }
-                }
-            }
-        }
-    };
-    // Create Threads
-    std::vector<std::thread> threads;
-    for (int i = 0; i < numThreads; i++) {
-        threads.emplace_back(lambdaFun, i, numThreads);}
-    // Wait for Threads to finish
-    for (auto& th : threads)
-        th.join();
-    return ReturnCode::OK;
-}
-//Changed claculateDepthMap with input variables for reusability
 ReturnCode CTDataset::calculateDepthMap(short* inputData, const CTImageDims &dims, int threshold, short* depthBuffer) {
     // Annahme: Blickrichtung: z=0->z=depth_
     if(dims.depth<2) {
@@ -515,16 +581,26 @@ ReturnCode CTDataset::drawCuttingPlane(QImage &image) const {
     return ReturnCode::OK;
 }
 
-ReturnCode CTDataset::correctAngle() {
-    if(isFemoralHeadCenterDefined_ && isCuttingPlaneDefined_ && !isAngleCorrected_) {
-        Eigen::Vector3d rotationCenter = std::get<0>(cuttingPlanePoints_.front()).cast<double>();
-        correctedPointsRotation_ = Eigen::AngleAxisd(-angle_FemoralHeadToCondyleMid_, Eigen::Vector3d::UnitZ())*correctedPointsRotation_;
-        correctedFemoralHeadCenter_ = (correctedPointsRotation_*(femoralHeadCenter_.cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
-        correctedCuttingPlanePoint_ = (correctedPointsRotation_*(std::get<0>(cuttingPlanePoints_.back()).cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
-        isAngleCorrected_ = true;
-        angle_FemoralHeadToCondyleMid_ = abs(std::acos(condyleAxis_.dot(femoralHeadToCondyleMid_) / (condyleAxis_.norm() * femoralHeadToCondyleMid_.norm()))-M_PI_2); // To Deg: ...*180/M_PI
-    }
-    return ReturnCode::OK;
+double CTDataset::correctAngle() {
+    Eigen::Vector3d condyleMid = (index_To_LM_Map_.value(0)->cast<double>() + index_To_LM_Map_.value(1)->cast<double>())/2.0;
+    Eigen::Vector3d rotationCenter = std::get<0>(cuttingPlanePoints_.front()).cast<double>();
+    Eigen::Vector3d diff = femoralHeadCenter_.cast<double>() - rotationCenter;
+    double initAngle = std::atan2(diff.y(), diff.x());
+    // Drehung geht noch zu weit. -> Drehung vorher abbrechen;
+    double targetX = condyleMid.x()-rotationCenter.x(); // Relative to Rotation Center
+    double targetAngle = std::acos(targetX / diff.norm());
+    double rotationAngle = targetAngle - initAngle;
+    originalAngle_FemoralHeadToCondyleMid_ = -rotationAngle;
+    Eigen::Matrix3d rotation_matrix = Eigen::Matrix3d::Identity();
+    rotation_matrix = Eigen::AngleAxisd(originalAngle_FemoralHeadToCondyleMid_/180.*M_PI, Eigen::Vector3d::UnitZ())*rotation_matrix;
+    correctedFemoralHeadCenter_ = (rotation_matrix*(femoralHeadCenter_.cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+    correctedCuttingPlanePoint_ = (rotation_matrix*(std::get<0>(cuttingPlanePoints_.back()).cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+    //originalAngle_FemoralHeadToCondyleMid_ = abs(std::acos(v1.dot(v2) / (v1.norm() * v2.norm()))-M_PI_2); // To Deg: ...*180/M_PI
+    qDebug() << femoralHeadCenter_.x() << femoralHeadCenter_.y() << femoralHeadCenter_.z();
+    qDebug() << correctedFemoralHeadCenter_.x() << correctedFemoralHeadCenter_.y() << correctedFemoralHeadCenter_.z();
+    qDebug() << condyleMid.x() << condyleMid.y() << condyleMid.z();
+    isAngleCorrected_ = true;
+    return originalAngle_FemoralHeadToCondyleMid_;
 }
 
 
@@ -586,6 +662,47 @@ ReturnCode CTDataset::drawFemoralHeadCenterAndCondyleAxis(QImage &image) const {
     return ReturnCode::OK;
 }
 
+ReturnCode CTDataset::splitIsolatedRegion() {
+    Eigen::Vector3i rotationCenter = std::get<0>(cuttingPlanePoints_.front());
+    Eigen::Vector3i cuttingPlaneP2 = std::get<0>(cuttingPlanePoints_.back());
+    // y = mx + b
+    const double m = (cuttingPlaneP2.y() -rotationCenter.y())/ (cuttingPlaneP2.x() - rotationCenter.x());
+    const double b = rotationCenter.y() - m * rotationCenter.x();
+#pragma omp parallel for shared(m, b)
+    for (int i=0;i<sparseIsolatedRegion_.size();i++) {
+        Eigen::Vector3i point = sparseIsolatedRegion_[i];
+        if (point.y()<m*point.x()+b) {
+            #pragma omp critical
+            rotatableIsolatedRegion_.emplace_back(point);
+        } else {
+            #pragma omp critical
+            solidIsolatedRegion_.emplace_back(point);
+        }
+    }
+    return ReturnCode::OK;
+}
+
+ReturnCode CTDataset::rotateSplitRegionAndCreateDepthMap(std::vector<Eigen::Vector3i> &rotatableSparseRegion, std::vector<Eigen::Vector3i> &solidSparseRegion, const Eigen::Vector3d &rotCenter, const CTImageDims &dims, double angle, short* depthBuffer) {
+    Eigen::Matrix3d rotMat = Eigen::Matrix3d::Identity();
+    rotMat = Eigen::AngleAxisd(angle/180.0*M_PI, Eigen::Vector3d::UnitZ())*rotMat;
+    std::fill(depthBuffer, depthBuffer+dims.height*dims.width, dims.depth-1);
+#pragma omp parallel for shared(rotMat)
+    for (int i=0; i<rotatableSparseRegion.size();i++){
+        Eigen::Vector3i point = rotatableSparseRegion[i];
+        point = (rotMat*(point.cast<double>()-rotCenter)+rotCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+        if (point(0)>=0 && point(0)<dims.width && point(1)>=0 && point(1)<dims.height && point(2)>=0 && point(2)<dims.depth && point(2) < depthBuffer[point(1)*dims.width + point(0)]) {
+            depthBuffer[point(1)*dims.width + point(0)] = point(2);
+        }
+    }
+#pragma omp parallel for shared(rotMat)
+    for (int i=0; i<solidSparseRegion.size();i++){
+        Eigen::Vector3i point = solidSparseRegion[i];
+        if (point(0)>=0 && point(0)<dims.width && point(1)>=0 && point(1)<dims.height && point(2)>=0 && point(2)<dims.depth && point(2) < depthBuffer[point(1)*dims.width + point(0)]) {
+            depthBuffer[point(1)*dims.width + point(0)] = point(2);
+        }
+    }
+    return ReturnCode::OK;
+}
 
 /**
  * @details
@@ -878,6 +995,69 @@ ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int gre
 
     return ReturnCode::OK;
 }
+
+//////////////////////////////////////////////////////////////////////////////
+/// Abstand vom Punkt zur Ebene bestimmen
+/// Übergeben werden:
+///	von der Ebene der Normalenvektor und ein Punkt
+///	und der Punkt dessen Abstand zur Ebene bestimmt werden soll.
+/// \param		vPlaneNorm ist der Normalenvektor der Ebene, vPlanePoint ist ein Punkt auf der Ebene
+///				vPoint ist der Punkt
+///	\return		Abstand des Punktes zur Ebene
+///////////////////////////////////////////////////////////////////////////////
+double CTDataset::DistancePointToPlane(const Eigen::Vector3d &vPlaneNorm, const Eigen::Vector3d &vPlanePoint, const Eigen::Vector3d &vPoint)
+{
+    // lege eine Gerade durch den Punkt und suche den Durchstoßungspunkt
+    Eigen::Vector3d vHelpPoint = CTDataset::Intersection(vPlaneNorm.normalized(), vPlanePoint, vPlaneNorm.normalized(), vPoint);
+
+    // bilde Differenz von vHelpPoint und vPoint
+    Eigen::Vector3d vDiff = vHelpPoint - vPoint;
+
+    // bilde den Betrag und damit die Entfernung
+    double d = vDiff.norm();
+    if (vDiff.dot(vPlaneNorm) < 0)
+        return -d;
+    else
+        return d;
+}
+
+//////////////////////////////////////////////////////////////////////////////
+/// Schnittpunkt von Ebene und Gerade bestimmen
+/// Übergeben werden:
+///	von der Ebene der normierte Normalenvektor (Normaleneinheitsvektor) und ein Punkt
+///	und von der Geraden der normierte Richtungsvektor und ein Punkt
+/// \param		vPlaneNorm ist der Normalenvektor der Ebene, vPlanePoint ist ein Punkt auf der Ebene
+///				vLineDirection ist der Richtungsvektor der Geraden, vLinePoint ist ein Punkt auf der Geraden
+///	\return		Schnittpunkt der Ebene mit der Geraden
+///////////////////////////////////////////////////////////////////////////////
+Eigen::Vector3d CTDataset::Intersection(const Eigen::Vector3d &vPlaneNorm, const Eigen::Vector3d &vPlanePoint, const Eigen::Vector3d &vLineDirection, const Eigen::Vector3d &vLinePoint)
+{
+    Eigen::Vector3d vIntersection;
+    // Ebenengleichung in Hessescher-Normalenform
+    //		(vIntersection - vPlanePoint) * vPlaneNorm = 0
+    //
+    // Geradengleichung
+    //		vIntersection = vLinePoint + dLambda * vLineDirection
+
+    // gucken, dass Line nicht parallel zu Ebene liegt
+    // Skalarprodukt zweier Vektoren ist Null, wenn die beiden Vektoren senkrecht aufeinander stehen,
+    // d.h. wenn Normalenvektor der Ebene und Richtungsvektor der Geraden senkrecht sind, d.h. wenn
+    // Ebene und Gerade parallel sind
+    if (vPlaneNorm.dot(vLineDirection) != 0)
+    {
+        // dLambda erhält man durch Einsetzen der Geradengleichung in die Ebenengleichung
+        double dLambda = (vPlanePoint.dot(vPlaneNorm) - vLinePoint.dot(vPlaneNorm)) / (vLineDirection.dot(vPlaneNorm));
+        vIntersection = (vLinePoint + dLambda * vLineDirection);
+        return vIntersection;
+    }
+    else
+    {
+        // throw error (hier vereinfacht)
+        qDebug() << "ERROR Intersection: Gerade liegt in der Ebene !!! Unendlich viele Schnittpunkte";
+        return Eigen::Vector3d(999,999,999);
+    }
+}
+
 
 ReturnCode CTDataset::savePlanning(QString &filename) {
     if (filename != "") {

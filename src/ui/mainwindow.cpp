@@ -52,7 +52,11 @@ MainWindow::MainWindow(QWidget *parent)
         ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
     });
 
-    connect(ui->render3D_button, &QPushButton::clicked, this, [this] () {currentImage.setRenderingActive(1); render3D();});
+    connect(ui->render3D_button, &QPushButton::clicked, this, [this] () {
+        currentImage.setRenderingActive(1);
+        if (render3D()==0)
+            ui->regionGrowingGroupBox->setEnabled(true);
+    });
     connect(ui->renderingThresholdSlider, &QSlider::valueChanged, [this](const int value) {
         ui->renderingThresholdValue->setText(QString::number(value));
         currentImage.setRenderingThreshold(value);
@@ -79,19 +83,30 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->calcPlaningCoords_Button, &QPushButton::clicked, this, &MainWindow::calculatePlaningCoordinates);
     connect(ui->femurkopfzentrum_anpassen_pushbutton, &QPushButton::clicked, [this] () {currentMode = ui_mode::FEMORAL_HEAD_CENTER;});
     connect(ui->schnittebene_bestimmen_Button, &QPushButton::clicked, [this] () {currentMode = ui_mode::CUTTING_PLANE;});
-    connect(ui->calc_aufklappwinkel_Pushbutton, &QPushButton::clicked, [this] () {
-        currentImage.correctAngle();
-        ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
-    });
+    connect(ui->calc_aufklappwinkel_Pushbutton, &QPushButton::clicked, this, &MainWindow::calcAufklappWinkel);
     connect(ui->aufklappwinkel_lineedit, &QLineEdit::editingFinished, [this]() {
         ui->aufklappwinkel_Slider->setValue(ui->aufklappwinkel_lineedit->text().toDouble()*10);
     });
     connect(ui->aufklappwinkel_Slider, &QSlider::valueChanged, [this](const int value) {
         ui->aufklappwinkel_lineedit->setText(QString::number(value/10.0));
         currentImage.setAngle_FemoralHeadToCondyleMid(value*M_PI/180.0/10);
+        currentImage.rotateSplitRegionAndCreateDepthMap(currentImage.getRotatableIsolatedRegion(), currentImage.getSolidIsolatedRegion(), std::get<0>(currentImage.getCuttingPlanePoints().front()).cast<double>(), currentImage.getImageDims(), -value/10,currentImage.getDepthMap());
+        CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
         ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
     });
     connect(ui->planung_speichern_Button, &QPushButton::clicked, this, &MainWindow::savePlanning);
+    connect(ui->resetRotation_Pushbutton, &QPushButton::clicked, [this] () {
+        currentImage.setState(SoftwareState::RESET_ROTATION);
+        CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
+        if(currentImage.isRenderingActive()) {
+            ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+        }
+        ui->resetRotation_Pushbutton->setEnabled(false);
+    });
+    connect(ui->lockrotation_Pushbutton, &QPushButton::clicked, [this] (const bool checked) {
+        if (!checked) {
+            QMessageBox::warning(this, "Warnung", "Ansicht muss nach dem Drehen zurückgesetzt werden, um Planung fortzuführen!");
+        }});
     elapsedTimer_.start();
     lastUpdateTime_ = elapsedTimer_.elapsed();
 }
@@ -117,6 +132,10 @@ void MainWindow::loadImage() {
     ui->layerValue->setValidator(new QIntValidator(1, currentImage.getImageDims().depth, this));
     //Set Image to loaded Image
     ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
+    // Enable UI Elements
+    ui->windowingGroupBox->setEnabled(true);
+    ui->segmentationGroupBox->setEnabled(true);
+    ui->renderingGroupBox->setEnabled(true);
 }
 
 void MainWindow::updateWindowing() {
@@ -143,6 +162,11 @@ int MainWindow::render3D() {
         ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
         qDebug() << "Frequency: " << 1000000000.0/static_cast<double>(timer.nsecsElapsed()) << "1/s";
     }
+    // Set Software to correct State -> Disable UI Elements and clear content, which is dependent on old data.
+    ui->coordsGroupBox->setEnabled(false);
+    ui->SchnittebenenGroupBox->setEnabled(false);
+    ui->AufklappwinkelGroupbox->setEnabled(false);
+    currentImage.setState(SoftwareState::RENDERED3D);
     return 0;
 }
 
@@ -186,12 +210,31 @@ void MainWindow::calculatePlaningCoordinates() {
             ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
         }
     }
+    ui->SchnittebenenGroupBox->setEnabled(true);
+    ui->resetRotation_Pushbutton->setEnabled(false);
+    ui->lockrotation_Pushbutton->setChecked(true);
+    currentImage.setState(SoftwareState::COORDINATE_SYSTEM_DEFINED);
+
 
    // qDebug() << "Red Landmark: " << red_LM_CB_Text << " Index: " << red_LM_CB_Index;
    // qDebug() << "Green Landmark: " << green_LM_CB_Text << " Index: " << green_LM_CB_Index;
    // qDebug() << "Blue Landmark: " << blue_LM_CB_Text << " Index: " << blue_LM_CB_Index;
 
 }
+
+void MainWindow::calcAufklappWinkel() {
+    double angle;
+    angle = currentImage.calculateFemoralHeadDisplacementAngle()*10;
+    currentImage.rotateSplitRegionAndCreateDepthMap(currentImage.getRotatableIsolatedRegion(), currentImage.getSolidIsolatedRegion(), std::get<0>(currentImage.getCuttingPlanePoints().front()).cast<double>(), currentImage.getImageDims(), -angle,currentImage.getDepthMap());
+    CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
+    ui->aufklappwinkel_Slider->setMinimum(qMax(angle-100.0, 0.0));
+    ui->aufklappwinkel_Slider->setMaximum(angle+100);
+    ui->aufklappwinkel_Slider->setValue(static_cast<int>(round(angle)));
+    ui->AufklappwinkelGroupbox->setEnabled(true);
+    currentImage.correctAngle();
+    ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+}
+
 
 void MainWindow::savePlanning() {
     QString fileName = QFileDialog::getSaveFileName(this, tr("Speichern der Planung"), tr("./Planung.txt"), tr("Text Files (*.txt)"));
@@ -213,6 +256,8 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
         // Rotation
         if (ui->drawingArea_3D->rect().contains(pos_3d)) {
             if (!inRotation) {
+                ui->resetRotation_Pushbutton->setEnabled(true);
+                currentImage.setIsRotated(true);
                 startPos_ = pos_3d;
                 inRotation = true;
             }
@@ -229,9 +274,18 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
                     Eigen::Vector3i seed(static_cast<int>(round(pos_3d.x()*scalingFactor)), static_cast<int>(round(pos_3d.y()*scalingFactor)), z);
                     //Eigen::Vector3i seed(262,280,18);
                     //currentImage.regionGrowing_Hollow(seed);
-                    currentImage.regionGrowing(seed);
-                    CTDataset::calculateDepthMap(currentImage.getIsolatedRegion(), currentImage.getImageDims(), 0, currentImage.getDepthMap());
-                    CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
+                    if (currentImage.regionGrowing(seed) != ReturnCode::OK) {
+                        QMessageBox::warning(this, "Warnung", "Region Growing Fehlgeschlagen");
+                        return;
+                    }
+                    if (CTDataset::calculateDepthMap(currentImage.getIsolatedRegion(), currentImage.getImageDims(), 0, currentImage.getDepthMap()) != ReturnCode::OK) {
+                        QMessageBox::warning(this, "Warnung", "Region Growing Fehlgeschlagen");
+                        return;
+                    }
+                    if (CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer()) != ReturnCode::OK) {
+                        QMessageBox::warning(this, "Warnung", "Region Growing Fehlgeschlagen");
+                    }
+                    ui->coordsGroupBox->setEnabled(true);
                     currentMode = ui_mode::NONE;
                 } else if (ui->drawingArea->rect().contains(pos_2d)) {
                     Eigen::Vector3i seed(static_cast<int>(round(pos_2d.x()*scalingFactor)), static_cast<int>(round(pos_2d.y()*scalingFactor)), currentImage.getLayer());
@@ -264,16 +318,14 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
             case ui_mode::FEMORAL_HEAD_CENTER:
                 currentImage.setFemoralHeadCenter(pos_3d.x(), pos_3d.y());
                 currentImage.calcPlanningAxis();
-                double angle;
-                angle = currentImage.calculate2DAngle(currentImage.getCondyleAxis(), currentImage.getFemoralHeadToCondyleMid())*180/M_PI*10;
-                ui->aufklappwinkel_Slider->setMinimum(qMin(angle-10.0, 0.0));
-                ui->aufklappwinkel_Slider->setMaximum(angle+10);
-                ui->aufklappwinkel_Slider->setValue(static_cast<int>(round(angle)));
                 currentMode = ui_mode::NONE;
                 break;
             case ui_mode::CUTTING_PLANE:
                 ret = currentImage.addCuttingPlanePoints(pos_3d.x(), pos_3d.y());
                 if (ret == ReturnCode::LAST_POINT_SELECTED) {
+                    currentImage.splitIsolatedRegion();
+
+                    ui->AufklappwinkelGroupbox->setEnabled(true);
                     currentMode = ui_mode::NONE;
                 }
                 break;
@@ -286,9 +338,7 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
         ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
         //ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.isolatedAreaImage()));
     }
-
 }
-
 
 
 void MainWindow::mouseMoveEvent(QMouseEvent *event) {
@@ -340,6 +390,9 @@ void MainWindow::customUISetup() {
         ui->greenLandmark_Combobox->addItem(option);
         ui->blueLandmark_Combobox->addItem(option);
     }
+    ui->redLandmark_Combobox->setCurrentIndex(0);
+    ui->greenLandmark_Combobox->setCurrentIndex(1);
+    ui->blueLandmark_Combobox->setCurrentIndex(2);
     //Set Validators for LineEdits
     ui->windowingCenterValue->setValidator(new QIntValidator(-1024, 3095, this));
     ui->windowingWidthValue->setValidator(new QIntValidator(1, 2059, this));
@@ -348,4 +401,14 @@ void MainWindow::customUISetup() {
 
     // Visualisation of Rotation state
     ui->lockrotation_Pushbutton->setCheckable(true);
+    ui->resetRotation_Pushbutton->setEnabled(false);
+
+    ui->windowingGroupBox->setEnabled(false);
+    ui->segmentationGroupBox->setEnabled(false);
+    ui->renderingGroupBox->setEnabled(false);
+    ui->regionGrowingGroupBox->setEnabled(false);
+    ui->coordsGroupBox->setEnabled(false);
+    ui->SchnittebenenGroupBox->setEnabled(false);
+    ui->AufklappwinkelGroupbox->setEnabled(false);
+
 }

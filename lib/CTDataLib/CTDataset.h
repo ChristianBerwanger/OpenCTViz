@@ -40,6 +40,17 @@ enum class ReturnCode {
     LAST_POINT_SELECTED,
 };
 
+enum class SoftwareState {
+    INIT,
+    IMAGE_LOADED,
+    RENDERED3D,
+    REGION_GROWN,
+    COORDINATE_SYSTEM_DEFINED,
+    CUTTING_PLANE_DEFINED,
+    PLANNING_FINISHED,
+    RESET_ROTATION,
+};
+
 /**
  * @author Christian Berwanger
  * @file CTDataset.h
@@ -65,6 +76,8 @@ public:
     short* getShadedBuffer() {return shadedBuffer_;}
     short* getIsolatedRegion() {return isolatedRegion_;}
     int getRenderingThreshold() {return renderingThreshold_;}
+    std::vector<Eigen::Vector3i> &getRotatableIsolatedRegion() {return rotatableIsolatedRegion_;}
+    std::vector<Eigen::Vector3i> &getSolidIsolatedRegion() {return solidIsolatedRegion_;}
 
 
     /**
@@ -81,6 +94,8 @@ public:
      * @param[in] layer sets the depth value for visualization. Must be between 0 and depth-1
      */
     void setLayer(const int layer){currentLayer_ = layer;}
+
+    void setIsRotated(const bool isRotated) {isRotated_ = isRotated;}
 
     /**
      * Get Method for currentLayer_ Variable. Used to get the current Layer/Depth value
@@ -116,6 +131,7 @@ public:
         if (isCuttingPlaneDefined_) {
             angle_FemoralHeadToCondyleMid_ = angle;
             Eigen::Vector3d rotationCenter = std::get<0>(cuttingPlanePoints_.front()).cast<double>();
+            correctedPointsRotation_.setIdentity();
             correctedPointsRotation_ = Eigen::AngleAxisd(-angle_FemoralHeadToCondyleMid_, Eigen::Vector3d::UnitZ())*correctedPointsRotation_;
             correctedFemoralHeadCenter_ = (correctedPointsRotation_*(femoralHeadCenter_.cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
             correctedCuttingPlanePoint_ = (correctedPointsRotation_*(std::get<0>(cuttingPlanePoints_.back()).cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
@@ -154,12 +170,14 @@ public:
     [[nodiscard]] std::vector<Eigen::Vector3i> &getRotatedSparseIsolatedRegion() {return rotatedSparseIsolatedRegion_;}
     [[nodiscard]] Eigen::Vector2d &getCondyleAxis() {return condyleAxis_;}
     [[nodiscard]] Eigen::Vector2d &getFemoralHeadToCondyleMid() {return femoralHeadToCondyleMid_;}
+    [[nodiscard]] QList<std::tuple<Eigen::Vector3i, int>> &getCuttingPlanePoints() {return cuttingPlanePoints_;}
+
 
     void setFemoralHeadCenter(int x, int y);
 
     void calcPlanningAxis();
 
-    double calculate2DAngle(Eigen::Vector2d &v1, Eigen::Vector2d &v2);
+    double calculateFemoralHeadDisplacementAngle();
 
 
     /**
@@ -196,17 +214,15 @@ public:
      */
     [[nodiscard]] QImage toQImage() const;
 
+    ReturnCode setState(SoftwareState state);
+
     /**
      * @brief
      * Function to calculate the Depth Map of the Image. The Depth Map is used internally for 3D Rendering
      * The Depth Map is stored in the depthMap_ variable
      * Image Dimension and renderingThreshold_ variables are used for the calculations
      */
-    [[deprecated]] ReturnCode calculateDepthMap_old();
-
-
     static ReturnCode calculateDepthMap(short* inputData, const CTImageDims &dims, int threshold, short* depthBuffer);
-
 
     /**
      * @brief Function to render illuminated Image from the Depth Map
@@ -222,13 +238,18 @@ public:
      */
     int getDepthMapValue(const int x, const int y) const {return depthMap_[x + y*height_];}
 
-
     /**
      * @brief Function to create a QImage from the rendered Depth Map.
      */
     [[nodiscard]] QImage shadedBufferToQImage() const;
 
+    ReturnCode splitIsolatedRegion();
+
+
     static ReturnCode calculateSparseDepthMap(const std::vector<Eigen::Vector3i> &sparseInputData, const CTImageDims &dims, short* depthBuffer);
+
+    static ReturnCode rotateSplitRegionAndCreateDepthMap(std::vector<Eigen::Vector3i> &rotatableSparseRegion, std::vector<Eigen::Vector3i> &solidSparseRegion, const Eigen::Vector3d &rotCenter, const CTImageDims &dims, double angle, short* depthBuffer);
+
     /**
      * Deprecated Function to create a QImage from the 3D CT Data. Not optimized and slow. Do not use!
      */
@@ -246,7 +267,6 @@ public:
 
     ReturnCode regionGrowing_Hollow(const Eigen::Vector3i &seed);
 
-
     ReturnCode rotate(const double angleX, const double angleY);
 
     ReturnCode rotate_and_calcSparseDepthMap(const std::vector<Eigen::Vector3i> &sparseInputData, const CTImageDims &dims, const double angleX, const double angleY, short* depthBuffer);
@@ -257,7 +277,10 @@ public:
 
     ReturnCode calcPlaningCoordinates(const int redLMIndex, const int greenLMIndex, const int blueLMIndex);
 
-    ReturnCode correctAngle();
+    double correctAngle();
+
+    static Eigen::Vector3d Intersection(const Eigen::Vector3d &vPlaneNorm, const Eigen::Vector3d &vPlanePoint, const Eigen::Vector3d &vLineDirection, const Eigen::Vector3d &vLinePoint);
+    static double DistancePointToPlane(const Eigen::Vector3d &vPlaneNorm, const Eigen::Vector3d &vPlanePoint, const Eigen::Vector3d &vPoint);
 
     ReturnCode savePlanning(QString &filename);
 
@@ -317,6 +340,8 @@ private:
     std::vector<Eigen::Vector3i> sparseHollowRegion_;
     std::vector<Eigen::Vector3i> rotatedSparseIsolatedRegion_;
     std::vector<Eigen::Vector3i> sparseIsolatedRegion_; // x, y, z, value - Use only for very sparse Data
+    std::vector<Eigen::Vector3i> rotatableIsolatedRegion_;
+    std::vector<Eigen::Vector3i> solidIsolatedRegion_;
 };
 
 

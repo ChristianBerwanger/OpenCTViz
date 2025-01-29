@@ -60,6 +60,7 @@ private slots:
     void clearLandmarks();
     void calculatePlaningCoordinates();
     void savePlanning();
+    void calcAufklappWinkel();
 
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
