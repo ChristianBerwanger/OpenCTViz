@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1419</width>
+    <width>1433</width>
     <height>720</height>
    </rect>
   </property>
@@ -144,7 +144,7 @@
            </size>
           </property>
           <property name="text">
-           <string>load Image</string>
+           <string>Bild Laden</string>
           </property>
          </widget>
         </item>
@@ -316,7 +316,7 @@
         <item>
          <widget class="QGroupBox" name="windowingGroupBox">
           <property name="title">
-           <string>Windowing</string>
+           <string>Fensterung</string>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_6">
            <item>
@@ -324,7 +324,7 @@
              <item>
               <widget class="QLabel" name="windowCenterLabel">
                <property name="text">
-                <string>Windowing Center</string>
+                <string>Fensterung Zentrum</string>
                </property>
               </widget>
              </item>
@@ -370,7 +370,7 @@
              <item>
               <widget class="QLabel" name="windowWidthLabel">
                <property name="text">
-                <string>Windowing Width</string>
+                <string>Fensterung Breite</string>
                </property>
               </widget>
              </item>
@@ -414,13 +414,13 @@
         <item>
          <widget class="QGroupBox" name="segmentationGroupBox">
           <property name="title">
-           <string>Segmentation</string>
+           <string>Segmentierung</string>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_7">
            <item>
             <widget class="QCheckBox" name="segmentationCheckbox">
              <property name="text">
-              <string>Segmentation</string>
+              <string>Segmentierung</string>
              </property>
             </widget>
            </item>
@@ -429,7 +429,7 @@
              <item>
               <widget class="QLabel" name="segmentationHUThresholdLabel">
                <property name="text">
-                <string>HU-Threshold</string>
+                <string>HU-Grenzwert</string>
                </property>
               </widget>
              </item>
@@ -484,7 +484,7 @@
              <item>
               <widget class="QLabel" name="renderingHUThresholdLabel">
                <property name="text">
-                <string>HU-Threshold</string>
+                <string>HU-Grenzwert</string>
                </property>
               </widget>
              </item>
@@ -537,7 +537,7 @@
              <item>
               <widget class="QLabel" name="regionGrowingHUThresholdLabel">
                <property name="text">
-                <string>HU-Threshold</string>
+                <string>HU-Grenzwert</string>
                </property>
               </widget>
              </item>
@@ -802,7 +802,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>1419</width>
+     <width>1433</width>
      <height>23</height>
     </rect>
    </property>

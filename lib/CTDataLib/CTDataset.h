@@ -106,8 +106,6 @@ public:
     * @return solidIsolatedRegion
     */
     std::vector<Eigen::Vector3i> &getSolidIsolatedRegion() {return solidIsolatedRegion_;}
-
-
     /**
      * Header only function to set the Windowing Parameters
      * Might think about moving to cpp for readability (Writing in Header files might speed up the process)
@@ -150,6 +148,23 @@ public:
     void setSegmentationActive(const int active) {
         segmentationActive_ = active;
     }
+
+    /**
+ * @brief Returns the number of Landmarks in the List. Handy to get the Index of the next Landmark
+ * @return Returns the number of Landmarks in the Image
+ */
+    [[nodiscard]] int getLandmarkCount() const {return landmarks_.size();}
+
+    /**
+     * Getter Method for the Number of CuttingPlanePoints
+     * @return Returns the number of Cutting Points in the Image
+     */
+    [[nodiscard]] int getCuttingPointsCount() const {return cuttingPlanePoints_.size();}
+
+    /**
+ * Getter Function of segmentationActive -> Used to know is Segmentation on 2D image is activated
+ */
+    [[nodiscard]] int isSegmentationActive() const {return segmentationActive_;}
 
     /**
      * Header only function to set the Rendering Threshold variable - Must be set when changing the Rendering Threshold.
@@ -234,77 +249,31 @@ public:
 */
     [[nodiscard]] QList<std::tuple<Eigen::Vector3i, int>> &getCuttingPlanePoints() {return cuttingPlanePoints_;}
 
-/**
-* Setter for Femoral Head Center.
-*/
-    void setFemoralHeadCenter(int x, int y);
-
-/**
-* Calculates the Condyle Axis and Femoral Head Center to Condyle Axis based on the Landmarks and Femoral Head Center.
-*/
-    void calcPlanningAxis();
-
     /**
-    * Calculates the Angle from the Femoral Head Center to the Position 90 Degrees to the Condyle Axis.
-    * return The Angle in Radians
-    */
-    double calculateFemoralHeadDisplacementAngle();
-
-
-    /**
-     * @brief Function to add a Landmark to the Image
-     * @param[in] landmark The Landmark to be added. QVector4D is used to store the x, y, z value. w is used to store the index of the Landmark
-     * @return ReturnCode for Error handling. Use ReturnCode for Error handling
-     */
-    ReturnCode addLandmark(const std::tuple<Eigen::Vector3i, int> &landmark, bool is3D);
-
-/**
-* Function to add Cutting Plane Points (0- RotationAxis 1-Point2).
-* @param[in] x x-Coordinate of the Cutting Plane Point
-* @param[in] y y-Coordinate of the Cutting Plane Point
-* @return ReturnCode for Error Handling
-*/
-    ReturnCode addCuttingPlanePoints(int x, int y);
-
-    /**
-     * Delete all Landmarks
-     * @return ReturnCode for Error Handling
-     */
-    ReturnCode clearLandmarks();
-
-    /**
-     * @brief Returns the number of Landmarks in the List. Handy to get the Index of the next Landmark
-     * @return Returns the number of Landmarks in the Image
-     */
-    [[nodiscard]] int getLandmarkCount() const {return landmarks_.size();}
-
-    /**
-     * Getter Method for the Number of CuttingPlanePoints
-     * @return Returns the number of Cutting Points in the Image
-     */
-    [[nodiscard]] int getCuttingPointsCount() const {return cuttingPlanePoints_.size();}
-
-
-    /**
-     * @brief
-     * Function to read CT Data from a file and store it in the data_ variable
-     * Dimensions of the data is needed as it is not given by the file
-     */
+ * @brief
+ * Function to read CT Data from a file and store it in the data_ variable
+ * Dimensions of the data is needed as it is not given by the file
+ */
     ReturnCode readImage(const QString &filepath, size_t height=0, size_t width=0, size_t depth=0);
 
     /**
-     * Function to create a 2D QImage from the 3D CT Data.
-     * Size parameters and currentLayer are used from the class variables and might need to be set before calling toQImage
-     * @return 2D QImage from 3D Image Data
-     */
+ * Function to create a 2D QImage from the 3D CT Data.
+ * Size parameters and currentLayer are used from the class variables and might need to be set before calling toQImage
+ * @return 2D QImage from 3D Image Data
+ */
     [[nodiscard]] QImage toQImage() const;
 
     /**
-* Function to clear Variables which are not needed, when jumping back to an older Point.
-*/
-    ReturnCode setState(SoftwareState state);
+ * Deprecated Function to create a QImage from the 3D CT Data. Not optimized and slow. Do not use!
+ */
+    [[deprecated]] [[nodiscard]] QImage toQImage_unoptimized(int center, int width) const;
 
     /**
+     * Internal function to apply the windowing on the Image
+     */
+    static ReturnCode applyWindow(int hu, int windowCenter, int windowWidth, uchar& greyValue);
+
+        /**
      * @brief
      * Function to calculate the Depth Map of the Image. The Depth Map is used internally for 3D Rendering
      * The Depth Map is stored in the depthMap_ variable
@@ -313,11 +282,15 @@ public:
     static ReturnCode calculateDepthMap(short* inputData, const CTImageDims &dims, int threshold, short* depthBuffer);
 
     /**
+ * Function to Calculate the DepthMap from a Sparse Representation of the Geometry
+ */
+    static ReturnCode calculateSparseDepthMap(const std::vector<Eigen::Vector3i> &sparseInputData, const CTImageDims &dims, short* depthBuffer);
+
+    /**
      * @brief Function to render illuminated Image from the Depth Map
      * The Depth Map must be calculated before calling this function
      */
     static ReturnCode renderDepthBuffer(short* inputDepthMap, const CTImageDims &dims, int s, short* shadedBuffer);
-
 
     /**
      * Deprecated Method to calculate the RenderDepthBuffer. Not optimized
@@ -334,31 +307,6 @@ public:
      * @brief Function to create a QImage from the rendered Depth Map.
      */
     [[nodiscard]] QImage shadedBufferToQImage() const;
-
-    /**
-     * Function to Split the Isolated Region along the Cutting Plane
-     */
-    ReturnCode splitIsolatedRegion();
-
-    /**
-     * Function to Calculate the DepthMap from a Sparse Representation of the Geometry
-     */
-    static ReturnCode calculateSparseDepthMap(const std::vector<Eigen::Vector3i> &sparseInputData, const CTImageDims &dims, short* depthBuffer);
-
-    /**
- * Function to Calculate the DepthMap from a Sparse Representation of the Geometry
- */
-    static ReturnCode rotateSplitRegionAndCreateDepthMap(std::vector<Eigen::Vector3i> &rotatableSparseRegion, std::vector<Eigen::Vector3i> &solidSparseRegion, const Eigen::Vector3d &rotCenter, const CTImageDims &dims, double angle, short* depthBuffer);
-
-    /**
-     * Deprecated Function to create a QImage from the 3D CT Data. Not optimized and slow. Do not use!
-     */
-    [[deprecated]] [[nodiscard]] QImage toQImage_unoptimized(int center, int width) const;
-
-    /**
-     * Internal function to apply the windowing on the Image
-     */
-    static ReturnCode applyWindow(int hu, int windowCenter, int windowWidth, uchar& greyValue);
 
     /**
      * Region Growing Method to segment the Desired Bone in 3D
@@ -388,9 +336,46 @@ public:
     ReturnCode sortSparseIsolatedRegion();
 
     /**
-     * Getter Function of segmentationActive -> Used to know is Segmentation on 2D image is activated
-     */
-    [[nodiscard]] int isSegmentationActive() const {return segmentationActive_;}
+ * @brief Function to add a Landmark to the Image
+ * @param[in] landmark The Landmark to be added. QVector4D is used to store the x, y, z value. w is used to store the index of the Landmark
+ * @return ReturnCode for Error handling. Use ReturnCode for Error handling
+ */
+    ReturnCode addLandmark(const std::tuple<Eigen::Vector3i, int> &landmark, bool is3D);
+
+    /**
+  * Delete all Landmarks
+  * @return ReturnCode for Error Handling
+  */
+    ReturnCode clearLandmarks();
+
+/**
+* Setter for Femoral Head Center.
+*/
+    void setFemoralHeadCenter(int x, int y);
+
+/**
+* Calculates the Condyle Axis and Femoral Head Center to Condyle Axis based on the Landmarks and Femoral Head Center.
+*/
+    void calcPlanningAxis();
+
+    /**
+    * Calculates the Angle from the Femoral Head Center to the Position 90 Degrees to the Condyle Axis.
+    * return The Angle in Radians
+    */
+    double calculateFemoralHeadDisplacementAngle();
+
+/**
+* Function to add Cutting Plane Points (0- RotationAxis 1-Point2).
+* @param[in] x x-Coordinate of the Cutting Plane Point
+* @param[in] y y-Coordinate of the Cutting Plane Point
+* @return ReturnCode for Error Handling
+*/
+    ReturnCode addCuttingPlanePoints(int x, int y);
+
+    /**
+ * Function to Split the Isolated Region along the Cutting Plane
+ */
+    ReturnCode splitIsolatedRegion();
 
     /**
     * Calculate and execute the Rotation so that the Bone is front facing
@@ -402,6 +387,11 @@ public:
      */
     double correctAngle();
 
+    /**
+    * Function to Calculate the DepthMap from a Sparse Representation of the Geometry
+    */
+    static ReturnCode rotateSplitRegionAndCreateDepthMap(std::vector<Eigen::Vector3i> &rotatableSparseRegion, std::vector<Eigen::Vector3i> &solidSparseRegion, const Eigen::Vector3d &rotCenter, const CTImageDims &dims, double angle, short* depthBuffer);
+
     static Eigen::Vector3d Intersection(const Eigen::Vector3d &vPlaneNorm, const Eigen::Vector3d &vPlanePoint, const Eigen::Vector3d &vLineDirection, const Eigen::Vector3d &vLinePoint);
     static double DistancePointToPlane(const Eigen::Vector3d &vPlaneNorm, const Eigen::Vector3d &vPlanePoint, const Eigen::Vector3d &vPoint);
 
@@ -409,6 +399,11 @@ public:
      * Function to save all needed Planning Data to a File
      */
     ReturnCode savePlanning(QString &filename);
+
+    /**
+* Function to clear Variables which are not needed, when jumping back to an older Point.
+*/
+    ReturnCode setState(SoftwareState state);
 
     /**
      * @brief Operator overloading to copy the values correctly when assigning CTDataset=otherDTDataset

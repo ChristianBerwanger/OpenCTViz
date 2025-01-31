@@ -50,13 +50,10 @@ Ziel des vorliegenden Pflichtenheftes ist, die Umsetzung der Anforderungen aus d
 ## 2 Produktspezifikationen
 
 ### 2.1 Zweckbestimmung
-Die Planungssoftware dient der präoperativen Planung einer femoralen Umstellungsosteotomie. Das Ziel des Eingriffes ist das Ausrichten der anatomischen Achse entlang der mechanischen Achse. Die Software ermöglicht dabei die Ausrichtung der Schnittebene senkrecht zu posterioren Kondylen und Trochanter
-Minor.
-
-Verbindung von Hüftgelenkszentrum und Sprunggelenk geht durch Kniegelenksmitte
+Die Planungssoftware dient der präoperativen Planung einer femoralen Umstellungsosteotomie. Das Ziel des Eingriffes ist das Ausrichten der anatomischen Achse entlang der mechanischen Achse. Die Software ermöglicht dabei die Ausrichtung des Femorkopfzentrums in eine bessere Position und die Planung des Keils.
 
 ### 2.2 Einsatzvoraussetzungen
-
+Die Software darf nur medizinisches, ausgebildetes Personal bedienen.
 #### 2.2.1 Software Interfaces
 Die GUI wird mit Qt 6.8.0 erstellt. Zum Kompilieren der Software wird cmake der Version 3.28 oder neuer benötigt (Getestest auf cmake 3.30.5). Zusätzlich wird ein C++ Compiler mit Unterstützung von C++23 benötigt (Es wird GCC/G++ 14.2.1 Build 20240912 auf getestet).
 Qt muss vom Compiler gefunden werden. Zusätzlich wird die Bibliothek Eigen3 für einige Berechnungen verwendet. Die Eigen3 Header Dateien müssen ebenfalls vom Compiler gefunden werden.
@@ -87,14 +84,39 @@ Für das Freistellen der Knochen wird ein Region Growing Algorithmus wie folgt i
     2. Überprüfung der Nachbarvoxel, ob diese bereits besucht wurden.
     3. Falls ein Nachbarvoxel noch nicht besucht wurde: Prüfe, ob der HU-Wert über der Schwelle liegt.
     4. Falls Nachbarvoxel über der Schwelle liegt: Setze Voxelwert auf 1 und füge Voxel der Schlange hinzu, sonst markiere, dass der Voxel besucht wurde
+
 Die isolierte Region wird als 3D Region gespeichert, so dass die Methoden zur Darstellung des 3D Renderings wieder verwendet werden können. 
+Weiterhin wird zur effizienten Darstellung des isolierten Knochens eine eine Hohle Version in einem Vector gespeichert.
 #### 2.4.2 Registrierung
-Eine Registrierung des eingeladenen Modells ist mit Landmarken möglich. Hierzu können auf dem Bild Voxel markiert werden, die als Landmarken fungieren.
+Eine Registrierung des eingeladenen Modells ist mit Landmarken möglich. Hierzu können auf dem Bild Voxel markiert werden, die als Landmarken fungieren. 
+Die benötigten Landmarken für die Registrierung sind: 
+- Posterior Medial Condyle (PMC)
+- Posterior Lateral Condyle (PLC)
+- Trochanter Minor (TM)
 
+Die Rotationsmatrix wird bestimmt, so dass PMC.y() == PLC.y() und PMC.z() == PLC.z() == TM.z().
+Nachdem die Landmarken definiert sind, wird die Registrierung wie folgt durchgeführt:
+1. Rotationsmatrix bestimmen:
+   1. Drehung um PMC um die z-Achse, so dass PMC.y() == PLC.y()
+   2. Drehung um die y-Achse, so dass PMC.z() == PLC.z()
+   3. Drehung um die x-Achse, so dass PMC.z() == TM.z()
+   4. Translation bestimmen, dass der Knochen mittig im Bild ist
+2. Rotation des freigestellten Knochens um die Rotationsmatrix und Translation
+3. Zusätzliche Punkte, wie Landmarken rotieren und verschieben
 #### 2.4.3 Osteonomieplanung
-
+Sobald der Knochen registriert ist, kann das Femurkopfzentrum durch Anklicken definiert werden. Anschließend soll die Kondylenachse eingezeichnet werden und die Achse vom Femurkopfzentrum zum Kondylenmittelpunkt.
+Nach der Definition des Femurkopfzentrums kann eine Schnittebene definiert werden, an der die Umstellungsosteotomie durchgeführt wird. Der Aufklappwinkel an der Schnittebene wird automatisch berechnet und kann vom Nutzer korrigiert werden.
+Der Aufklappwinkel wird visualiert:
+- Durch eine Linie zwischen des korrigierten Femurkopfzentrums und der Konylenmitte
+- Der Schnittebene und einer korrigierten Schnittebene
+- Der rotierten Geometrie, die an der Schnittebene durchtrennt wurde
 #### 2.4.4 Speichern der Planung
-
+Es gibt eine Möglichkeit die Planung in einem Human-Readable Format zu speichern. Es wird eine einfache Textdatei erzeugt, die folgende Informationen enthält:
+- Landmarken in Ursprungskoordinaten/CT Koordinaten
+- Landmarken in Referenz Koordinaten nach der Registrierung
+- IST Rotation: Abweichung von Senkrechte zur Kondylenachse (in Grad)
+- Korrektur Rotation: Abweichung vom IST Punkt (in Grad)
+- Punkte der Schnittebene (In CT Koordinaten)
 ### 2.5 Bedienung und Steuerung
 
 #### 2.5.1 Allgemein
@@ -107,17 +129,36 @@ Die rechte Seite dient zum Einstellen und Planen. Hier können alle Schritte fü
 
 Der Workflow ist hierbei mit den Zahlenschritten und einem roten Pfeil gekennzeichnet.
 
-#### 2.5.2 Workflow
+#### 2.5.2 Fehleranfälligkeit
+Ein Aspekt für die Bedienung ist die Minimierung von Anwenderfehlern. Hierfür werden folgende Features implementiert
+
+##### 2.5.2.1 Intuitive Bedienung
+Die benötigten Schritte werden von oben nach unten durchgeführt. Mit einem Tab wechselt man zu weiteren Funktionen. Die Rotation des Bildes um den Mittelpunkt kann mit der Maus durchgeführt werden.
+Zusätzliche Buttons, die nicht Teil des Workflows sind, aber die Bedienung vereinfachen werden möglichst nah an der Wirkstelle platziert. (z.B. Rotation Sperren und Zurücksetzen unter der 3D Darstellung).
+Weiterhin werden die Funktionen für jeden Schritt nacheinander freigeschaltet.
+##### 2.5.2.2 Fehlertoleranz
+Unter Fehlertoleranz fallen alle Features, die einen Fehler behebbar machen:
+- Reihenfolge der Landmarken ist beliebig und kann in der GUI vor der Registrierung jederzeit angepasst werden
+- Landmarken können gelöscht werden, sodass die Planung schnell korrigiert werden kann.
+- Man kann jederzeit zu einem vorherigen Schritt sicher zurückkehren, um die Planung von diesem Schritt aus weiterzuführen.
+#### 2.5.3 Workflow
 Ein grober Ablauf der Planung ist wie folgt:
 
 ![image info](./misc/Grobentwurf-Bedienkonzept-Workflow.png)
 ## 3 Bereitstellung/Terminplanung
-
+Die Software soll am 02.02.2025 als Source Code bereitgestellt werden.
 ## 4 Hinweise und Anmerkungen
 
 ### 4.1 Mitgeltende Unterlagen
-
+- Lastenheft
+- Risikoanalyse
+- Doxygen Codedokumentation
+- Source Code der Software
 ### 4.2 Dokument Revisionsstatus
-| Datum | Revision   | Autor | Änderung |
-|-------|------------|-------|----------|
-| 1.0   | 2024.12.02 | Christian Berwanger | Erstellung des Dokuments |
+| Revision | Datum      | Autor | Änderung                    |
+|----------|------------|-------|-----------------------------|
+| 1.0      | 2024.12.02 | Christian Berwanger | Erstellung des Dokuments    |
+| 1.1      | 2024.12.05 | Christian Berwanger | Ergänzung Region Growing    |
+| 1.2      | 2025.01.28 | Christian Berwanger | Ergänzung Registrierung     |
+| 1.3      | 2025.01.30 | Christian Berwanger | Anpassung Bedienkonzept     |
+| 1.4      | 2025.01.31 | Christian Berwanger | Finalisierung Pflichtenheft |

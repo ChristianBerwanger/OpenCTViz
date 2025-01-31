@@ -135,7 +135,7 @@ public:
     {
         if (MainWindow->objectName().isEmpty())
             MainWindow->setObjectName("MainWindow");
-        MainWindow->resize(1419, 720);
+        MainWindow->resize(1433, 720);
         QSizePolicy sizePolicy(QSizePolicy::Policy::Fixed, QSizePolicy::Policy::Preferred);
         sizePolicy.setHorizontalStretch(0);
         sizePolicy.setVerticalStretch(0);
@@ -667,7 +667,7 @@ public:
         MainWindow->setCentralWidget(centralwidget);
         menubar = new QMenuBar(MainWindow);
         menubar->setObjectName("menubar");
-        menubar->setGeometry(QRect(0, 0, 1419, 23));
+        menubar->setGeometry(QRect(0, 0, 1433, 23));
         MainWindow->setMenuBar(menubar);
         statusbar = new QStatusBar(MainWindow);
         statusbar->setObjectName("statusbar");
@@ -689,24 +689,24 @@ public:
         label->setText(QCoreApplication::translate("MainWindow", "Rotation:", nullptr));
         lockrotation_Pushbutton->setText(QCoreApplication::translate("MainWindow", "Sperren", nullptr));
         resetRotation_Pushbutton->setText(QCoreApplication::translate("MainWindow", "Zur\303\274cksetzen", nullptr));
-        loadImageButton->setText(QCoreApplication::translate("MainWindow", "load Image", nullptr));
+        loadImageButton->setText(QCoreApplication::translate("MainWindow", "Bild Laden", nullptr));
         layerLabel->setText(QCoreApplication::translate("MainWindow", "Layer", nullptr));
         layerValue->setText(QCoreApplication::translate("MainWindow", "1", nullptr));
-        windowingGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Windowing", nullptr));
-        windowCenterLabel->setText(QCoreApplication::translate("MainWindow", "Windowing Center", nullptr));
+        windowingGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Fensterung", nullptr));
+        windowCenterLabel->setText(QCoreApplication::translate("MainWindow", "Fensterung Zentrum", nullptr));
         windowingCenterValue->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
-        windowWidthLabel->setText(QCoreApplication::translate("MainWindow", "Windowing Width", nullptr));
+        windowWidthLabel->setText(QCoreApplication::translate("MainWindow", "Fensterung Breite", nullptr));
         windowingWidthValue->setText(QCoreApplication::translate("MainWindow", "800", nullptr));
-        segmentationGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Segmentation", nullptr));
-        segmentationCheckbox->setText(QCoreApplication::translate("MainWindow", "Segmentation", nullptr));
-        segmentationHUThresholdLabel->setText(QCoreApplication::translate("MainWindow", "HU-Threshold", nullptr));
+        segmentationGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Segmentierung", nullptr));
+        segmentationCheckbox->setText(QCoreApplication::translate("MainWindow", "Segmentierung", nullptr));
+        segmentationHUThresholdLabel->setText(QCoreApplication::translate("MainWindow", "HU-Grenzwert", nullptr));
         segmentationThresholdValue->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
         renderingGroupBox->setTitle(QCoreApplication::translate("MainWindow", "3D Rendering", nullptr));
-        renderingHUThresholdLabel->setText(QCoreApplication::translate("MainWindow", "HU-Threshold", nullptr));
+        renderingHUThresholdLabel->setText(QCoreApplication::translate("MainWindow", "HU-Grenzwert", nullptr));
         renderingThresholdValue->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
         render3D_button->setText(QCoreApplication::translate("MainWindow", "Render 3D", nullptr));
         regionGrowingGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Freistellen", nullptr));
-        regionGrowingHUThresholdLabel->setText(QCoreApplication::translate("MainWindow", "HU-Threshold", nullptr));
+        regionGrowingHUThresholdLabel->setText(QCoreApplication::translate("MainWindow", "HU-Grenzwert", nullptr));
         regionGrowingThresholdValue->setText(QCoreApplication::translate("MainWindow", "50", nullptr));
         regionGrowing_Button->setText(QCoreApplication::translate("MainWindow", "Freistellen", nullptr));
         tabWidget->setTabText(tabWidget->indexOf(tab), QCoreApplication::translate("MainWindow", "Visualisierung", nullptr));

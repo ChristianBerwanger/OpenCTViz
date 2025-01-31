@@ -136,6 +136,10 @@ void MainWindow::loadImage() {
     ui->windowingGroupBox->setEnabled(true);
     ui->segmentationGroupBox->setEnabled(true);
     ui->renderingGroupBox->setEnabled(true);
+    ui->regionGrowingGroupBox->setEnabled(false);
+    ui->coordsGroupBox->setEnabled(false);
+    ui->SchnittebenenGroupBox->setEnabled(false);
+    ui->AufklappwinkelGroupbox->setEnabled(false);
 }
 
 void MainWindow::updateWindowing() {
@@ -179,14 +183,10 @@ void MainWindow::clearLandmarks() {
 }
 
 void MainWindow::calculatePlaningCoordinates() {
-    // Get the selected text from each ComboBox
-    // Backup: Unsaubere If Statements.
-    // ToDo: Remove after Debugging
-    //QString red_LM_CB_Text = ui->redLandmark_Combobox->currentText();
-    //QString green_LM_CB_Text = ui->greenLandmark_Combobox->currentText();
-    //QString blue_LM_CB_Text = ui->blueLandmark_Combobox->currentText();
-
-
+    if (currentImage.getLandmarkCount()<3) {
+        QMessageBox::critical(this, "Fehler", "Bitte 3 Landmarken setzen!");
+        return;
+    }
     // Get the selected index from each ComboBox
     int red_LM_CB_Index = ui->redLandmark_Combobox->currentIndex();
     int green_LM_CB_Index = ui->greenLandmark_Combobox->currentIndex();
@@ -199,11 +199,9 @@ void MainWindow::calculatePlaningCoordinates() {
     selectedIndices.insert(blue_LM_CB_Index);
 
     if (selectedIndices.size() < 3) {
-   // if (false) {
         // Duplicate found!
         QMessageBox::critical(this, "Fehler", "Bitte 3 unterschiedliche Landmarkenbezeichnungen auswählen!");
     } else {
-      //  currentImage.calcPlaningCoordinates(0,1, 2);
         currentImage.calcPlaningCoordinates(red_LM_CB_Index, green_LM_CB_Index, blue_LM_CB_Index);
         if(currentImage.isRenderingActive()) {
             CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
