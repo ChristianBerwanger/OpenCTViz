@@ -675,7 +675,6 @@ void CTDataset::calcPlanningAxis() {
  * @return ReturnCode for Error Handling
  */
 ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int greenLMIndex, const int blueLMIndex) {
-    // Referenzkoordinaten stimmen -> Now: Do it fast!
     QList<std::tuple<Eigen::Vector3i, int> >::iterator it = landmarks_.begin();
     // Landmark coordinatess in CT Koordinaten.
     index_To_LM_Map_[redLMIndex] = &std::get<0>(*it);
@@ -688,7 +687,7 @@ ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int gre
     // Posterior Medial Condyle als Center Definieren / Festhalten
     const Eigen::Vector3i* center = index_To_LM_Map_.value(0);
     const Eigen::Vector3d p3End(static_cast<double>(width_)/2.0,static_cast<double>(height_)/4.0,static_cast<double>(depth_)/2.0);
-
+    // Fill DepthMap with maximum Depth and only Update if where we have a voxel in the way
     std::fill(depthMap_, depthMap_+height_*width_, depth_-1);
 
     // Drehung um Z Achse, bis p2.y=P1.y
@@ -725,7 +724,7 @@ ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int gre
         }
     }
 
-    // Super naive solution to apply rotation and translation to Landmarks
+    // Naive solution to apply rotation and translation to Landmarks
     Eigen::Vector3i lm1 = *index_To_LM_Map_.value(0);
     Eigen::Vector3i lm2 = *index_To_LM_Map_.value(1);
     Eigen::Vector3i lm3 = *index_To_LM_Map_.value(2);
@@ -749,24 +748,48 @@ ReturnCode CTDataset::calcPlaningCoordinates(const int redLMIndex, const int gre
 }
 
 /**
- * @details Calculates the Angle from the Femoral Head Center to the Rotation Axis and then corrects the Angle back, as the Rotation axis is a bit too far
+ * @details Optimizes for the best optimal Angle via Gradient Descent to minimize the x-coordinate distance between the Condyle Midpoint and the Femoral Head Center
  * @return The Angle in Radians, which the Femoral Center is displaced from being perpendicular to the Condyle Axis
  */
 double CTDataset::calculateFemoralHeadDisplacementAngle() {
+    // Gradient Descent. It doesn't work with calculating the angle. I give up.
+    // Cost function: pow(condyleMid.x()-femoralHeadCenter.x(),2)
     Eigen::Vector3d condyleMid = (index_To_LM_Map_.value(0)->cast<double>() + index_To_LM_Map_.value(1)->cast<double>())/2.0;
     Eigen::Vector3d rotationCenter = std::get<0>(cuttingPlanePoints_.front()).cast<double>();
-    Eigen::Vector3d diff = femoralHeadCenter_.cast<double>() - rotationCenter;
-    double initAngle = std::atan2(diff.y(), diff.x());
-    // Drehung geht noch zu weit. -> Drehung vorher abbrechen;
-    double targetX = condyleMid.x() - rotationCenter.x(); // Relative to Rotation Center
-    double targetAngle = std::acos(targetX / diff.norm());
-    double rotationAngle = targetAngle - initAngle;
-    originalAngle_FemoralHeadToCondyleMid_ = rotationAngle; // Aus irgendeinem Grund muss rotationAngle für die Berechnung der Matrix angegeben werden
-    Eigen::Matrix3d rotation_matrix = Eigen::Matrix3d::Identity();
-    rotation_matrix = Eigen::AngleAxisd(originalAngle_FemoralHeadToCondyleMid_, Eigen::Vector3d::UnitZ())*rotation_matrix;
-    correctedFemoralHeadCenter_ = (rotation_matrix*(femoralHeadCenter_.cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
-    //originalAngle_FemoralHeadToCondyleMid_ = abs(std::acos(v1.dot(v2) / (v1.norm() * v2.norm()))-M_PI_2); // To Deg: ...*180/M_PI
+    Eigen::Vector3d corrFemoralHeadCen;
+    double lr = 0.001;
+    double tolerance = 1e-3;
+    int maxIterations = 5000;
+    double angle = 0.0;
+    for (int i=0; i<maxIterations;i++) {
+        Eigen::Matrix3d rotation = Eigen::Matrix3d::Identity();
+        rotation = Eigen::AngleAxisd(-angle/180*M_PI, Eigen::Vector3d::UnitZ())*rotation;
+        corrFemoralHeadCen = (rotation*(femoralHeadCenter_.cast<double>()-rotationCenter)+rotationCenter);
+        double cost = pow(condyleMid.x()-corrFemoralHeadCen.x(),2);
+        // Calculate the gradient
+        double h = 0.0001; // Small increment for finite difference
+        double angle_plus_h = angle + h;
+        double angle_minus_h = angle - h;
+        rotation = Eigen::AngleAxisd(-angle_plus_h/180*M_PI, Eigen::Vector3d::UnitZ()).toRotationMatrix();
+        corrFemoralHeadCen = (rotation*(femoralHeadCenter_.cast<double>()-rotationCenter)+rotationCenter);
+        double cost_plus_h = pow(condyleMid.x()-corrFemoralHeadCen.x(),2);
+        rotation = Eigen::AngleAxisd(-angle_minus_h/180*M_PI, Eigen::Vector3d::UnitZ()).toRotationMatrix();
+        corrFemoralHeadCen = (rotation*(femoralHeadCenter_.cast<double>()-rotationCenter)+rotationCenter);
+        double cost_minus_h = pow(condyleMid.x()-corrFemoralHeadCen.x(),2);
+        double gradient = (cost_plus_h-cost_minus_h)/(2*h);
+        // If we make no progress, we are done
+        if (abs(gradient) < tolerance) {
+            break;
+        }
+        angle -= lr*gradient;
+    }
+    Eigen::Matrix3d rotation = Eigen::Matrix3d::Identity();
+    rotation = Eigen::AngleAxisd(-angle/180*M_PI, Eigen::Vector3d::UnitZ())*rotation;
+    correctedFemoralHeadCenter_ = (rotation*(femoralHeadCenter_.cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+    correctedCuttingPlanePoint_ = (rotation*(std::get<0>(cuttingPlanePoints_.back()).cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+    originalAngle_FemoralHeadToCondyleMid_ = angle;
     angle_FemoralHeadToCondyleMid_ = originalAngle_FemoralHeadToCondyleMid_;
+    isAngleCorrected_ = true;
     return originalAngle_FemoralHeadToCondyleMid_;
 }
 
@@ -800,32 +823,6 @@ ReturnCode CTDataset::addCuttingPlanePoints(int x, int y) {
     }
 }
 
-
-// TODO FIX: Only correct for small angle!!
-/**
- * Function to rotate the Femoral Head Center to be perpendicular to the Condyle Axis
- * @return The Angle in Radians
- */
-double CTDataset::correctAngle() {
-    Eigen::Vector3d condyleMid = (index_To_LM_Map_.value(0)->cast<double>() + index_To_LM_Map_.value(1)->cast<double>())/2.0;
-    Eigen::Vector3d rotationCenter = std::get<0>(cuttingPlanePoints_.front()).cast<double>();
-    Eigen::Vector3d diff = femoralHeadCenter_.cast<double>() - rotationCenter;
-    double initAngle = std::atan2(diff.y(), diff.x());
-    // Drehung geht noch zu weit. -> Drehung vorher abbrechen;
-    double targetX = condyleMid.x()-rotationCenter.x(); // Relative to Rotation Center
-    double targetAngle = std::acos(targetX / diff.norm());
-    double rotationAngle = targetAngle - initAngle;
-    originalAngle_FemoralHeadToCondyleMid_ = -rotationAngle;
-    Eigen::Matrix3d rotation_matrix = Eigen::Matrix3d::Identity();
-    rotation_matrix = Eigen::AngleAxisd(originalAngle_FemoralHeadToCondyleMid_/180.*M_PI, Eigen::Vector3d::UnitZ())*rotation_matrix;
-    correctedFemoralHeadCenter_ = (rotation_matrix*(femoralHeadCenter_.cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
-    correctedCuttingPlanePoint_ = (rotation_matrix*(std::get<0>(cuttingPlanePoints_.back()).cast<double>()-rotationCenter)+rotationCenter).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
-    qDebug() << femoralHeadCenter_.x() << femoralHeadCenter_.y() << femoralHeadCenter_.z();
-    qDebug() << correctedFemoralHeadCenter_.x() << correctedFemoralHeadCenter_.y() << correctedFemoralHeadCenter_.z();
-    qDebug() << condyleMid.x() << condyleMid.y() << condyleMid.z();
-    isAngleCorrected_ = true;
-    return originalAngle_FemoralHeadToCondyleMid_;
-}
 /**
 * @details Splits the Sparse Isolated Region in 2 Regions based on the Cutting Plane. This is done in parallel.
 * @return ReturnCode for Error Handling
@@ -1091,19 +1088,27 @@ Eigen::Vector3d CTDataset::Intersection(const Eigen::Vector3d &vPlaneNorm, const
  * @return ReturnCode for Error Handling
  */
 ReturnCode CTDataset::savePlanning(QString &filename) {
+    if (isAngleCorrected_ == false) {
+        return ReturnCode::PLANNING_NOT_FINISHED;
+    }
     if (filename != "") {
         QFile file(QFileInfo(filename).absoluteFilePath());
         if (!file.open(QIODevice::WriteOnly)){
-            return ReturnCode::COULD_NOT_OPEN_FILE; //Aborted
+            return ReturnCode::COULD_NOT_OPEN_FILE;
         }
         //All ok - save data
         QTextStream out(&file);
         Eigen::Vector3i lm1 = *index_To_LM_Map_.value(0) + translationToCT_;
         Eigen::Vector3i lm2 = *index_To_LM_Map_.value(1) + translationToCT_;
         Eigen::Vector3i lm3 = *index_To_LM_Map_.value(2) + translationToCT_;
+        Eigen::Vector3i cpp1 = std::get<0>(cuttingPlanePoints_.front()) + translationToCT_;
+        Eigen::Vector3i cpp2 = std::get<0>(cuttingPlanePoints_.back()) + translationToCT_;
 
         lm2 = (rotation_to_origin_*(lm2.cast<double>()-lm1.cast<double>())+lm1.cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
         lm3 = (rotation_to_origin_*(lm3.cast<double>()-lm1.cast<double>())+lm1.cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+        cpp1 = (rotation_to_origin_*(cpp1.cast<double>()-lm1.cast<double>())+lm1.cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+        cpp2 = (rotation_to_origin_*(cpp2.cast<double>()-lm1.cast<double>())+lm1.cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
+
         out << "Landmarken in Ursprungskoordinaten:" << Qt::endl;
         out << "Posterior Medial Condyle: " << lm1.x() << " " << lm1.y() << " " << lm1.z() << Qt::endl;
         out << "Posterior Lateral Condyle: " << lm2.x() << " " << lm2.y() << " " << lm2.z() << Qt::endl;
@@ -1114,18 +1119,12 @@ ReturnCode CTDataset::savePlanning(QString &filename) {
         out << "Posterior Lateral Condyle: " << index_To_LM_Map_.value(1)->x() << " " << index_To_LM_Map_.value(1)->y() << " " << index_To_LM_Map_.value(1)->z() << Qt::endl;
         out << "Trochanter Minor: " << index_To_LM_Map_.value(2)->x() << " " << index_To_LM_Map_.value(2)->y() << " " << index_To_LM_Map_.value(2)->z() << Qt::endl;
 
-        out << "-----Koordinaten im Ursprungskoordinatensystem-----" << Qt::endl;
-
-
-        out << "-----Koordinaten im Referenz Koordinatensystem-----" << Qt::endl;
-        out << "Femurkopfzentrum vor Korrektur: " << femoralHeadCenter_.x() << " " << femoralHeadCenter_.y() << " " << femoralHeadCenter_.z() << Qt::endl;
-        out << "Femurkopfzentrum nach Korrektur: " << correctedFemoralHeadCenter_.x() << " " << correctedFemoralHeadCenter_.y() << " " << correctedFemoralHeadCenter_.z() << Qt::endl;
-        out << "Korrekturwinkel: " << angle_FemoralHeadToCondyleMid_ << Qt::endl;
-        out << "Schnittebene: " << Qt::endl;
-        out << "Rotationspunkt: " << std::get<0>(cuttingPlanePoints_.front()).x() << " " << std::get<0>(cuttingPlanePoints_.front()).y() << " " << std::get<0>(cuttingPlanePoints_.front()).z() << Qt::endl;
-        out << "Schnittebene Punkt 2: " << std::get<0>(cuttingPlanePoints_.back()).x() << " " << std::get<0>(cuttingPlanePoints_.back()).y() << " " << std::get<0>(cuttingPlanePoints_.back()).z() << Qt::endl;
-
-
+        out << "Schnittebene (in CT Koordinaten): " << Qt::endl;
+        out << "Rotationspunkt: " << cpp1.x() << " " << cpp1.y() << " " << cpp1.z() << Qt::endl;
+        out << "Schnittebene Punkt 2: " << cpp2.x() << " " << cpp2.y() << " " << cpp2.z() << Qt::endl;
+        out << Qt::endl;
+        out << "IST Abweichung: " << originalAngle_FemoralHeadToCondyleMid_ << Qt::endl;
+        out << "Korrekturwinkel: " << (angle_FemoralHeadToCondyleMid_*180/M_PI) << Qt::endl;
         file.close();
     }
     return ReturnCode::OK;

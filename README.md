@@ -72,7 +72,7 @@ Um ein 3D Rendering zu erstellen muss ein HU-Grenzwert eingestellt werden und an
 Das Freistellen des Knochen wird freigeschaltet, sobald das 3D Bild gerendert wurde.
 Um den Knochen freizustellen, kann die Region Growing Funktion genutzt werden. Hierzu muss ein HU-Grenzwert eingestellt werden, über welchem alle zusammenhängenden Voxel freigestellt werden. Klickt man nun auf Freistellen, kann man in der 3D oder 2D Ansicht einen Startpunkt auswählen. Der angeklickte Knochen wird dann freigestellt angezeigt.
 ![image info](./images/regionGrow.png)
-Den freigestellten Knochen kann man mit gedrückter rechten Maustaste rotieren.
+Den freigestellten Knochen kann man mit gedrückter rechten Maustaste rotieren. Alternativ kann der Knochen mit den Pfeiltasten um jeweils 10° in die entsprechende Richtung gedreht werden.
 ### Landmarken setzen
 Das Setzen der Landmarken wird freigeschaltet, sobald der Knochen freigestellt wurde.
 Die vorgesehene Reihenfolge für das Setzen der Landmarken ist: Posterior Medial Condyle -> Posterior Lateral Condyle -> Trochanter Minor. 

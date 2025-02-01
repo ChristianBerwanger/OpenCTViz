@@ -85,12 +85,12 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->schnittebene_bestimmen_Button, &QPushButton::clicked, [this] () {currentMode = ui_mode::CUTTING_PLANE;});
     connect(ui->calc_aufklappwinkel_Pushbutton, &QPushButton::clicked, this, &MainWindow::calcAufklappWinkel);
     connect(ui->aufklappwinkel_lineedit, &QLineEdit::editingFinished, [this]() {
-        ui->aufklappwinkel_Slider->setValue(ui->aufklappwinkel_lineedit->text().toDouble()*10);
+        ui->aufklappwinkel_Slider->setValue(ui->aufklappwinkel_lineedit->text().toInt()*10);
     });
     connect(ui->aufklappwinkel_Slider, &QSlider::valueChanged, [this](const int value) {
         ui->aufklappwinkel_lineedit->setText(QString::number(value/10.0));
         currentImage.setAngle_FemoralHeadToCondyleMid(value*M_PI/180.0/10);
-        currentImage.rotateSplitRegionAndCreateDepthMap(currentImage.getRotatableIsolatedRegion(), currentImage.getSolidIsolatedRegion(), std::get<0>(currentImage.getCuttingPlanePoints().front()).cast<double>(), currentImage.getImageDims(), -value/10,currentImage.getDepthMap());
+        CTDataset::rotateSplitRegionAndCreateDepthMap(currentImage.getRotatableIsolatedRegion(), currentImage.getSolidIsolatedRegion(), std::get<0>(currentImage.getCuttingPlanePoints().front()).cast<double>(), currentImage.getImageDims(), -value/10,currentImage.getDepthMap());
         CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
         ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
     });
@@ -118,9 +118,9 @@ MainWindow::~MainWindow() {
 void MainWindow::loadImage() {
     // As soon as something is drawn the program crashes when opening the FileDialog. This took way too long
     ui->drawingArea->clear();
-    ui->drawingArea_3D->clear();
+    ui->drawingArea_3D->clear(); // doesn't work for some reason..
+    ui->drawingArea_3D->setImage(QPixmap()); // Set 3D Image to empty Pixmap, incase going back from later step
     const QString fileName = QFileDialog::getOpenFileName(this, "Open Image", QCoreApplication::applicationDirPath(), "Image Files (*.raw)");
-    //CTDataset ctImage;
     CTDataset ctImage;
     if(ctImage.readImage(fileName, 512, 512, 256) != ReturnCode::OK) {
         QMessageBox::critical(this, "Error", "Could not load Image");
@@ -158,13 +158,10 @@ int MainWindow::render3D() {
     if(currentImage.isRenderingActive() == 0) {
         return 1; // Rendering is not active
     } else if (currentTime - lastUpdateTime_ > 200) {
-        QElapsedTimer timer;
-        timer.start();
         lastUpdateTime_ = currentTime;
         CTDataset::calculateDepthMap(currentImage.getData(), currentImage.getImageDims(), currentImage.getRenderingThreshold(), currentImage.getDepthMap());
         CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
         ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
-        qDebug() << "Frequency: " << 1000000000.0/static_cast<double>(timer.nsecsElapsed()) << "1/s";
     }
     // Set Software to correct State -> Disable UI Elements and clear content, which is dependent on old data.
     ui->coordsGroupBox->setEnabled(false);
@@ -223,21 +220,26 @@ void MainWindow::calculatePlaningCoordinates() {
 void MainWindow::calcAufklappWinkel() {
     double angle;
     angle = currentImage.calculateFemoralHeadDisplacementAngle()*10;
-    currentImage.rotateSplitRegionAndCreateDepthMap(currentImage.getRotatableIsolatedRegion(), currentImage.getSolidIsolatedRegion(), std::get<0>(currentImage.getCuttingPlanePoints().front()).cast<double>(), currentImage.getImageDims(), -angle,currentImage.getDepthMap());
+    currentImage.rotateSplitRegionAndCreateDepthMap(currentImage.getRotatableIsolatedRegion(), currentImage.getSolidIsolatedRegion(), std::get<0>(currentImage.getCuttingPlanePoints().front()).cast<double>(), currentImage.getImageDims(), angle/10,currentImage.getDepthMap());
     CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
     ui->aufklappwinkel_Slider->setMinimum(qMax(angle-100.0, 0.0));
     ui->aufklappwinkel_Slider->setMaximum(angle+100);
     ui->aufklappwinkel_Slider->setValue(static_cast<int>(round(angle)));
-    ui->AufklappwinkelGroupbox->setEnabled(true);
-    currentImage.correctAngle();
     ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
 }
 
 
 void MainWindow::savePlanning() {
     QString fileName = QFileDialog::getSaveFileName(this, tr("Speichern der Planung"), tr("./Planung.txt"), tr("Text Files (*.txt)"));
-    if (currentImage.savePlanning(fileName) == ReturnCode::COULD_NOT_OPEN_FILE) {
+    ReturnCode ret = currentImage.savePlanning(fileName);
+    if ( ret == ReturnCode::COULD_NOT_OPEN_FILE) {
         QMessageBox::critical(this, "Fehler", "Die Datei konnte nicht gespeichert werden!");
+    } else if (ret == ReturnCode::PLANNING_NOT_FINISHED) {
+        QMessageBox::critical(this, "Fehler", "Die Planung ist noch nicht abgeschlossen!");
+    } else if (ret == ReturnCode::OK){
+        QMessageBox::information(this, "Erfolg", "Die Planung wurde erfolgreich gespeichert!");
+    } else { // Should never happen.
+        QMessageBox::critical(this, "Fehler", "Datei nicht gespeichert. Unbekannter Fehler!");
     }
 }
 
@@ -270,7 +272,6 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
                 if (ui->drawingArea_3D->rect().contains(pos_3d)) {
                     int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
                     Eigen::Vector3i seed(static_cast<int>(round(pos_3d.x()*scalingFactor)), static_cast<int>(round(pos_3d.y()*scalingFactor)), z);
-                    //Eigen::Vector3i seed(262,280,18);
                     //currentImage.regionGrowing_Hollow(seed);
                     if (currentImage.regionGrowing(seed) != ReturnCode::OK) {
                         QMessageBox::warning(this, "Warnung", "Region Growing Fehlgeschlagen");
@@ -282,18 +283,28 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
                     }
                     if (CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer()) != ReturnCode::OK) {
                         QMessageBox::warning(this, "Warnung", "Region Growing Fehlgeschlagen");
+                        return;
                     }
-                    ui->coordsGroupBox->setEnabled(true);
-                    currentMode = ui_mode::NONE;
                 } else if (ui->drawingArea->rect().contains(pos_2d)) {
                     Eigen::Vector3i seed(static_cast<int>(round(pos_2d.x()*scalingFactor)), static_cast<int>(round(pos_2d.y()*scalingFactor)), currentImage.getLayer());
-                    //Eigen::Vector3i seed(262,280,18);
                     //currentImage.regionGrowing_Hollow(seed);
-                    currentImage.regionGrowing(seed);
-                    CTDataset::calculateDepthMap(currentImage.getIsolatedRegion(), currentImage.getImageDims(), 0, currentImage.getDepthMap());
-                    CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
-                    currentMode = ui_mode::NONE;
+                    if (currentImage.regionGrowing(seed) != ReturnCode::OK) {
+                        QMessageBox::warning(this, "Warnung", "Region Growing Fehlgeschlagen");
+                        return;
+                    }
+                    if (CTDataset::calculateDepthMap(currentImage.getIsolatedRegion(), currentImage.getImageDims(), 0, currentImage.getDepthMap()) != ReturnCode::OK) {
+                        QMessageBox::warning(this, "Warnung", "Region Growing Fehlgeschlagen");
+                        return;
+                    }
+                    if (CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer()) != ReturnCode::OK) {
+                        QMessageBox::warning(this, "Warnung", "Region Growing Fehlgeschlagen");
+                        return;
+                    }
                 }
+                ui->coordsGroupBox->setEnabled(true);
+                ui->SchnittebenenGroupBox->setEnabled(false);
+                ui->AufklappwinkelGroupbox->setEnabled(false);
+                currentMode = ui_mode::NONE;
                 break;
             case ui_mode::LANDMARK:
                 // Add Landmark if position on 2D or 3D Image could be recognized
@@ -302,7 +313,6 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
                     int z = currentImage.getDepthMapValue(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor));
                     Eigen::Vector3i coords(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor), z);
                     std::tuple<Eigen::Vector3i, int> landmark = std::make_tuple(coords, currentImage.getLandmarkCount());
-                    //QVector4D landmark(round(pos_3d.x()*scalingFactor), round(pos_3d.y()*scalingFactor), z, currentImage.getLandmarkCount());
                     ret = currentImage.addLandmark(landmark, true);
                 } else if (ui->drawingArea->rect().contains(pos_2d)) {
                     Eigen::Vector3i coords(round(pos_2d.x()*scalingFactor), round(pos_2d.y()*scalingFactor), currentImage.getLayer());
@@ -322,7 +332,6 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
                 ret = currentImage.addCuttingPlanePoints(pos_3d.x(), pos_3d.y());
                 if (ret == ReturnCode::LAST_POINT_SELECTED) {
                     currentImage.splitIsolatedRegion();
-
                     ui->AufklappwinkelGroupbox->setEnabled(true);
                     currentMode = ui_mode::NONE;
                 }
@@ -334,7 +343,6 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
     if(currentImage.isRenderingActive()) {
         // Old Depth Map is reused
         ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
-        //ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.isolatedAreaImage()));
     }
 }
 
@@ -343,8 +351,6 @@ void MainWindow::mouseMoveEvent(QMouseEvent *event) {
     if (inRotation) {
         qint64 currentTime = elapsedTimer_.elapsed();
         if (currentTime - lastUpdateTime_ > updateTime_) {
-            QElapsedTimer timer;
-            timer.start();
             lastUpdateTime_ = currentTime;
             QPoint globalPos = event->pos();
             QPoint pos_3d = ui->drawingArea_3D->mapFromParent(globalPos);
@@ -359,7 +365,6 @@ void MainWindow::mouseMoveEvent(QMouseEvent *event) {
             if(currentImage.isRenderingActive()) {
                 ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
             }
-            qDebug() << "Frequency: " << 1000000000.0/static_cast<double>(timer.nsecsElapsed()) << "1/s";
         }
     }
 }
@@ -367,6 +372,47 @@ void MainWindow::mouseMoveEvent(QMouseEvent *event) {
 void MainWindow::mouseReleaseEvent(QMouseEvent *event) {
     if (inRotation) {
         inRotation = false;
+    }
+}
+
+void MainWindow::keyReleaseEvent(QKeyEvent *event)
+{
+    if (ui->lockrotation_Pushbutton->isChecked()) {
+        return;
+    }
+    double rotX = 0.0;
+    double rotY = 0.0;
+    switch (event->key()) {
+        case Qt::Key_Up:
+            rotX = -10.0;
+            rotY = 0.0;
+        break;
+        case Qt::Key_Down:
+            rotX = 10.0;
+            rotY = 0.0;
+        break;
+        case Qt::Key_Left:
+            rotX = 0.0;
+            rotY = 10.0;
+        break;
+        case Qt::Key_Right:
+            rotX = 0.0;
+            rotY = -10.0;
+        break;
+        default:
+            QMainWindow::keyPressEvent(event); // Call the base class implementation for other keys
+            return;
+    }
+    qint64 currentTime = elapsedTimer_.elapsed();
+    if (currentTime - lastUpdateTime_ > updateTime_) {
+        lastUpdateTime_ = currentTime;
+        currentImage.rotate_and_calcSparseDepthMap(currentImage.getSparseIsolatedRegion(), currentImage.getImageDims(), rotX, rotY, currentImage.getDepthMap());
+        CTDataset::renderDepthBuffer(currentImage.getDepthMap(), currentImage.getImageDims(), 2, currentImage.getShadedBuffer());
+        // Updates views after operation
+        ui->drawingArea->setImage(QPixmap::fromImage(currentImage.toQImage()));
+        if(currentImage.isRenderingActive()) {
+            ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
+        }
     }
 }
 

@@ -105,7 +105,14 @@ Nachdem die Landmarken definiert sind, wird die Registrierung wie folgt durchgef
 3. Zusätzliche Punkte, wie Landmarken rotieren und verschieben
 #### 2.4.3 Osteonomieplanung
 Sobald der Knochen registriert ist, kann das Femurkopfzentrum durch Anklicken definiert werden. Anschließend soll die Kondylenachse eingezeichnet werden und die Achse vom Femurkopfzentrum zum Kondylenmittelpunkt.
-Nach der Definition des Femurkopfzentrums kann eine Schnittebene definiert werden, an der die Umstellungsosteotomie durchgeführt wird. Der Aufklappwinkel an der Schnittebene wird automatisch berechnet und kann vom Nutzer korrigiert werden.
+Nach der Definition des Femurkopfzentrums kann eine Schnittebene definiert werden, an der die Umstellungsosteotomie durchgeführt wird. Der Aufklappwinkel wird mit einem Gradientenverfahren optimiert, so dass die Distanz vom Femurkopfzentrum und dem Kondylenmittelpunkt minimiert wird.
+Der Algorithmus ist wie folgt:
+Wiederhole bis Konvergenz erreicht ist oder maximale Iterationen erreicht sind:
+1. Drehe Femurkopfzentrum (FKZ) um den Rotationspunkt der Schnittebene, um 0 Grad
+2. Berechne die quadratische Abweichung der FKZ zum Kondylenmittelpunkt (KM)
+3. Berechne den positiven und negativen Gradienten der Abweichung
+4. Berechne die Schrittweite entlang des Gradienten
+5. Aktualisiere den Winkel, um die neue Schrittweite.
 Der Aufklappwinkel wird visualiert:
 - Durch eine Linie zwischen des korrigierten Femurkopfzentrums und der Konylenmitte
 - Der Schnittebene und einer korrigierten Schnittebene
@@ -114,8 +121,8 @@ Der Aufklappwinkel wird visualiert:
 Es gibt eine Möglichkeit die Planung in einem Human-Readable Format zu speichern. Es wird eine einfache Textdatei erzeugt, die folgende Informationen enthält:
 - Landmarken in Ursprungskoordinaten/CT Koordinaten
 - Landmarken in Referenz Koordinaten nach der Registrierung
-- IST Rotation: Abweichung von Senkrechte zur Kondylenachse (in Grad)
-- Korrektur Rotation: Abweichung vom IST Punkt (in Grad)
+- IST Rotation: Femurkopfzentrum: Abweichung von Senkrechte zur Kondylenachse (in Grad)
+- Korrektur Rotation: Abweichung vom ursprünglichen Punkt des Femurkopfzentrums (in Grad)
 - Punkte der Schnittebene (In CT Koordinaten)
 ### 2.5 Bedienung und Steuerung
 
@@ -155,10 +162,11 @@ Die Software soll am 02.02.2025 als Source Code bereitgestellt werden.
 - Doxygen Codedokumentation
 - Source Code der Software
 ### 4.2 Dokument Revisionsstatus
-| Revision | Datum      | Autor | Änderung                    |
-|----------|------------|-------|-----------------------------|
-| 1.0      | 2024.12.02 | Christian Berwanger | Erstellung des Dokuments    |
-| 1.1      | 2024.12.05 | Christian Berwanger | Ergänzung Region Growing    |
-| 1.2      | 2025.01.28 | Christian Berwanger | Ergänzung Registrierung     |
-| 1.3      | 2025.01.30 | Christian Berwanger | Anpassung Bedienkonzept     |
-| 1.4      | 2025.01.31 | Christian Berwanger | Finalisierung Pflichtenheft |
+| Revision | Datum      | Autor | Änderung                          |
+|----------|------------|-------|-----------------------------------|
+| 1.0      | 2024.12.02 | Christian Berwanger | Erstellung des Dokuments          |
+| 1.1      | 2024.12.05 | Christian Berwanger | Ergänzung Region Growing          |
+| 1.2      | 2025.01.28 | Christian Berwanger | Ergänzung Registrierung           |
+| 1.3      | 2025.01.30 | Christian Berwanger | Anpassung Bedienkonzept           |
+| 1.4      | 2025.01.02 | Christian Berwanger | Anpassung Aufklappwinkelkorrektur |
+| 1.5      | 2025.01.30 | Christian Berwanger | Finalisierung Pflichtenheft       |

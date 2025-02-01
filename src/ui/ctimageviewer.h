@@ -23,14 +23,8 @@ class CTImageViewer final : public QLabel {
 public:
     explicit CTImageViewer(QWidget *parent = nullptr){}
     void setImage(const QPixmap &pixmap) {
-        //Slightly faster than swapping the content
-        //originalPixmap = std::make_unique<QPixmap>(pixmap); //Creates new Pixmap object as copy of (pixmap)
         originalPixmap=pixmap; // Copy the pixmap to the originalPixmap
         update();
-        //setPixmap(pixmap);
-       // QPixmap newPixmap(pixmap); // Create a temporary pixmap
-       // originalPixmap->swap(newPixmap); // Swap contents efficiently
-       // setPixmap(pixmap);
     }
     QSize sizeHint() const override {
         // Ensure the widget prefers a square shape
@@ -41,7 +35,7 @@ protected:
     void paintEvent(QPaintEvent *event) override {
         if (!originalPixmap.isNull()) {
             QPainter painter(this);
-            //Scaling is not too expensive, but Better usability. For older machines -> option without scaling?
+            //Scaling is not too expensive, but Better usability.
             painter.drawPixmap(0, 0, originalPixmap.scaled(sizeHint(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
         } else {
             QLabel::paintEvent(event);
@@ -49,17 +43,12 @@ protected:
     }
     void resizeEvent(QResizeEvent *event) override {
         QLabel::resizeEvent(event);
-        //int size = qMin(width(), height());
-        //resize(size,size);
         if (!originalPixmap.isNull()) {
-            //const QPixmap scaled = originalPixmap->scaled(size, size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-            //setPixmap(scaled);
             update();
         }
     }
 
 private:
-    //std::unique_ptr<QPixmap> originalPixmap;
     QPixmap originalPixmap;
 };
 

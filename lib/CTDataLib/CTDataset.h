@@ -38,6 +38,7 @@ enum class ReturnCode {
     LANDMARK_OUT_OF_BOUNDS,
     DUPLICATE_LANDMARKS,
     LAST_POINT_SELECTED,
+    PLANNING_NOT_FINISHED,
 };
 
 enum class SoftwareState {
