@@ -11,11 +11,11 @@ Die Hauptfunktionalität der Software wird durch die Bibliothek [CTDataset](/lib
 ### Funktionalität
 *   Laden eines 3D-CT-Scans aus einer Datei (beliebige Bildgröße wird unterstützt, 512,512,130 ist jedoch für die Aufgabe hardcoded).
 *   Die 3D-Ansicht kann mit der Maus gedreht werden.
-*   Anzeige einer 2D-Ansicht des CT-Scans in der XY-Ebene. Man kann sich mit einem Schieberegler durch die Z-Achse/Schichten bewegen.
+*   Anzeige einer 2D-Ansicht des CT-Scans in der XY-Ebene. Man kann mit einem Schieberegler durch die Z-Achse/Schichten scrollen.
 *   Anpassen der Fensterung des CT-Scans in der 2D-Ansicht mit zwei Schiebereglern (Center und Width). Das Bild wird in Echtzeit aktualisiert.
 *   Segmentierung des CT-Scans mit einem Schwellenwert. Der segmentierte Bereich wird in der 2D-Ansicht angezeigt. Das Bild wird in Echtzeit aktualisiert.
 *   Anzeige einer beleuchteten gerenderten 3D-Ansicht des CT-Scans aus der Z-Richtung basierend auf einem Schwellenwert. Die 3D-Ansicht kann in Echtzeit aktualisiert werden. (Getestet auf einem Release-Build auf einem AMD Ryzen 7 PRO 7840U Laptop-Prozessor unter Linux. Die Erfahrung kann auf anderen Maschinen stark abweichen).
-*   Landmarken können entweder in der 3D-Ansicht oder in der 2D-Ansicht gesetzt werden. Die Landmarken sind farbcodiert, um sie leicht zu erkennen.
+*   Landmarken können entweder in der 3D-Ansicht oder in der 2D-Ansicht gesetzt werden. Die Landmarken sind farblich codiert, um sie leicht zu erkennen.
 *   Die Sichtbarkeit der Landmarken wird durch die Farbe angezeigt. Volle Farbe: Landmarke ist Sichtbar und dunklere Landmarke: Lanmarke ist nicht sichbar/ in anderer Schicht.
 *   Region-Growing zur Segmentierung des Knochens in 3D.
 *   Die Korrektur kann mit einer Rotation um einen Punkt in der Schnittebene geplant werden.
@@ -23,7 +23,7 @@ Die Hauptfunktionalität der Software wird durch die Bibliothek [CTDataset](/lib
 *   Die Datenverarbeitung erfolgt durch eine ausgelagerte CTDataset-Bibliothek, die in [lib/CTDataLib](/lib/CTDataLib) zu finden ist.
 *   Unit-Tests für die applyWindowing-Funktion wurden in QtTest erstellt und sind im Projekt [tests/CTDataLib_QUnit_TEST](/tests/CTDataLib_QUnit_TEST) zu finden.
 *   Eine Doxygen-Dokumentation der CTDataset-Bibliothek ist im Ordner [doc](/doc/html) zu finden.
-*   Die Benutzeroberfläche ist vollständig skalierbar. Die Bilder skalieren entsprechend.
+*   Die Benutzeroberfläche ist vollständig skalierbar. Die Bilder/QLabels skalieren entsprechend.
 
 ### Kompilieren und Ausführen
 Vor dem Ausführen, gehen Sie sicher, dass die Voraussetzungen erfüllt sind:
@@ -57,6 +57,8 @@ Um die Anwendung auszuführen, führen Sie folgenden Befehl im Build Ordner aus:
 [Planung speichern](#planung-speichern)  
 
 ### Start
+HINWEIS: Die Oberfläche ist vollständig skalierbar. Die Bilder/QLabels skalieren entsprechend. Probieren Sie den Vollbildmodus aus.
+
 Ein einfaches Beispiel für eine Planung mit dieser Software ist:
 Nach dem Starten der Software öffnet sich das leere Hauptfenster. Bis auf "Bild Laden" sind alle Funktionen deaktiviert.
 ![image info](./images/homescreen.png)
