@@ -210,11 +210,6 @@ void MainWindow::calculatePlaningCoordinates() {
     ui->lockrotation_Pushbutton->setChecked(true);
     currentImage.setState(SoftwareState::COORDINATE_SYSTEM_DEFINED);
 
-
-   // qDebug() << "Red Landmark: " << red_LM_CB_Text << " Index: " << red_LM_CB_Index;
-   // qDebug() << "Green Landmark: " << green_LM_CB_Text << " Index: " << green_LM_CB_Index;
-   // qDebug() << "Blue Landmark: " << blue_LM_CB_Text << " Index: " << blue_LM_CB_Index;
-
 }
 
 void MainWindow::calcAufklappWinkel() {
@@ -442,11 +437,10 @@ void MainWindow::customUISetup() {
     ui->windowingWidthValue->setValidator(new QIntValidator(1, 2059, this));
     ui->layerValue->setValidator(new QIntValidator(1, 1, this));
     ui->aufklappwinkel_lineedit->setValidator(new QDoubleValidator(0, 0, 1, this));
-
     // Visualisation of Rotation state
     ui->lockrotation_Pushbutton->setCheckable(true);
     ui->resetRotation_Pushbutton->setEnabled(false);
-
+    // Disable all UI Elements, which are not needed at the beginning
     ui->windowingGroupBox->setEnabled(false);
     ui->segmentationGroupBox->setEnabled(false);
     ui->renderingGroupBox->setEnabled(false);
