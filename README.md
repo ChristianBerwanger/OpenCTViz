@@ -43,6 +43,8 @@ Folgen Sie diesen Anweisungen, um die Software zu kompilieren
 Um die Anwendung auszuführen, führen Sie folgenden Befehl im Build Ordner aus:
     ./OpenCTViz
 
+HINWEIS: Falls der Build nicht funktioniert, sollte die CMakeLists.txt Datei durch _CMakeLists.txt ausgetauscht werden. Aus irgendeinem Grund funktioniert mit unterschiedlichen CMake Versionen die Datei nicht.
+
 ## Bedienungsanleitung (Deutsch)
 ### Übersicht
 [Start](#start)  
