@@ -717,7 +717,7 @@ public:
         redLandmark_Label->setText(QString());
         greenLandmark_Label->setText(QString());
         blueLandmark_Label->setText(QString());
-        calcPlaningCoords_Button->setText(QCoreApplication::translate("MainWindow", "Koordinatensystem anpassen", nullptr));
+        calcPlaningCoords_Button->setText(QCoreApplication::translate("MainWindow", "Registrierung", nullptr));
         SchnittebenenGroupBox->setTitle(QCoreApplication::translate("MainWindow", "Schnittebenenplanung", nullptr));
         femurkopfzentrum_anpassen_pushbutton->setText(QCoreApplication::translate("MainWindow", "Femurkopfzentrum Bestimmen", nullptr));
         schnittebene_bestimmen_Button->setText(QCoreApplication::translate("MainWindow", "Schnittebene Bestimmen", nullptr));

@@ -209,7 +209,6 @@ void MainWindow::calculatePlaningCoordinates() {
     ui->resetRotation_Pushbutton->setEnabled(false);
     ui->lockrotation_Pushbutton->setChecked(true);
     currentImage.setState(SoftwareState::COORDINATE_SYSTEM_DEFINED);
-
 }
 
 void MainWindow::calcAufklappWinkel() {
@@ -340,7 +339,6 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
         ui->drawingArea_3D->setImage(QPixmap::fromImage(currentImage.shadedBufferToQImage()));
     }
 }
-
 
 void MainWindow::mouseMoveEvent(QMouseEvent *event) {
     if (inRotation) {

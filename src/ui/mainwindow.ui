@@ -690,7 +690,7 @@
            <item>
             <widget class="QPushButton" name="calcPlaningCoords_Button">
              <property name="text">
-              <string>Koordinatensystem anpassen</string>
+              <string>Registrierung</string>
              </property>
             </widget>
            </item>
