@@ -164,7 +164,7 @@ QImage CTDataset::toQImage() const {
     // Create small loops to minimize the amount of checks
     // Code is ~10x slower if checks are inside the main loop
     // Do not parallelize the landmark drawing. For loops are very efficient. Thread Creation is probably slower
-    if(!landmarks_.isEmpty()) {
+    if(!landmarks_.isEmpty() && !isFemoralHeadCenterDefined_) {
         // Define vars before Loop
         int index = 0;
         uchar* bits;
@@ -335,8 +335,8 @@ ReturnCode CTDataset::renderDepthBuffer(short* inputDepthMap, const CTImageDims 
     // Do possible calculation outside of loop
     const int lowerBound = static_cast<int>(std::floor(s/2));
     const int upperBound = static_cast<int>(std::ceil(s/2));
-    // Doesn't have to be parallelized with std::threads. Using OpenMP to minimize overhead
-#pragma omp parallel for
+    // Doesn't have to be parallelized with std::threads. Using OpenMP for simplicity and to minimize overhead
+#pragma omp parallel for collapse(2)
     for(int i=0;i<dims.height;i++) {
         //Define in outermost loop for Thread Safety
         int index = 0;
@@ -833,14 +833,11 @@ ReturnCode CTDataset::splitIsolatedRegion() {
     // y = mx + b
     const double m = (cuttingPlaneP2.y() -rotationCenter.y())/ (cuttingPlaneP2.x() - rotationCenter.x());
     const double b = rotationCenter.y() - m * rotationCenter.x();
-#pragma omp parallel for shared(m, b)
     for (int i=0;i<sparseIsolatedRegion_.size();i++) {
         Eigen::Vector3i point = sparseIsolatedRegion_[i];
         if (point.y()<m*point.x()+b) {
-#pragma omp critical // Synchronize the access to the vector
             rotatableIsolatedRegion_.emplace_back(point);
         } else {
-#pragma omp critical // Syncronize the access to the vector
             solidIsolatedRegion_.emplace_back(point);
         }
     }
@@ -1002,6 +999,7 @@ ReturnCode CTDataset::rotateSplitRegionAndCreateDepthMap(std::vector<Eigen::Vect
     Eigen::Matrix3d rotMat = Eigen::Matrix3d::Identity();
     rotMat = Eigen::AngleAxisd(angle/180.0*M_PI, Eigen::Vector3d::UnitZ())*rotMat;
     std::fill(depthBuffer, depthBuffer+dims.height*dims.width, dims.depth-1);
+    //Rotate split Region and create DepthMap
 #pragma omp parallel for shared(rotMat)
     for (int i=0; i<rotatableSparseRegion.size();i++){
         Eigen::Vector3i point = rotatableSparseRegion[i];
@@ -1010,6 +1008,7 @@ ReturnCode CTDataset::rotateSplitRegionAndCreateDepthMap(std::vector<Eigen::Vect
             depthBuffer[point(1)*dims.width + point(0)] = point(2);
         }
     }
+    //Create DepthMap for Solid Part of the Bone
 #pragma omp parallel for shared(rotMat)
     for (int i=0; i<solidSparseRegion.size();i++){
         Eigen::Vector3i point = solidSparseRegion[i];
@@ -1108,23 +1107,24 @@ ReturnCode CTDataset::savePlanning(QString &filename) {
         lm3 = (rotation_to_origin_*(lm3.cast<double>()-lm1.cast<double>())+lm1.cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
         cpp1 = (rotation_to_origin_*(cpp1.cast<double>()-lm1.cast<double>())+lm1.cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
         cpp2 = (rotation_to_origin_*(cpp2.cast<double>()-lm1.cast<double>())+lm1.cast<double>()).unaryExpr([](const double x) { return std::round(x); }).cast<int>();
-
+        out << "-----------------------------------" << Qt::endl;
         out << "Landmarken in Ursprungskoordinaten:" << Qt::endl;
         out << "Posterior Medial Condyle: " << lm1.x() << " " << lm1.y() << " " << lm1.z() << Qt::endl;
         out << "Posterior Lateral Condyle: " << lm2.x() << " " << lm2.y() << " " << lm2.z() << Qt::endl;
         out <<"Trochanter Minor: " << lm3.x() << " " << lm3.y() << " " << lm3.z() << Qt::endl;
-
+        out << "-----------------------------------" << Qt::endl;
         out << "Landmarken in Referenz Koordinaten:" << Qt::endl;
         out << "Posterior Medial Condyle: " << index_To_LM_Map_.value(0)->x() << " " << index_To_LM_Map_.value(0)->y() << " " << index_To_LM_Map_.value(0)->z() << Qt::endl;
         out << "Posterior Lateral Condyle: " << index_To_LM_Map_.value(1)->x() << " " << index_To_LM_Map_.value(1)->y() << " " << index_To_LM_Map_.value(1)->z() << Qt::endl;
         out << "Trochanter Minor: " << index_To_LM_Map_.value(2)->x() << " " << index_To_LM_Map_.value(2)->y() << " " << index_To_LM_Map_.value(2)->z() << Qt::endl;
-
+        out << "-----------------------------------" << Qt::endl;
         out << "Schnittebene (in CT Koordinaten): " << Qt::endl;
         out << "Rotationspunkt: " << cpp1.x() << " " << cpp1.y() << " " << cpp1.z() << Qt::endl;
         out << "Schnittebene Punkt 2: " << cpp2.x() << " " << cpp2.y() << " " << cpp2.z() << Qt::endl;
-        out << Qt::endl;
+        out << "-----------------------------------" << Qt::endl;
         out << "IST Abweichung: " << originalAngle_FemoralHeadToCondyleMid_ << Qt::endl;
         out << "Korrekturwinkel: " << (angle_FemoralHeadToCondyleMid_*180/M_PI) << Qt::endl;
+        out << "-----------------------------------" << Qt::endl;
         file.close();
     }
     return ReturnCode::OK;
