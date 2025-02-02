@@ -444,6 +444,7 @@ ReturnCode CTDataset::regionGrowing(const Eigen::Vector3i &seed) {
             }
         }
     }
+    isRegionGrown_ = true;
     return ReturnCode::OK;
 
 }
@@ -506,6 +507,7 @@ ReturnCode CTDataset::regionGrowing_Hollow(const Eigen::Vector3i &seed) {
             }
         }
     }
+    isRegionGrown_ = true;
     return ReturnCode::OK;
 }
 
@@ -1165,6 +1167,7 @@ ReturnCode CTDataset::setState(SoftwareState state) {
             sparseHollowRegion_.clear();
             rotatedSparseIsolatedRegion_.clear();
             sparseIsolatedRegion_.clear();
+            isRegionGrown_ = false;
             return ReturnCode::OK;
         case SoftwareState::REGION_GROWN:
             rotationMatrix_.setIdentity();
@@ -1257,6 +1260,8 @@ CTDataset& CTDataset::operator=(const CTDataset &other) {
         isRotated_ = other.isRotated_;
         isCuttingPlaneDefined_ = other.isCuttingPlaneDefined_;
         isAngleCorrected_ = other.isAngleCorrected_;
+        isRegionGrown_ = other.isRegionGrown_;
+
         // Copy all Eigen Objects
         rotationMatrix_ = other.rotationMatrix_;
         correctedPointsRotation_ = other.correctedPointsRotation_;

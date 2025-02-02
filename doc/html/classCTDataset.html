@@ -147,6 +147,8 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a8193423d2b6f026c362fa4163355c9c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6eed5912851ada3377cc7f3a5fe76473" id="r_a6eed5912851ada3377cc7f3a5fe76473"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6eed5912851ada3377cc7f3a5fe76473">setRegionGrowingThreshold</a> (const int threshold)</td></tr>
 <tr class="separator:a6eed5912851ada3377cc7f3a5fe76473"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7d857c1ca6892db25662553dc16402db" id="r_a7d857c1ca6892db25662553dc16402db"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d857c1ca6892db25662553dc16402db">getIsRegiongrown</a> ()</td></tr>
+<tr class="separator:a7d857c1ca6892db25662553dc16402db"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a764da9416639a8e403fb2107bea5bd46" id="r_a764da9416639a8e403fb2107bea5bd46"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structCTDataset_1_1CTImageDims.html">CTImageDims</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a764da9416639a8e403fb2107bea5bd46">getImageDims</a> () const</td></tr>
 <tr class="separator:a764da9416639a8e403fb2107bea5bd46"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5b01bfb3e778501f19afd2ebddaae21e" id="r_a5b01bfb3e778501f19afd2ebddaae21e"><td class="memItemLeft" align="right" valign="top">std::vector&lt; Eigen::Vector3i &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b01bfb3e778501f19afd2ebddaae21e">getSparseIsolatedRegion</a> ()</td></tr>
@@ -320,6 +322,9 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>isCuttingPlaneDefined
 <tr class="memitem:a18c5020a3e55c40b054b0839e23492f1" id="r_a18c5020a3e55c40b054b0839e23492f1"><td class="memItemLeft" align="right" valign="top"><a id="a18c5020a3e55c40b054b0839e23492f1" name="a18c5020a3e55c40b054b0839e23492f1"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>isAngleCorrected_</b> = false</td></tr>
 <tr class="separator:a18c5020a3e55c40b054b0839e23492f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6cd1422ac02d009d68ec0e07ef1687cc" id="r_a6cd1422ac02d009d68ec0e07ef1687cc"><td class="memItemLeft" align="right" valign="top"><a id="a6cd1422ac02d009d68ec0e07ef1687cc" name="a6cd1422ac02d009d68ec0e07ef1687cc"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>isRegionGrown_</b> = false</td></tr>
+<tr class="separator:a6cd1422ac02d009d68ec0e07ef1687cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9ee6298d29b472f61a2ea7d4278f7cc8" id="r_a9ee6298d29b472f61a2ea7d4278f7cc8"><td class="memItemLeft" align="right" valign="top"><a id="a9ee6298d29b472f61a2ea7d4278f7cc8" name="a9ee6298d29b472f61a2ea7d4278f7cc8"></a>
 QMap&lt; int, Eigen::Vector3i * &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>index_To_LM_Map_</b></td></tr>
 <tr class="separator:a9ee6298d29b472f61a2ea7d4278f7cc8"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1074,6 +1079,32 @@ std::vector&lt; Eigen::Vector3i &gt;&#160;</td><td class="memItemRight" valign="
 </table>
 </div><div class="memdoc">
 <p>Getter for Pointer to IsolatedRegion in dimensions of original Raw CT image Data. </p><dl class="section return"><dt>Returns</dt><dd>isolatedRegion </dd></dl>
+
+</div>
+</div>
+<a id="a7d857c1ca6892db25662553dc16402db" name="a7d857c1ca6892db25662553dc16402db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d857c1ca6892db25662553dc16402db">&#9670;&#160;</a></span>getIsRegiongrown()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool CTDataset::getIsRegiongrown </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Header only function to get the isRegionGrown variable. </p><dl class="section return"><dt>Returns</dt><dd>Returns the isRegionGrown_ variable </dd></dl>
 
 </div>
 </div>

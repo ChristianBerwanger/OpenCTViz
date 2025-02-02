@@ -213,6 +213,11 @@ public:
     void setRegionGrowingThreshold (const int threshold) {
         regionGrowingThreshold_ = threshold;
     }
+    /**
+     * Header only function to get the isRegionGrown variable.
+     * @return Returns the isRegionGrown_ variable
+     */
+    bool getIsRegiongrown(){return isRegionGrown_;}
 
     /**
      * Handy struct to return the Height, Width and Depth of the CT Image
@@ -453,6 +458,7 @@ private:
     bool isRotated_ = false;
     bool isCuttingPlaneDefined_ = false;
     bool isAngleCorrected_ = false;
+    bool isRegionGrown_ = false;
     QMap<int, Eigen::Vector3i*> index_To_LM_Map_;
     Eigen::Vector2d condyleAxis_;
     Eigen::Vector2d femoralHeadToCondyleMid_;

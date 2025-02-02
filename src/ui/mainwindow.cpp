@@ -247,7 +247,7 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
     // Compensate for scaled Image
     double scalingFactor = static_cast<double>(currentImage.getImageDims().width)/static_cast<double>(qMin(ui->drawingArea_3D->width(), ui->drawingArea_3D->height()));
     // Check in which mode the UI is
-    if (event->buttons() == Qt::RightButton && !ui->lockrotation_Pushbutton->isChecked()) {
+    if (event->buttons() == Qt::RightButton && !ui->lockrotation_Pushbutton->isChecked() && currentImage.getIsRegiongrown()) {
         // Rotation
         if (ui->drawingArea_3D->rect().contains(pos_3d)) {
             if (!inRotation) {
@@ -319,12 +319,12 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
                 }
                 break;
             case ui_mode::FEMORAL_HEAD_CENTER:
-                currentImage.setFemoralHeadCenter(pos_3d.x(), pos_3d.y());
+                currentImage.setFemoralHeadCenter(pos_3d.x()*scalingFactor, pos_3d.y()*scalingFactor);
                 currentImage.calcPlanningAxis();
                 currentMode = ui_mode::NONE;
                 break;
             case ui_mode::CUTTING_PLANE:
-                ret = currentImage.addCuttingPlanePoints(pos_3d.x(), pos_3d.y());
+                ret = currentImage.addCuttingPlanePoints(pos_3d.x()*scalingFactor, pos_3d.y()*scalingFactor);
                 if (ret == ReturnCode::LAST_POINT_SELECTED) {
                     currentImage.splitIsolatedRegion();
                     ui->AufklappwinkelGroupbox->setEnabled(true);
