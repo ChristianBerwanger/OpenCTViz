@@ -1,14 +1,37 @@
 # SWEIDMT SS24 Christian Berwanger
 C++ Projekt für den Kurs SWEIDMT für das SS24
 ## Abgabe
-### Compile and Run
-Get sure that the requirements are installed and accessible in your system. The following requirements are needed to build the project:
 
+## Zweckbestimmung
+Die Planungssoftware dient der präoperativen Planung einer femoralen Umstellungsosteotomie. Das Ziel des Eingriffes ist das Ausrichten der anatomischen Achse entlang der mechanischen Achse. Die Software ermöglicht dabei die Ausrichtung des Femorkopfzentrums in eine bessere Position und die Planung des Keils.
+
+## Beschreibung
+Die Hauptfunktionalität der Software wird durch die Bibliothek [CTDataset](/lib/CTDataLib) bereitgestellt. Die MainWindow Klasse übernimmt die Steuerung der Benutzeroberfläche und die Interaktion mit der Bibliothek.
+
+### Funktionalität
+*   Laden eines 3D-CT-Scans aus einer Datei (beliebige Bildgröße wird unterstützt, 512,512,130 ist jedoch für die Aufgabe hardcoded).
+*   Die 3D-Ansicht kann mit der Maus gedreht werden.
+*   Anzeige einer 2D-Ansicht des CT-Scans in der XY-Ebene. Man kann sich mit einem Schieberegler durch die Z-Achse/Schichten bewegen.
+*   Anpassen der Fensterung des CT-Scans in der 2D-Ansicht mit zwei Schiebereglern (Center und Width). Das Bild wird in Echtzeit aktualisiert.
+*   Segmentierung des CT-Scans mit einem Schwellenwert. Der segmentierte Bereich wird in der 2D-Ansicht angezeigt. Das Bild wird in Echtzeit aktualisiert.
+*   Anzeige einer beleuchteten gerenderten 3D-Ansicht des CT-Scans aus der Z-Richtung basierend auf einem Schwellenwert. Die 3D-Ansicht kann in Echtzeit aktualisiert werden. (Getestet auf einem Release-Build auf einem AMD Ryzen 7 PRO 7840U Laptop-Prozessor unter Linux. Die Erfahrung kann auf anderen Maschinen stark abweichen).
+*   Landmarken können entweder in der 3D-Ansicht oder in der 2D-Ansicht gesetzt werden. Die Landmarken sind farbcodiert, um sie leicht zu erkennen.
+*   Die Sichtbarkeit der Landmarken wird durch die Farbe angezeigt. Volle Farbe: Landmarke ist Sichtbar und dunklere Landmarke: Lanmarke ist nicht sichbar/ in anderer Schicht.
+*   Region-Growing zur Segmentierung des Knochens in 3D.
+*   Die Korrektur kann mit einer Rotation um einen Punkt in der Schnittebene geplant werden.
+*   Die Planung kann in einer .txt-Datei gespeichert werden.
+*   Die Datenverarbeitung erfolgt durch eine ausgelagerte CTDataset-Bibliothek, die in [lib/CTDataLib](/lib/CTDataLib) zu finden ist.
+*   Unit-Tests für die applyWindowing-Funktion wurden in QtTest erstellt und sind im Projekt [tests/CTDataLib_QUnit_TEST](/tests/CTDataLib_QUnit_TEST) zu finden.
+*   Eine Doxygen-Dokumentation der CTDataset-Bibliothek ist im Ordner [doc](/doc/html) zu finden.
+*   Die Benutzeroberfläche ist vollständig skalierbar. Die Bilder skalieren entsprechend.
+
+### Kompilieren und Ausführen
+Vor dem Ausführen, gehen Sie sicher, dass die Voraussetzungen erfüllt sind:
 * Qt6.8+
 * cmake3.28+
-* C++ Compiler with C++23 & OpenMP Support (Tested on GCC 14.2.1)
+* C++ Compiler mit C++23 & OpenMP Unterstützung (Getestet mit GCC 14.2.1/ Auf Windows müsste MinGW unterstützt werden)
     
-Follow these commands to clone the repository and build the project:
+Folgen Sie diesen Anweisungen, um die Software zu kompilieren
 
     git clone https://git.rwth-aachen.de/christian.berwanger/sweidmt_ss2024_christian_berwanger.git OpenCTViz
     cd OpenCTViz
@@ -17,28 +40,10 @@ Follow these commands to clone the repository and build the project:
     time cmake ..
     time make
 
-To run the application, execute the following command in the build directory:
-
+Um die Anwendung auszuführen, führen Sie folgenden Befehl im Build Ordner aus:
     ./OpenCTViz
 
-### Functionality
-* Load a 3D CT-Scan from a file (Arbitrary sizes supported, however 512,512,130 is hardcoded for the task)
-* The 3D View can be rotated with the mouse.
-* Display a 2D View of the CT Scan in the XY Plane. One can move through the Z-Axis/Layers with a slider.
-* Adjust the Windowing of the CT-Scan in the 2D View with two Sliders (Center and Width). The Image is updated in Real-Time.
-* Segment the CT-Scan with a threshold value. The segmented area is displayed in the 2D View. The Image is updated in Real-Time.
-* Display an illuminated rendered 3D View of the CT-Scan from the z-Direction based on a Threshold Value. The 3D-View can be updated in Real-Time. (Tested on Release Build on an AMD Ryzen 7 PRO 7840U laptop CPU on Linux. The experience can differ vastly on other machines)
-* Landmarks can be set either on the 3D view or on the 2D view. The Landmarks are Color Coded to recognise them easily.
-* Landmark visibility is indicated by the color.
-* Region Growing to segment the Bone in 3D.
-* The correction can be planned with a rotation around a point in the Cutting Plane.
-* The Planning can be saved in a human-readable .txt file.
-* The data handling is done by an outsourced CTDataset Library, which can be found in [lib/CTDataLib](/lib/CTDataLib).
-* Unit Tests for the applyWindowing Function are created in QtTest and can found in the [tests/CTDataLib_QUnit_TEST](/tests/CTDataLib_QUnit_TEST) Project
-* A Doxygen Documentation of the CTDataset Library can be found in the [doc](/doc/html) folder.
-* UI is completely resizable. The images scale accordingly.
-
-## Getting Started (Deutsch)
+## Bedienungsanleitung (Deutsch)
 ### Übersicht
 [Start](#start)  
 [2D Bild Manipulation](#2d-bild-manipulation)  
@@ -79,6 +84,10 @@ Die vorgesehene Reihenfolge für das Setzen der Landmarken ist: Posterior Medial
 Jedoch können die Landmarken auch in beliebiger Reihenfolge gesetzt werden, da jederzeit vor der Registrierung die Reihenfolge im Dropdown Menü geändert werden kann.
 Verklickt man sich, so können die Landmarken auch gelöscht werden, um sie neu zu setzen.
 ![image info](./images/Landmarks.png)
+Hinweis: Die Intensität der Landmarke zeigt, ob die Landmarke sichtbar ist:
+- Volle Farbe: In 3D: Landmarke ist von dem Blickwinkel sichtbar, in 2D: Landmarke ist in der aktuellen Schicht sichtbar
+- Dunklere Farbe: In 3D: Landmarke ist verdeckt, in 2D: Landmarke ist in einer anderen Schicht
+
 ### Registrierung
 Die Registrierung kann durchgeführt werden, sobald alle Landmarken gesetzt wurden.
 
@@ -113,3 +122,23 @@ Es gibt eine Möglichkeit die Planung in einem Human-Readable Format zu speicher
 - Punkte der Schnittebene (In CT Koordinaten)
 
 Durch die Verschiebung der Posterior Medial Condyle kann die Translation zwischen CT und Referenzkoordinaten bestimmt werden. Durch die beiden anderen Landmarken kann die Rotationsmatrix bestimmt werden.
+
+
+
+## English (Partially translated from previous task)
+### Functionality
+* Load a 3D CT-Scan from a file (Arbitrary sizes supported, however 512,512,130 is hardcoded for the task)
+* The 3D View can be rotated with the mouse.
+* Display a 2D View of the CT Scan in the XY Plane. One can move through the Z-Axis/Layers with a slider.
+* Adjust the Windowing of the CT-Scan in the 2D View with two Sliders (Center and Width). The Image is updated in Real-Time.
+* Segment the CT-Scan with a threshold value. The segmented area is displayed in the 2D View. The Image is updated in Real-Time.
+* Display an illuminated rendered 3D View of the CT-Scan from the z-Direction based on a Threshold Value. The 3D-View can be updated in Real-Time. (Tested on Release Build on an AMD Ryzen 7 PRO 7840U laptop CPU on Linux. The experience can differ vastly on other machines)
+* Landmarks can be set either on the 3D view or on the 2D view. The Landmarks are Color Coded to recognise them easily.
+* Landmark visibility is indicated by the color.
+* Region Growing to segment the Bone in 3D.
+* The correction can be planned with a rotation around a point in the Cutting Plane.
+* The Planning can be saved in a human-readable .txt file.
+* The data handling is done by an outsourced CTDataset Library, which can be found in [lib/CTDataLib](/lib/CTDataLib).
+* Unit Tests for the applyWindowing Function are created in QtTest and can found in the [tests/CTDataLib_QUnit_TEST](/tests/CTDataLib_QUnit_TEST) Project
+* A Doxygen Documentation of the CTDataset Library can be found in the [doc](/doc/html) folder.
+* UI is completely resizable. The images scale accordingly.
