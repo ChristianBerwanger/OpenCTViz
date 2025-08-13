@@ -1,5 +1,3 @@
-
-
 #ifndef CTDATASET_H
 #define CTDATASET_H
 

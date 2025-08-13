@@ -1224,7 +1224,6 @@ ReturnCode CTDataset::setState(SoftwareState state) {
             }
         return ReturnCode::OK;
     }
-
 }
 
 /**
